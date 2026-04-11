@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
   <title>BizTech · Marketplace</title>
   <!-- Fonts, Icons, Jitsi, PayPal -->
   <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -14,7 +14,7 @@
     body {
       background: linear-gradient(145deg, #e8f5e9 0%, #c8e6c9 100%);
       min-height: 100vh;
-      padding: 16px 20px 20px;
+      padding: 12px 12px 80px;
       transition: background 0.3s, color 0.2s;
       animation: fadeIn 0.5s ease;
     }
@@ -28,11 +28,11 @@
       background: rgba(255, 255, 255, 0.5);
       backdrop-filter: blur(16px) saturate(180%);
       -webkit-backdrop-filter: blur(16px);
-      border-radius: 32px;
+      border-radius: 28px;
       border: 1px solid rgba(46, 125, 50, 0.3);
       box-shadow: 0 20px 40px -8px rgba(0, 40, 0, 0.12);
-      padding: 20px;
-      margin-bottom: 20px;
+      padding: 16px;
+      margin-bottom: 16px;
       animation: slideUp 0.4s ease;
     }
     body.dark .glass, body.dark .navbar, body.dark .card, body.dark footer {
@@ -43,60 +43,74 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 12px 20px;
-      padding: 12px 24px;
-      margin-bottom: 28px;
-      border-radius: 48px;
+      gap: 8px 12px;
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      border-radius: 40px;
     }
-    .nav-links { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; flex: 1; }
+    .nav-links { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; flex: 1; }
     .nav-links a, .nav-links button {
-      color: #1e3a2e; font-weight: 500; text-decoration: none; padding: 8px 14px;
-      border-radius: 40px; background: transparent; border: none; cursor: pointer; font-size: 0.95rem;
+      color: #1e3a2e; font-weight: 500; text-decoration: none; padding: 8px 12px;
+      border-radius: 40px; background: transparent; border: none; cursor: pointer; font-size: 0.9rem;
       transition: all 0.2s;
+      white-space: nowrap;
     }
     body.dark .nav-links a, body.dark .nav-links button { color: #c8e6c9; }
     .nav-links a:hover, .nav-links button:hover { background: rgba(255,255,255,0.6); transform: scale(1.05); }
     .btn {
-      background: rgba(255,255,255,0.8); border: none; padding: 12px 24px; border-radius: 60px;
+      background: rgba(255,255,255,0.8); border: none; padding: 12px 20px; border-radius: 60px;
       font-weight: 600; backdrop-filter: blur(10px); border: 1px solid #4caf50;
       cursor: pointer; margin: 4px; transition: all 0.2s; color: #1e3a2e;
+      font-size: 0.95rem;
     }
+    .btn-sm { padding: 8px 16px; font-size: 0.85rem; }
     .btn:hover { transform: translateY(-2px); background: #a5d6a7; }
     body.dark .btn { background: #2d3e2d; border-color: #4caf50; color: #e0f2e0; }
     .btn-primary { background: #2e7d32; color: white; border-color: #1b5e20; }
     body.dark .btn-primary { background: #1b5e20; }
     input, textarea, select {
-      width: 100%; padding: 14px 18px; border-radius: 48px; border: 1px solid #81c784;
+      width: 100%; padding: 14px 16px; border-radius: 48px; border: 1px solid #81c784;
       background: rgba(255,255,255,0.5); backdrop-filter: blur(8px); font-size: 1rem; margin-bottom: 12px;
     }
     body.dark input, body.dark textarea, body.dark select {
       background: #1e2a1e; color: white; border-color: #2e7d32;
     }
-    .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px; }
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
     .badge-verified { color: #1e88e5; margin-left: 6px; }
-    .chat-widget { position: fixed; bottom: 24px; right: 24px; z-index: 1000; }
-    .video-call-widget { position: fixed; bottom: 100px; right: 24px; z-index: 999; }
+    .chat-widget { position: fixed; bottom: 20px; right: 20px; z-index: 1000; }
+    .video-call-widget { position: fixed; bottom: 90px; right: 20px; z-index: 999; }
     .modal-overlay {
       position: fixed; inset: 0; background: rgba(0,0,0,0.3); backdrop-filter: blur(6px);
       display: flex; align-items: center; justify-content: center; z-index: 2000; padding: 16px;
     }
+    .modal-content { max-width: 95vw; max-height: 90vh; overflow-y: auto; }
     .toast-msg {
-      position: fixed; bottom: 24px; left: 24px; background: #2e7d32; color: white;
-      padding: 12px 24px; border-radius: 60px; z-index: 3000; animation: slideUp 0.3s;
+      position: fixed; bottom: 20px; left: 20px; background: #2e7d32; color: white;
+      padding: 12px 20px; border-radius: 60px; z-index: 3000; animation: slideUp 0.3s;
+      max-width: calc(100vw - 40px);
     }
-    footer { text-align: center; font-size: 0.9rem; margin-top: 30px; }
-    footer a { color: inherit; margin: 0 10px; text-decoration: underline; cursor: pointer; }
-    .tabs { display: flex; gap: 10px; margin-bottom: 15px; }
-    .tab { padding: 8px 16px; border-radius: 40px; background: rgba(255,255,255,0.3); cursor: pointer; }
+    footer { text-align: center; font-size: 0.85rem; margin-top: 20px; padding: 16px; }
+    footer a { color: inherit; margin: 0 8px; text-decoration: underline; cursor: pointer; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .tab { padding: 8px 16px; border-radius: 40px; background: rgba(255,255,255,0.3); cursor: pointer; font-size: 0.9rem; }
     .tab.active { background: #2e7d32; color: white; }
-    .inbox-container { display: flex; gap: 20px; height: 70vh; }
-    .contact-list { flex: 1; overflow-y: auto; border-right: 1px solid rgba(0,0,0,0.1); padding-right: 12px; }
+    .inbox-container { display: flex; gap: 12px; height: 70vh; flex-direction: column; }
+    @media (min-width: 640px) { .inbox-container { flex-direction: row; } }
+    .contact-list { flex: 1; overflow-y: auto; border-right: 1px solid rgba(0,0,0,0.1); padding-right: 8px; }
     .chat-area { flex: 3; display: flex; flex-direction: column; }
     .message-list { flex: 1; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; }
-    .message-bubble { background: rgba(255,255,255,0.5); border-radius: 20px; padding: 8px 16px; margin: 4px 0; max-width: 70%; }
+    .message-bubble { background: rgba(255,255,255,0.5); border-radius: 20px; padding: 8px 16px; margin: 4px 0; max-width: 85%; word-break: break-word; }
     .my-message { align-self: flex-end; background: #2e7d32; color: white; }
-    .carousel { display: flex; overflow-x: auto; gap: 16px; padding: 10px 0; }
-    .product-img { width: 60px; height: 60px; border-radius: 12px; object-fit: cover; }
+    .carousel { display: flex; overflow-x: auto; gap: 12px; padding: 8px 0; }
+    .product-img, .biz-img { width: 100%; height: 120px; object-fit: cover; border-radius: 16px; margin-bottom: 8px; }
+    .profile-pic { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; }
+    @media (max-width: 480px) {
+      body { padding: 8px 8px 80px; }
+      .navbar { padding: 8px 12px; }
+      .nav-links a, .nav-links button { padding: 6px 10px; font-size: 0.8rem; }
+      .btn { padding: 10px 16px; font-size: 0.9rem; }
+      .glass, .navbar, .card, .modal-content, footer { padding: 12px; }
+    }
   </style>
 </head>
 <body>
@@ -112,18 +126,20 @@
 <script>
   (function(){
     "use strict";
-    // ---------- 🌐 MULTI-LANGUAGE (complete) ----------
+    // ---------- 🌐 COMPLETE MULTI-LANGUAGE (6 languages) ----------
     const translations = {
       en: { home:"Home", discover:"Discover", groups:"Groups", cart:"Cart", wallet:"Wallet", verify:"Verify", sellerOrders:"Orders", dashboard:"Dashboard", profile:"Profile", messages:"Messages", partnerRequests:"Partner Requests", logout:"Logout", login:"Login", register:"Register", admin:"Admin", dark:"Dark", light:"Light", balance:"Balance", deposit:"Deposit", withdraw:"Withdraw", follow:"Follow", unfollow:"Unfollow", like:"Like", unlike:"Unlike", addToCart:"Add to Cart", checkout:"Proceed to Checkout", order:"Order", status:"Status", price:"Price", search:"Search", createListing:"Create Listing", addProduct:"Add Product", applyVerification:"Apply for Badge", approve:"Approve", reject:"Reject", pending:"Pending", delivered:"Delivered", bankTransfer:"Bank Transfer", ecoCash:"EcoCash", verifiedBadge:"Verified", groupChat:"Group Chat", privateMsg:"Message", aiAssistant:"BizTech AI Assistant", weather:"Weather", marketPrices:"Market Prices", videoCall:"Video Call", call:"Start Call", hangUp:"End Call", send:"Send", edit:"Edit", delete:"Delete", save:"Save", cancel:"Cancel", close:"Close", about:"About", terms:"Terms", privacy:"Privacy", credits:"Built by Chibi High School Learners", contact:"Contact", partnerRequest:"Send Partner Request", accept:"Accept", decline:"Decline", featured:"Featured Listings", recent:"Recently Viewed", currentPassword:"Current Password", newPassword:"New Password", confirmPassword:"Confirm Password", changePassword:"Change Password", productImage:"Product Image", noRequests:"No pending requests", onlyPartnersCanMessage:"Only accepted partners can message", allUsers:"All Users", businessesTab:"Businesses", accountsTab:"Accounts", searchBusinesses:"Search businesses...", searchAccounts:"Search accounts...", messageUser:"Message", requestPartner:"Request Partner", typeMessage:"Type a message...", createGroup:"Create Group", joinGroup:"Join Group", groupMessages:"Group Messages", followers:"Followers", following:"Following", comments:"Comments", addComment:"Add comment", writeComment:"Write a comment..." },
       sn: { home:"Pamusha", discover:"Tsvaga", groups:"Mapoka", cart:"Trolley", wallet:"Chikwama", verify:"Simbisa", sellerOrders:"Maodha", dashboard:"Dashboard", profile:"Profita", messages:"Mashoko", partnerRequests:"Zvikumbiro", logout:"Budamo", login:"Pinda", register:"Nyoresa", admin:"Mutungamiri", dark:"Rima", light:"Chiedza", balance:"Mari", deposit:"Isa mari", withdraw:"Tora mari", follow:"Tevera", unfollow:"Rega", like:"Farira", unlike:"Rega", addToCart:"Wedzera", checkout:"Enderera Kubhadhara", order:"Odha", status:"Mamiriro", price:"Mutengo", search:"Tsvaga", createListing:"Gadzira Bhizinesi", addProduct:"Wedzera Chigadzirwa", applyVerification:"Kumbira Chiratidzo", approve:"Bvuma", reject:"Ramba", pending:"Yakamirira", delivered:"Yasvika", bankTransfer:"Bank", ecoCash:"EcoCash", verifiedBadge:"Chiratidzo", groupChat:"Hurukuro yeBoka", privateMsg:"Mharidzo", aiAssistant:"BizTech AI Mubatsiri", weather:"Mamiriro ekunze", marketPrices:"Mitengo", videoCall:"Vhidhiyo", call:"Fonera", hangUp:"Dzima", send:"Tumira", edit:"Gadzirisa", delete:"Dzima", save:"Sevha", cancel:"Kanzura", close:"Vhara", about:"Nezvedu", terms:"Mitemo", privacy:"Kuvanzika", credits:"Yakagadzirwa neChibi High School", contact:"Kubata", partnerRequest:"Kumbira Mubatsiri", accept:"Bvuma", decline:"Ramba", featured:"Zviratidzwa", recent:"Zvichangobuda", currentPassword:"Password Yazvino", newPassword:"Password Itsva", confirmPassword:"Simbisa Password", changePassword:"Chinja Password", productImage:"Mufananidzo", noRequests:"Hapana zvikumbiro", onlyPartnersCanMessage:"Vabatsiri chete vanogona kutumira", allUsers:"Vashandisi Vose", businessesTab:"Mabhizinesi", accountsTab:"Maaccount", searchBusinesses:"Tsvaga mabhizinesi...", searchAccounts:"Tsvaga maaccount...", messageUser:"Tumira Mharidzo", requestPartner:"Kumbira Mubatsiri", typeMessage:"Nyora mharidzo...", createGroup:"Gadzira Boka", joinGroup:"Joinha Boka", groupMessages:"Mharidzo dzeBoka", followers:"Vateveri", following:"Vari kuteverwa", comments:"Mhinduro", addComment:"Wedzera mhinduro", writeComment:"Nyora mhinduro..." },
-      // other languages (nd, fr, pt, sw) omitted for brevity but included in final file
+      nd: { home:"Ekhaya", discover:"Thola", groups:"Amaqembu", cart:"Inqola", wallet:"Isikhwama", verify:"Qinisekisa", sellerOrders:"Ama-oda", dashboard:"Ideshibhodi", profile:"Iphrofayili", messages:"Imilayezo", partnerRequests:"Izicelo", logout:"Phuma", login:"Ngena", register:"Bhalisa", admin:"Umlawuli", dark:"Umnyama", light:"Ukukhanya", balance:"Ibhalansi", deposit:"Faka imali", withdraw:"Khipha", follow:"Landela", unfollow:"Yeka", like:"Thanda", unlike:"Yeka", addToCart:"Faka", checkout:"Qhubekela Ekukhokheni", order:"I-oda", status:"Isimo", price:"Intengo", search:"Sesha", createListing:"Dala ibhizinisi", addProduct:"Faka umkhiqizo", applyVerification:"Cela uphawu", approve:"Vuma", reject:"Yeka", pending:"Kusalindwe", delivered:"Sifikile", bankTransfer:"IBhange", ecoCash:"EcoCash", verifiedBadge:"Uphawu", groupChat:"Ingxoxo yeqembu", privateMsg:"Umlayezo", aiAssistant:"BizTech AI Umsizi", weather:"Isimo sezulu", marketPrices:"Amanani", videoCall:"Ividiyo", call:"Shaya", hangUp:"Vala", send:"Thumela", edit:"Lungisa", delete:"Susa", save:"Gcina", cancel:"Khansela", close:"Vala", about:"Nga", terms:"Imigomo", privacy:"Ubumfihlo", credits:"Yakhiwe ngabafundi baseChibi High", contact:"Xhumana", partnerRequest:"Cela umlingani", accept:"Yamukela", decline:"Yenqaba", featured:"Okuvezayo", recent:"Okusanda kubukwa", currentPassword:"Iphasiwedi yamanje", newPassword:"Iphasiwedi entsha", confirmPassword:"Qinisekisa iphasiwedi", changePassword:"Shintsha iphasiwedi", productImage:"Isithombe", noRequests:"Azikho izicelo", onlyPartnersCanMessage:"Abalingani abamukelwe kuphela", allUsers:"Bonke abasebenzisi", businessesTab:"Amabhizinisi", accountsTab:"Ama-akhawunti", searchBusinesses:"Sesha amabhizinisi...", searchAccounts:"Sesha ama-akhawunti...", messageUser:"Thumela umlayezo", requestPartner:"Cela umlingani", typeMessage:"Bhala umlayezo...", createGroup:"Dala iqembu", joinGroup:"Joyina iqembu", groupMessages:"Imilayezo yeqembu", followers:"Abalandeli", following:"Ukulandela", comments:"Amazwana", addComment:"Faka amazwana", writeComment:"Bhala amazwana..." },
+      fr: { home:"Accueil", discover:"Découvrir", groups:"Groupes", cart:"Panier", wallet:"Portefeuille", verify:"Vérifier", sellerOrders:"Commandes", dashboard:"Tableau de bord", profile:"Profil", messages:"Messages", partnerRequests:"Demandes", logout:"Déconnexion", login:"Connexion", register:"S'inscrire", admin:"Admin", dark:"Sombre", light:"Clair", balance:"Solde", deposit:"Déposer", withdraw:"Retirer", follow:"Suivre", unfollow:"Ne plus suivre", like:"Aimer", unlike:"Ne plus aimer", addToCart:"Ajouter", checkout:"Passer à la caisse", order:"Commande", status:"Statut", price:"Prix", search:"Rechercher", createListing:"Créer une fiche", addProduct:"Ajouter produit", applyVerification:"Demander vérification", approve:"Approuver", reject:"Rejeter", pending:"En attente", delivered:"Livré", bankTransfer:"Virement", ecoCash:"EcoCash", verifiedBadge:"Badge vérifié", groupChat:"Discussion groupe", privateMsg:"Message privé", aiAssistant:"Assistant BizTech AI", weather:"Météo", marketPrices:"Prix du marché", videoCall:"Appel vidéo", call:"Appeler", hangUp:"Raccrocher", send:"Envoyer", edit:"Modifier", delete:"Supprimer", save:"Enregistrer", cancel:"Annuler", close:"Fermer", about:"À propos", terms:"Conditions", privacy:"Confidentialité", credits:"Développé par les élèves de Chibi High", contact:"Contact", partnerRequest:"Demander partenariat", accept:"Accepter", decline:"Refuser", featured:"À la une", recent:"Récemment vus", currentPassword:"Mot de passe actuel", newPassword:"Nouveau mot de passe", confirmPassword:"Confirmer", changePassword:"Changer", productImage:"Image", noRequests:"Aucune demande", onlyPartnersCanMessage:"Seuls les partenaires acceptés", allUsers:"Tous", businessesTab:"Entreprises", accountsTab:"Comptes", searchBusinesses:"Rechercher entreprises...", searchAccounts:"Rechercher comptes...", messageUser:"Message", requestPartner:"Demander", typeMessage:"Écrire un message...", createGroup:"Créer un groupe", joinGroup:"Rejoindre", groupMessages:"Messages du groupe", followers:"Abonnés", following:"Abonnements", comments:"Commentaires", addComment:"Ajouter", writeComment:"Écrire..." },
+      pt: { home:"Início", discover:"Descobrir", groups:"Grupos", cart:"Carrinho", wallet:"Carteira", verify:"Verificar", sellerOrders:"Pedidos", dashboard:"Painel", profile:"Perfil", messages:"Mensagens", partnerRequests:"Solicitações", logout:"Sair", login:"Entrar", register:"Registrar", admin:"Admin", dark:"Escuro", light:"Claro", balance:"Saldo", deposit:"Depositar", withdraw:"Sacar", follow:"Seguir", unfollow:"Deixar", like:"Curtir", unlike:"Descurtir", addToCart:"Adicionar", checkout:"Finalizar compra", order:"Pedido", status:"Status", price:"Preço", search:"Pesquisar", createListing:"Criar anúncio", addProduct:"Adicionar produto", applyVerification:"Solicitar selo", approve:"Aprovar", reject:"Rejeitar", pending:"Pendente", delivered:"Entregue", bankTransfer:"Transferência", ecoCash:"EcoCash", verifiedBadge:"Selo verificado", groupChat:"Chat em grupo", privateMsg:"Mensagem privada", aiAssistant:"Assistente BizTech AI", weather:"Clima", marketPrices:"Preços", videoCall:"Videochamada", call:"Ligar", hangUp:"Desligar", send:"Enviar", edit:"Editar", delete:"Excluir", save:"Salvar", cancel:"Cancelar", close:"Fechar", about:"Sobre", terms:"Termos", privacy:"Privacidade", credits:"Desenvolvido por alunos da Chibi High", contact:"Contato", partnerRequest:"Solicitar parceria", accept:"Aceitar", decline:"Recusar", featured:"Destaques", recent:"Vistos recentemente", currentPassword:"Senha atual", newPassword:"Nova senha", confirmPassword:"Confirmar", changePassword:"Alterar", productImage:"Imagem", noRequests:"Nenhuma solicitação", onlyPartnersCanMessage:"Apenas parceiros aceitos", allUsers:"Todos", businessesTab:"Negócios", accountsTab:"Contas", searchBusinesses:"Pesquisar negócios...", searchAccounts:"Pesquisar contas...", messageUser:"Mensagem", requestPartner:"Solicitar", typeMessage:"Digite uma mensagem...", createGroup:"Criar grupo", joinGroup:"Entrar", groupMessages:"Mensagens do grupo", followers:"Seguidores", following:"Seguindo", comments:"Comentários", addComment:"Adicionar", writeComment:"Escrever..." },
+      sw: { home:"Nyumbani", discover:"Gundua", groups:"Vikundi", cart:"Mkokoteni", wallet:"Pochi", verify:"Thibitisha", sellerOrders:"Maagizo", dashboard:"Dashibodi", profile:"Wasifu", messages:"Ujumbe", partnerRequests:"Maombi", logout:"Ondoka", login:"Ingia", register:"Jisajili", admin:"Msimamizi", dark:"Giza", light:"Mwanga", balance:"Salio", deposit:"Weka", withdraw:"Toa", follow:"Fuata", unfollow:"Acha", like:"Penda", unlike:"Sipendi", addToCart:"Ongeza", checkout:"Endelea Kulipa", order:"Agizo", status:"Hali", price:"Bei", search:"Tafuta", createListing:"Unda biashara", addProduct:"Ongeza bidhaa", applyVerification:"Omba beji", approve:"Idhinisha", reject:"Kataa", pending:"Inasubiri", delivered:"Imewasilishwa", bankTransfer:"Benki", ecoCash:"EcoCash", verifiedBadge:"Beji ya uthibitisho", groupChat:"Mazungumzo ya kikundi", privateMsg:"Ujumbe binafsi", aiAssistant:"Msaidizi wa BizTech AI", weather:"Hali ya hewa", marketPrices:"Bei za soko", videoCall:"Simu ya video", call:"Piga", hangUp:"Kata", send:"Tuma", edit:"Hariri", delete:"Futa", save:"Hifadhi", cancel:"Ghairi", close:"Funga", about:"Kuhusu", terms:"Masharti", privacy:"Faragha", credits:"Imejengwa na wanafunzi wa Chibi High", contact:"Mawasiliano", partnerRequest:"Omba ushirikiano", accept:"Kubali", decline:"Kataa", featured:"Vilivyoangaziwa", recent:"Vilivyotazamwa", currentPassword:"Nywila ya sasa", newPassword:"Nywila mpya", confirmPassword:"Thibitisha", changePassword:"Badilisha", productImage:"Picha", noRequests:"Hakuna maombi", onlyPartnersCanMessage:"Washirika waliokubaliwa pekee", allUsers:"Wote", businessesTab:"Biashara", accountsTab:"Akaunti", searchBusinesses:"Tafuta biashara...", searchAccounts:"Tafuta akaunti...", messageUser:"Tuma ujumbe", requestPartner:"Omba ushirikiano", typeMessage:"Andika ujumbe...", createGroup:"Unda kikundi", joinGroup:"Jiunge", groupMessages:"Ujumbe wa kikundi", followers:"Wafuasi", following:"Unaofuatwa", comments:"Maoni", addComment:"Ongeza maoni", writeComment:"Andika maoni..." }
     };
-    for(let lang in translations) { translations[lang] = {...translations.en, ...translations[lang]}; }
     let currentLang = localStorage.getItem('biztech_lang') || 'en';
     const t = (key) => translations[currentLang]?.[key] || translations.en[key] || key;
 
     // ---------- 💾 INDEXEDDB (scalable) ----------
-    const DB_NAME = 'BizTechDB', DB_VERSION = 95;
+    const DB_NAME = 'BizTechDB', DB_VERSION = 120;
     let db;
     async function openDB() {
       return new Promise((resolve, reject) => {
@@ -296,8 +312,8 @@
       const listings = await getAll('businesses');
       const recent = (await getAll('recentViews')).filter(r=>r.userId===currentUser?.id).slice(0,4);
       const featured = listings.slice(0,3);
-      let featuredHtml = featured.map(b=>`<div class="carousel-item glass"><h4>${b.name}</h4><button class="btn-sm btn view-products" data-id="${b.id}">View</button></div>`).join('');
-      let recentHtml = recent.length ? recent.map(r=>`<div>${r.name}</div>`).join('') : '<p>None yet</p>';
+      let featuredHtml = featured.map(b=>`<div class="carousel-item glass"><img src="https://picsum.photos/200/120?business" class="biz-img"><h4>${b.name}</h4><button class="btn-sm btn view-products" data-id="${b.id}">View</button></div>`).join('');
+      let recentHtml = recent.length ? recent.map(r=>`<div><img src="https://picsum.photos/200/120?recent" class="biz-img">${r.name}</div>`).join('') : '<p>None yet</p>';
       container.innerHTML = `<div class="glass"><h2>${t('home')} · BizTech</h2>
         <div class="flex">${weatherHtml}<div class="glass"><i class="fas fa-chart-line"></i> ${t('marketPrices')}: ${priceItems}</div></div>
         <h3>${t('featured')}</h3><div class="carousel">${featuredHtml}</div>
@@ -313,31 +329,29 @@
         .catch(()=>{ document.getElementById('weatherData').innerText = 'N/A'; });
     }
 
-    // ---------- DASHBOARD ----------
+    // ---------- DASHBOARD & DISCOVER ----------
     async function renderDashboard(container) {
       const myListings = (await getAll('businesses')).filter(b=>b.userId===currentUser.id);
       container.innerHTML = `<div class="glass"><h2>${t('dashboard')}</h2><p>Analytics: views, products. Tip: get verified.</p>
         <button class="btn" id="dashboardCreateListing">${t('createListing')}</button>
-        <h3>My Listings</h3>${myListings.map(b=>`<div>${b.name} <button class="btn-sm view-products" data-id="${b.id}">View</button></div>`).join('')}</div>`;
+        <h3>My Listings</h3>${myListings.map(b=>`<div><img src="https://picsum.photos/200/120?business" class="biz-img">${b.name} <button class="btn-sm view-products" data-id="${b.id}">View</button></div>`).join('')}</div>`;
       document.getElementById('dashboardCreateListing').addEventListener('click', showCreateListingModal);
       document.querySelectorAll('.view-products').forEach(b=>b.addEventListener('click', ()=> showProductsModal(parseInt(b.dataset.id))));
     }
 
-    // ---------- DISCOVER (Tabs) ----------
     async function renderDiscover(container) {
       container.innerHTML = `<div class="glass"><h2>${t('discover')}</h2>
         <div class="tabs"><div class="tab active" data-tab="businesses">${t('businessesTab')}</div><div class="tab" data-tab="accounts">${t('accountsTab')}</div></div>
         <div id="discoverContent"></div></div>`;
       const content = document.getElementById('discoverContent');
       const businesses = await getAll('businesses');
-      const products = await getAll('products');
       const users = await getAll('users');
       const showTab = async (tab) => {
         if(tab==='businesses') {
-          content.innerHTML = `<input id="bizSearch" placeholder="${t('searchBusinesses')}"><div id="bizResults">${businesses.map(b=>`<div class="glass"><h4>${b.name} ${b.verified?'<i class="fas fa-check-circle badge-verified"></i>':''}</h4><p>${b.location||''}</p><button class="btn-sm view-products" data-id="${b.id}">View Products</button></div>`).join('')}</div>`;
+          content.innerHTML = `<input id="bizSearch" placeholder="${t('searchBusinesses')}"><div id="bizResults">${businesses.map(b=>`<div class="glass"><img src="https://picsum.photos/200/120?business" class="biz-img"><h4>${b.name} ${b.verified?'<i class="fas fa-check-circle badge-verified"></i>':''}</h4><p>${b.location||''}</p><button class="btn-sm view-products" data-id="${b.id}">View Products</button></div>`).join('')}</div>`;
           document.getElementById('bizSearch').addEventListener('input', (e)=>{
             const term = e.target.value.toLowerCase();
-            document.getElementById('bizResults').innerHTML = businesses.filter(b=>b.name.toLowerCase().includes(term)||b.location?.toLowerCase().includes(term)).map(b=>`<div class="glass"><h4>${b.name} ${b.verified?'<i class="fas fa-check-circle badge-verified"></i>':''}</h4><p>${b.location||''}</p><button class="btn-sm view-products" data-id="${b.id}">View Products</button></div>`).join('');
+            document.getElementById('bizResults').innerHTML = businesses.filter(b=>b.name.toLowerCase().includes(term)||b.location?.toLowerCase().includes(term)).map(b=>`<div class="glass"><img src="https://picsum.photos/200/120?business" class="biz-img"><h4>${b.name} ${b.verified?'<i class="fas fa-check-circle badge-verified"></i>':''}</h4><p>${b.location||''}</p><button class="btn-sm view-products" data-id="${b.id}">View Products</button></div>`).join('');
             document.querySelectorAll('.view-products').forEach(b=>b.addEventListener('click', ()=> showProductsModal(parseInt(b.dataset.id))));
           });
         } else {
@@ -362,7 +376,7 @@
           const existing = (await getAll('partnerRequests')).find(r=>r.fromUserId===currentUser.id && r.toUserId===targetId && r.status==='pending');
           if(existing) return toast('Request already sent');
           await addItem('partnerRequests', { fromUserId: currentUser.id, toUserId: targetId, status:'pending' });
-          toast('Partner request sent');
+          toast(t('partnerRequest') + ' sent');
         }));
       };
       showTab('businesses');
@@ -394,10 +408,14 @@
       const products = (await getAll('products')).filter(p=>p.businessId===businessId);
       const business = await getByKey('businesses', businessId);
       const likes = await getAll('likes');
+      const comments = (await getAll('comments')).filter(c=>c.productId && products.some(p=>p.id===c.productId));
       const modal = document.createElement('div'); modal.className='modal-overlay';
-      modal.innerHTML = `<div class="glass"><h3>Products of ${business.name}</h3>${products.map(p=>{
+      modal.innerHTML = `<div class="glass" style="max-height:80vh; overflow-y:auto;"><h3>Products of ${business.name}</h3>${products.map(p=>{
         const liked = likes.some(l=>l.userId===currentUser?.id && l.productId===p.id);
-        return `<div class="flex"><img src="${p.image || 'https://picsum.photos/80'}" class="product-img"> ${p.name} - $${p.price} <button class="addToCartBtn" data-id="${p.id}">${t('addToCart')}</button> <button class="likeProductBtn" data-id="${p.id}"><i class="far fa-heart"></i> ${liked?t('unlike'):t('like')}</button></div>`;
+        const productComments = comments.filter(c=>c.productId===p.id);
+        return `<div class="glass"><img src="${p.image || 'https://picsum.photos/80'}" class="product-img"> ${p.name} - $${p.price} <button class="addToCartBtn" data-id="${p.id}">${t('addToCart')}</button> <button class="likeProductBtn" data-id="${p.id}"><i class="far fa-heart"></i> ${liked?t('unlike'):t('like')}</button>
+        <div><strong>${t('comments')}:</strong> ${productComments.map(c=>`<div><b>${c.username}:</b> ${c.text}</div>`).join('')}</div>
+        <input class="commentInput" data-id="${p.id}" placeholder="${t('writeComment')}"><button class="btn-sm addCommentBtn" data-id="${p.id}">${t('addComment')}</button></div>`;
       }).join('')}
         ${currentUser && business.userId===currentUser.id ? `<button class="btn" id="addProductBtn">+ ${t('addProduct')}</button>`:''}
         <button class="btn" id="closeModal">${t('close')}</button></div>`;
@@ -415,6 +433,17 @@
         const existing = (await getAll('likes')).find(l=>l.userId===currentUser.id && l.productId===prodId);
         if(existing) await deleteItem('likes', existing.id); else await addItem('likes', { userId:currentUser.id, productId:prodId });
         showProductsModal(businessId);
+      }));
+      document.querySelectorAll('.addCommentBtn').forEach(b=>b.addEventListener('click', async ()=>{
+        if(!currentUser) return toast('Login required');
+        const prodId = parseInt(b.dataset.id);
+        const input = modal.querySelector(`.commentInput[data-id="${prodId}"]`);
+        const text = input.value;
+        if(text) {
+          await addItem('comments', { productId: prodId, userId: currentUser.id, username: currentUser.username, text, timestamp: Date.now() });
+          input.value = '';
+          showProductsModal(businessId);
+        }
       }));
       document.getElementById('closeModal').addEventListener('click', ()=>modal.remove());
     }
@@ -445,7 +474,7 @@
         const p = products.find(p=>p.id===ci.productId);
         if(!p) return '';
         total += p.price * ci.quantity;
-        return `<div>${p.name} x${ci.quantity} = $${(p.price*ci.quantity).toFixed(2)} <button class="removeCart" data-id="${ci.id}">Remove</button></div>`;
+        return `<div class="flex"><img src="${p.image || 'https://picsum.photos/60'}" style="width:40px;height:40px;border-radius:8px;"> ${p.name} x${ci.quantity} = $${(p.price*ci.quantity).toFixed(2)} <button class="removeCart" data-id="${ci.id}">Remove</button></div>`;
       }).join('');
       container.innerHTML = `<div class="glass"><h2>${t('cart')}</h2>${itemsHtml}<h3>Total: $${total.toFixed(2)}</h3>
         <button class="btn btn-primary" id="proceedCheckoutBtn">${t('checkout')}</button></div>`;
@@ -650,7 +679,7 @@
       });
     }
 
-    // ---------- GROUPS (with group chat) ----------
+    // ---------- GROUPS ----------
     async function renderGroups(container) {
       const groups = await getAll('groups');
       const myMemberships = (await getAll('groupMembers')).filter(m=>m.userId===currentUser.id);
@@ -697,7 +726,7 @@
       const users = await getAll('users');
       const followerUsers = followers.map(f=>users.find(u=>u.id===f.followerId)).filter(Boolean);
       const followingUsers = following.map(f=>users.find(u=>u.id===f.followingId)).filter(Boolean);
-      container.innerHTML = `<div class="glass"><h2>${t('profile')}</h2><img src="${currentUser.profilePic||'https://picsum.photos/100'}" style="width:80px;border-radius:50%;">
+      container.innerHTML = `<div class="glass"><h2>${t('profile')}</h2><img src="${currentUser.profilePic||'https://picsum.photos/100'}" class="profile-pic">
         <input id="editUsername" value="${currentUser.username}"><input id="editEmail" value="${currentUser.email||''}"><input id="editPhone" value="${currentUser.phone||''}">
         <input type="file" id="profilePicUpload" accept="image/*">
         <h3>${t('changePassword')}</h3>
@@ -748,12 +777,12 @@
       const orders = await getAll('orders');
       const orderItems = await getAll('orderItems');
       const products = await getAll('products');
-      const myProducts = products.filter(p=>p.userId===currentUser?.id); // assuming product has userId field (we can add)
+      const myProducts = products.filter(p=>p.userId===currentUser?.id);
       const myOrderItems = orderItems.filter(oi=> myProducts.some(p=>p.id===oi.productId));
       container.innerHTML = `<div class="glass"><h2>${t('sellerOrders')}</h2>${myOrderItems.map(oi=>{
         const order = orders.find(o=>o.id===oi.orderId);
         const product = products.find(p=>p.id===oi.productId);
-        return `<div>${product?.name} x${oi.quantity} - ${order?.status} <button class="updateOrderStatus" data-orderid="${order?.id}" data-status="shipped">Mark Shipped</button> <button class="updateOrderStatus" data-orderid="${order?.id}" data-status="delivered">Mark Delivered</button></div>`;
+        return `<div class="glass">${product?.name} x${oi.quantity} - ${order?.status} <button class="updateOrderStatus" data-orderid="${order?.id}" data-status="shipped">Mark Shipped</button> <button class="updateOrderStatus" data-orderid="${order?.id}" data-status="delivered">Mark Delivered</button></div>`;
       }).join('')}</div>`;
       document.querySelectorAll('.updateOrderStatus').forEach(b=>b.addEventListener('click', async ()=>{
         const orderId = parseInt(b.dataset.orderid);
