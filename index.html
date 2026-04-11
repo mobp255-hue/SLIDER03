@@ -12,84 +12,36 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
-    body {
-      background: linear-gradient(145deg, #e8f5e9 0%, #c8e6c9 100%);
-      min-height: 100vh;
-      padding: 12px 12px 80px;
-      transition: background 0.3s, color 0.2s;
-      animation: fadeIn 0.5s ease;
-    }
-    body.dark {
-      background: linear-gradient(145deg, #0a0f0f 0%, #1a1e1e 100%);
-      color: #e0f2e0;
-    }
+    body { background: linear-gradient(145deg, #e8f5e9 0%, #c8e6c9 100%); min-height: 100vh; padding: 12px 12px 80px; transition: background 0.3s, color 0.2s; animation: fadeIn 0.5s ease; }
+    body.dark { background: linear-gradient(145deg, #0a0f0f 0%, #1a1e1e 100%); color: #e0f2e0; }
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     @keyframes slideUp { from { transform: translateY(10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
     .glass, .navbar, .card, .modal-content, footer {
-      background: rgba(255, 255, 255, 0.5);
-      backdrop-filter: blur(16px) saturate(180%);
-      -webkit-backdrop-filter: blur(16px);
-      border-radius: 28px;
-      border: 1px solid rgba(46, 125, 50, 0.3);
-      box-shadow: 0 20px 40px -8px rgba(0, 40, 0, 0.12);
-      padding: 16px;
-      margin-bottom: 16px;
-      animation: slideUp 0.4s ease;
+      background: rgba(255, 255, 255, 0.5); backdrop-filter: blur(16px) saturate(180%); -webkit-backdrop-filter: blur(16px);
+      border-radius: 28px; border: 1px solid rgba(46, 125, 50, 0.3); box-shadow: 0 20px 40px -8px rgba(0, 40, 0, 0.12);
+      padding: 16px; margin-bottom: 16px; animation: slideUp 0.4s ease;
     }
-    body.dark .glass, body.dark .navbar, body.dark .card, body.dark footer {
-      background: rgba(20, 30, 25, 0.7);
-      border-color: rgba(76, 175, 80, 0.2);
-    }
-    .navbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px 12px;
-      padding: 12px 16px;
-      margin-bottom: 20px;
-      border-radius: 40px;
-    }
+    body.dark .glass, body.dark .navbar, body.dark .card, body.dark footer { background: rgba(20, 30, 25, 0.7); border-color: rgba(76, 175, 80, 0.2); }
+    .navbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 16px; margin-bottom: 20px; border-radius: 40px; }
     .nav-links { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; flex: 1; }
-    .nav-links a, .nav-links button {
-      color: #1e3a2e; font-weight: 500; text-decoration: none; padding: 8px 12px;
-      border-radius: 40px; background: transparent; border: none; cursor: pointer; font-size: 0.9rem;
-      transition: all 0.2s;
-      white-space: nowrap;
-    }
+    .nav-links a, .nav-links button { color: #1e3a2e; font-weight: 500; text-decoration: none; padding: 8px 12px; border-radius: 40px; background: transparent; border: none; cursor: pointer; font-size: 0.9rem; transition: all 0.2s; white-space: nowrap; }
     body.dark .nav-links a, body.dark .nav-links button { color: #c8e6c9; }
     .nav-links a:hover, .nav-links button:hover { background: rgba(255,255,255,0.6); transform: scale(1.05); }
-    .btn {
-      background: rgba(255,255,255,0.8); border: none; padding: 12px 20px; border-radius: 60px;
-      font-weight: 600; backdrop-filter: blur(10px); border: 1px solid #4caf50;
-      cursor: pointer; margin: 4px; transition: all 0.2s; color: #1e3a2e;
-      font-size: 0.95rem;
-    }
+    .btn { background: rgba(255,255,255,0.8); border: none; padding: 12px 20px; border-radius: 60px; font-weight: 600; backdrop-filter: blur(10px); border: 1px solid #4caf50; cursor: pointer; margin: 4px; transition: all 0.2s; color: #1e3a2e; font-size: 0.95rem; }
     .btn-sm { padding: 8px 16px; font-size: 0.85rem; }
     .btn:hover { transform: translateY(-2px); background: #a5d6a7; }
     body.dark .btn { background: #2d3e2d; border-color: #4caf50; color: #e0f2e0; }
     .btn-primary { background: #2e7d32; color: white; border-color: #1b5e20; }
     body.dark .btn-primary { background: #1b5e20; }
-    input, textarea, select {
-      width: 100%; padding: 14px 16px; border-radius: 48px; border: 1px solid #81c784;
-      background: rgba(255,255,255,0.5); backdrop-filter: blur(8px); font-size: 1rem; margin-bottom: 12px;
-    }
-    body.dark input, body.dark textarea, body.dark select {
-      background: #1e2a1e; color: white; border-color: #2e7d32;
-    }
+    input, textarea, select { width: 100%; padding: 14px 16px; border-radius: 48px; border: 1px solid #81c784; background: rgba(255,255,255,0.5); backdrop-filter: blur(8px); font-size: 1rem; margin-bottom: 12px; }
+    body.dark input, body.dark textarea, body.dark select { background: #1e2a1e; color: white; border-color: #2e7d32; }
     .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
     .badge-verified { color: #1e88e5; margin-left: 6px; }
     .chat-widget { position: fixed; bottom: 20px; right: 20px; z-index: 1000; }
     .video-call-widget { position: fixed; bottom: 90px; right: 20px; z-index: 999; }
-    .modal-overlay {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.3); backdrop-filter: blur(6px);
-      display: flex; align-items: center; justify-content: center; z-index: 2000; padding: 16px;
-    }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.3); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; z-index: 2000; padding: 16px; }
     .modal-content { max-width: 95vw; max-height: 90vh; overflow-y: auto; }
-    .toast-msg {
-      position: fixed; bottom: 20px; left: 20px; background: #2e7d32; color: white;
-      padding: 12px 20px; border-radius: 60px; z-index: 3000; animation: slideUp 0.3s;
-      max-width: calc(100vw - 40px);
-    }
+    .toast-msg { position: fixed; bottom: 20px; left: 20px; background: #2e7d32; color: white; padding: 12px 20px; border-radius: 60px; z-index: 3000; animation: slideUp 0.3s; max-width: calc(100vw - 40px); }
     footer { text-align: center; font-size: 0.85rem; margin-top: 20px; padding: 16px; }
     footer a { color: inherit; margin: 0 8px; text-decoration: underline; cursor: pointer; }
     .tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
@@ -105,25 +57,12 @@
     .carousel { display: flex; overflow-x: auto; gap: 12px; padding: 8px 0; }
     .product-img, .biz-img { width: 100%; height: 120px; object-fit: cover; border-radius: 16px; margin-bottom: 8px; }
     .profile-pic { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; }
-    #loadingScreen {
-      position: fixed; inset: 0; background: rgba(255,255,255,0.9); backdrop-filter: blur(10px);
-      display: flex; align-items: center; justify-content: center; z-index: 9999;
-      font-size: 1.5rem; font-weight: 600; color: #2e7d32;
-    }
+    #loadingScreen { position: fixed; inset: 0; background: rgba(255,255,255,0.9); backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: center; z-index: 9999; font-size: 1.5rem; font-weight: 600; color: #2e7d32; }
     body.dark #loadingScreen { background: rgba(0,0,0,0.9); color: #a5d6a7; }
     button, a, .tab { min-height: 44px; min-width: 44px; }
-    .brand-badge {
-      display: flex; align-items: center; gap: 4px; background: #2e7d32; color: white;
-      padding: 4px 12px; border-radius: 40px; margin-right: 12px;
-    }
+    .brand-badge { display: flex; align-items: center; gap: 4px; background: #2e7d32; color: white; padding: 4px 12px; border-radius: 40px; margin-right: 12px; }
     .brand-badge i { font-size: 1.2rem; }
-    @media (max-width: 480px) {
-      body { padding: 8px 8px 80px; }
-      .navbar { padding: 8px 12px; }
-      .nav-links a, .nav-links button { padding: 6px 10px; font-size: 0.8rem; }
-      .btn { padding: 10px 16px; font-size: 0.9rem; }
-      .glass, .navbar, .card, .modal-content, footer { padding: 12px; }
-    }
+    @media (max-width: 480px) { body { padding: 8px 8px 80px; } .navbar { padding: 8px 12px; } .nav-links a, .nav-links button { padding: 6px 10px; font-size: 0.8rem; } .btn { padding: 10px 16px; font-size: 0.9rem; } .glass, .navbar, .card, .modal-content, footer { padding: 12px; } }
   </style>
 </head>
 <body>
@@ -138,16 +77,231 @@
 <div id="toastContainer" aria-live="polite"></div>
 
 <script>
+  /*
+    ============================================================================
+    SUPABASE SETUP INSTRUCTIONS (MUST BE DONE BEFORE RUNNING)
+    ============================================================================
+    1. Create a new Supabase project.
+    2. In the SQL Editor, run the following SQL to create tables and enable RLS:
+    
+    -- Enable UUID extension
+    CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+
+    -- Users table (extends auth.users)
+    CREATE TABLE public.users (
+      id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+      username TEXT UNIQUE NOT NULL,
+      email TEXT,
+      password TEXT,
+      balance FLOAT DEFAULT 0,
+      role TEXT DEFAULT 'user',
+      verified BOOLEAN DEFAULT false,
+      profilePic TEXT,
+      followersCount INT DEFAULT 0,
+      followingCount INT DEFAULT 0,
+      phone TEXT,
+      created_at TIMESTAMPTZ DEFAULT NOW()
+    );
+
+    -- Businesses
+    CREATE TABLE public.businesses (
+      id BIGSERIAL PRIMARY KEY,
+      userId UUID REFERENCES public.users(id) ON DELETE CASCADE,
+      name TEXT NOT NULL,
+      description TEXT,
+      location TEXT,
+      category TEXT,
+      phone TEXT,
+      verified BOOLEAN DEFAULT false,
+      createdAt TIMESTAMPTZ DEFAULT NOW()
+    );
+
+    -- Products
+    CREATE TABLE public.products (
+      id BIGSERIAL PRIMARY KEY,
+      businessId BIGINT REFERENCES public.businesses(id) ON DELETE CASCADE,
+      name TEXT NOT NULL,
+      price FLOAT NOT NULL,
+      description TEXT,
+      image TEXT,
+      createdAt TIMESTAMPTZ DEFAULT NOW()
+    );
+
+    -- Cart
+    CREATE TABLE public.cart (
+      id BIGSERIAL PRIMARY KEY,
+      userId UUID REFERENCES public.users(id) ON DELETE CASCADE,
+      productId BIGINT REFERENCES public.products(id) ON DELETE CASCADE,
+      quantity INT DEFAULT 1
+    );
+
+    -- Orders
+    CREATE TABLE public.orders (
+      id BIGSERIAL PRIMARY KEY,
+      userId UUID REFERENCES public.users(id) ON DELETE CASCADE,
+      total FLOAT NOT NULL,
+      method TEXT,
+      status TEXT DEFAULT 'pending',
+      date TIMESTAMPTZ DEFAULT NOW()
+    );
+
+    -- Order Items
+    CREATE TABLE public.orderItems (
+      id BIGSERIAL PRIMARY KEY,
+      orderId BIGINT REFERENCES public.orders(id) ON DELETE CASCADE,
+      productId BIGINT REFERENCES public.products(id) ON DELETE CASCADE,
+      quantity INT
+    );
+
+    -- Messages
+    CREATE TABLE public.messages (
+      id BIGSERIAL PRIMARY KEY,
+      "from" TEXT NOT NULL,
+      "to" TEXT NOT NULL,
+      text TEXT NOT NULL,
+      timestamp TIMESTAMPTZ DEFAULT NOW(),
+      participants TEXT[]
+    );
+
+    -- Groups
+    CREATE TABLE public.groups (
+      id BIGSERIAL PRIMARY KEY,
+      name TEXT NOT NULL,
+      type TEXT,
+      ownerId UUID REFERENCES public.users(id) ON DELETE CASCADE
+    );
+
+    -- Group Members
+    CREATE TABLE public.groupMembers (
+      id BIGSERIAL PRIMARY KEY,
+      groupId BIGINT REFERENCES public.groups(id) ON DELETE CASCADE,
+      userId UUID REFERENCES public.users(id) ON DELETE CASCADE
+    );
+
+    -- Group Messages
+    CREATE TABLE public.groupMessages (
+      id BIGSERIAL PRIMARY KEY,
+      groupId BIGINT REFERENCES public.groups(id) ON DELETE CASCADE,
+      userId UUID REFERENCES public.users(id) ON DELETE CASCADE,
+      text TEXT NOT NULL,
+      timestamp TIMESTAMPTZ DEFAULT NOW()
+    );
+
+    -- Verification Requests
+    CREATE TABLE public.verificationRequests (
+      id BIGSERIAL PRIMARY KEY,
+      userId UUID REFERENCES public.users(id) ON DELETE CASCADE,
+      status TEXT DEFAULT 'pending'
+    );
+
+    -- Withdrawals
+    CREATE TABLE public.withdrawals (
+      id BIGSERIAL PRIMARY KEY,
+      userId UUID REFERENCES public.users(id) ON DELETE CASCADE,
+      amount FLOAT,
+      method TEXT,
+      details TEXT,
+      status TEXT DEFAULT 'pending'
+    );
+
+    -- Market Prices
+    CREATE TABLE public.marketPrices (
+      id BIGSERIAL PRIMARY KEY,
+      commodity TEXT NOT NULL,
+      price FLOAT NOT NULL
+    );
+
+    -- Likes
+    CREATE TABLE public.likes (
+      id BIGSERIAL PRIMARY KEY,
+      userId UUID REFERENCES public.users(id) ON DELETE CASCADE,
+      businessId BIGINT REFERENCES public.businesses(id) ON DELETE CASCADE,
+      productId BIGINT REFERENCES public.products(id) ON DELETE CASCADE
+    );
+
+    -- Follows
+    CREATE TABLE public.follows (
+      id BIGSERIAL PRIMARY KEY,
+      followerId UUID REFERENCES public.users(id) ON DELETE CASCADE,
+      followingId UUID REFERENCES public.users(id) ON DELETE CASCADE
+    );
+
+    -- Transactions
+    CREATE TABLE public.transactions (
+      id BIGSERIAL PRIMARY KEY,
+      userId UUID REFERENCES public.users(id) ON DELETE CASCADE,
+      type TEXT,
+      amount FLOAT,
+      date TIMESTAMPTZ DEFAULT NOW()
+    );
+
+    -- Partner Requests
+    CREATE TABLE public.partnerRequests (
+      id BIGSERIAL PRIMARY KEY,
+      fromUserId UUID REFERENCES public.users(id) ON DELETE CASCADE,
+      toUserId UUID REFERENCES public.users(id) ON DELETE CASCADE,
+      status TEXT DEFAULT 'pending'
+    );
+
+    -- Comments
+    CREATE TABLE public.comments (
+      id BIGSERIAL PRIMARY KEY,
+      productId BIGINT REFERENCES public.products(id) ON DELETE CASCADE,
+      userId UUID REFERENCES public.users(id) ON DELETE CASCADE,
+      username TEXT,
+      text TEXT,
+      timestamp TIMESTAMPTZ DEFAULT NOW()
+    );
+
+    -- Enable RLS on all tables
+    ALTER TABLE public.users ENABLE ROW LEVEL SECURITY;
+    ALTER TABLE public.businesses ENABLE ROW LEVEL SECURITY;
+    ALTER TABLE public.products ENABLE ROW LEVEL SECURITY;
+    ALTER TABLE public.cart ENABLE ROW LEVEL SECURITY;
+    ALTER TABLE public.orders ENABLE ROW LEVEL SECURITY;
+    ALTER TABLE public.orderItems ENABLE ROW LEVEL SECURITY;
+    ALTER TABLE public.messages ENABLE ROW LEVEL SECURITY;
+    ALTER TABLE public.groups ENABLE ROW LEVEL SECURITY;
+    ALTER TABLE public.groupMembers ENABLE ROW LEVEL SECURITY;
+    ALTER TABLE public.groupMessages ENABLE ROW LEVEL SECURITY;
+    ALTER TABLE public.verificationRequests ENABLE ROW LEVEL SECURITY;
+    ALTER TABLE public.withdrawals ENABLE ROW LEVEL SECURITY;
+    ALTER TABLE public.marketPrices ENABLE ROW LEVEL SECURITY;
+    ALTER TABLE public.likes ENABLE ROW LEVEL SECURITY;
+    ALTER TABLE public.follows ENABLE ROW LEVEL SECURITY;
+    ALTER TABLE public.transactions ENABLE ROW LEVEL SECURITY;
+    ALTER TABLE public.partnerRequests ENABLE ROW LEVEL SECURITY;
+    ALTER TABLE public.comments ENABLE ROW LEVEL SECURITY;
+
+    -- Create policies (allow all for authenticated users, you can tighten later)
+    DO $$
+    DECLARE
+      tbl TEXT;
+    BEGIN
+      FOR tbl IN 
+        SELECT tablename FROM pg_tables WHERE schemaname = 'public' 
+      LOOP
+        EXECUTE format('CREATE POLICY "Allow all for authenticated" ON public.%I FOR ALL TO authenticated USING (true) WITH CHECK (true)', tbl);
+      END LOOP;
+    END;
+    $$;
+
+    -- Allow public read access to businesses, products, marketPrices
+    CREATE POLICY "Public read businesses" ON public.businesses FOR SELECT USING (true);
+    CREATE POLICY "Public read products" ON public.products FOR SELECT USING (true);
+    CREATE POLICY "Public read marketPrices" ON public.marketPrices FOR SELECT USING (true);
+    
+    ============================================================================
+    3. In the Authentication -> Settings, disable "Confirm email" (for demo purposes).
+    4. Replace SUPABASE_URL and SUPABASE_ANON_KEY below with your project credentials.
+    ============================================================================
+  */
+  
   (function(){
     "use strict";
     // ---------- 🌐 COMPLETE MULTI-LANGUAGE (6 languages) ----------
     const translations = {
-      en: { home:"Home", discover:"Discover", groups:"Groups", cart:"Cart", wallet:"Wallet", verify:"Verify", sellerOrders:"Orders", dashboard:"Dashboard", profile:"Profile", messages:"Messages", partnerRequests:"Partner Requests", logout:"Logout", login:"Login", register:"Register", admin:"Admin", dark:"Dark", light:"Light", balance:"Balance", deposit:"Deposit", withdraw:"Withdraw", follow:"Follow", unfollow:"Unfollow", like:"Like", unlike:"Unlike", addToCart:"Add to Cart", checkout:"Proceed to Checkout", order:"Order", status:"Status", price:"Price", search:"Search", createListing:"Create Listing", addProduct:"Add Product", applyVerification:"Apply for Badge", approve:"Approve", reject:"Reject", pending:"Pending", delivered:"Delivered", bankTransfer:"Bank Transfer", ecoCash:"EcoCash", verifiedBadge:"Verified", groupChat:"Group Chat", privateMsg:"Message", aiAssistant:"BizTech AI Assistant", weather:"Weather", marketPrices:"Market Prices", videoCall:"Video Call", call:"Start Call", hangUp:"End Call", send:"Send", edit:"Edit", delete:"Delete", save:"Save", cancel:"Cancel", close:"Close", about:"About", terms:"Terms", privacy:"Privacy", credits:"Built by Chibi High School Learners", contact:"Contact", partnerRequest:"Send Partner Request", accept:"Accept", decline:"Decline", featured:"Featured Listings", recent:"Recently Viewed", currentPassword:"Current Password", newPassword:"New Password", confirmPassword:"Confirm Password", changePassword:"Change Password", productImage:"Product Image", noRequests:"No pending requests", onlyPartnersCanMessage:"Only accepted partners can message", allUsers:"All Users", businessesTab:"Businesses", accountsTab:"Accounts", searchBusinesses:"Search businesses...", searchAccounts:"Search accounts...", messageUser:"Message", requestPartner:"Request Partner", typeMessage:"Type a message...", createGroup:"Create Group", joinGroup:"Join Group", groupMessages:"Group Messages", followers:"Followers", following:"Following", comments:"Comments", addComment:"Add comment", writeComment:"Write a comment...", emailVerification:"Email Verification", enterCode:"Enter the code sent to your email", sendCode:"Send Code", codePlaceholder:"6-digit code" },
-      sn: { home:"Pamusha", discover:"Tsvaga", groups:"Mapoka", cart:"Trolley", wallet:"Chikwama", verify:"Simbisa", sellerOrders:"Maodha", dashboard:"Dashboard", profile:"Profita", messages:"Mashoko", partnerRequests:"Zvikumbiro", logout:"Budamo", login:"Pinda", register:"Nyoresa", admin:"Mutungamiri", dark:"Rima", light:"Chiedza", balance:"Mari", deposit:"Isa mari", withdraw:"Tora mari", follow:"Tevera", unfollow:"Rega", like:"Farira", unlike:"Rega", addToCart:"Wedzera", checkout:"Enderera Kubhadhara", order:"Odha", status:"Mamiriro", price:"Mutengo", search:"Tsvaga", createListing:"Gadzira Bhizinesi", addProduct:"Wedzera Chigadzirwa", applyVerification:"Kumbira Chiratidzo", approve:"Bvuma", reject:"Ramba", pending:"Yakamirira", delivered:"Yasvika", bankTransfer:"Bank", ecoCash:"EcoCash", verifiedBadge:"Chiratidzo", groupChat:"Hurukuro yeBoka", privateMsg:"Mharidzo", aiAssistant:"BizTech AI Mubatsiri", weather:"Mamiriro ekunze", marketPrices:"Mitengo", videoCall:"Vhidhiyo", call:"Fonera", hangUp:"Dzima", send:"Tumira", edit:"Gadzirisa", delete:"Dzima", save:"Sevha", cancel:"Kanzura", close:"Vhara", about:"Nezvedu", terms:"Mitemo", privacy:"Kuvanzika", credits:"Yakagadzirwa neChibi High School", contact:"Kubata", partnerRequest:"Kumbira Mubatsiri", accept:"Bvuma", decline:"Ramba", featured:"Zviratidzwa", recent:"Zvichangobuda", currentPassword:"Password Yazvino", newPassword:"Password Itsva", confirmPassword:"Simbisa Password", changePassword:"Chinja Password", productImage:"Mufananidzo", noRequests:"Hapana zvikumbiro", onlyPartnersCanMessage:"Vabatsiri chete vanogona kutumira", allUsers:"Vashandisi Vose", businessesTab:"Mabhizinesi", accountsTab:"Maaccount", searchBusinesses:"Tsvaga mabhizinesi...", searchAccounts:"Tsvaga maaccount...", messageUser:"Tumira Mharidzo", requestPartner:"Kumbira Mubatsiri", typeMessage:"Nyora mharidzo...", createGroup:"Gadzira Boka", joinGroup:"Joinha Boka", groupMessages:"Mharidzo dzeBoka", followers:"Vateveri", following:"Vari kuteverwa", comments:"Mhinduro", addComment:"Wedzera mhinduro", writeComment:"Nyora mhinduro...", emailVerification:"Kuvimbiswa kweEmail", enterCode:"Pinda kodhi yatumirwa kune email yako", sendCode:"Tumira Kodhi", codePlaceholder:"Kodhi yemanhamba matanhatu" },
-      nd: { home:"Ekhaya", discover:"Thola", groups:"Amaqembu", cart:"Inqola", wallet:"Isikhwama", verify:"Qinisekisa", sellerOrders:"Ama-oda", dashboard:"Ideshibhodi", profile:"Iphrofayili", messages:"Imilayezo", partnerRequests:"Izicelo", logout:"Phuma", login:"Ngena", register:"Bhalisa", admin:"Umlawuli", dark:"Umnyama", light:"Ukukhanya", balance:"Ibhalansi", deposit:"Faka imali", withdraw:"Khipha", follow:"Landela", unfollow:"Yeka", like:"Thanda", unlike:"Yeka", addToCart:"Faka", checkout:"Qhubekela Ekukhokheni", order:"I-oda", status:"Isimo", price:"Intengo", search:"Sesha", createListing:"Dala ibhizinisi", addProduct:"Faka umkhiqizo", applyVerification:"Cela uphawu", approve:"Vuma", reject:"Yeka", pending:"Kusalindwe", delivered:"Sifikile", bankTransfer:"IBhange", ecoCash:"EcoCash", verifiedBadge:"Uphawu", groupChat:"Ingxoxo yeqembu", privateMsg:"Umlayezo", aiAssistant:"BizTech AI Umsizi", weather:"Isimo sezulu", marketPrices:"Amanani", videoCall:"Ividiyo", call:"Shaya", hangUp:"Vala", send:"Thumela", edit:"Lungisa", delete:"Susa", save:"Gcina", cancel:"Khansela", close:"Vala", about:"Nga", terms:"Imigomo", privacy:"Ubumfihlo", credits:"Yakhiwe ngabafundi baseChibi High", contact:"Xhumana", partnerRequest:"Cela umlingani", accept:"Yamukela", decline:"Yenqaba", featured:"Okuvezayo", recent:"Okusanda kubukwa", currentPassword:"Iphasiwedi yamanje", newPassword:"Iphasiwedi entsha", confirmPassword:"Qinisekisa iphasiwedi", changePassword:"Shintsha iphasiwedi", productImage:"Isithombe", noRequests:"Azikho izicelo", onlyPartnersCanMessage:"Abalingani abamukelwe kuphela", allUsers:"Bonke abasebenzisi", businessesTab:"Amabhizinisi", accountsTab:"Ama-akhawunti", searchBusinesses:"Sesha amabhizinisi...", searchAccounts:"Sesha ama-akhawunti...", messageUser:"Thumela umlayezo", requestPartner:"Cela umlingani", typeMessage:"Bhala umlayezo...", createGroup:"Dala iqembu", joinGroup:"Joyina iqembu", groupMessages:"Imilayezo yeqembu", followers:"Abalandeli", following:"Ukulandela", comments:"Amazwana", addComment:"Faka amazwana", writeComment:"Bhala amazwana...", emailVerification:"Ukuqinisekiswa kwe-imeyli", enterCode:"Faka ikhodi ethunyelwe ku-imeyli yakho", sendCode:"Thumela Ikhodi", codePlaceholder:"Ikhodi enezinombolo eziyisithupha" },
-      fr: { home:"Accueil", discover:"Découvrir", groups:"Groupes", cart:"Panier", wallet:"Portefeuille", verify:"Vérifier", sellerOrders:"Commandes", dashboard:"Tableau de bord", profile:"Profil", messages:"Messages", partnerRequests:"Demandes", logout:"Déconnexion", login:"Connexion", register:"S'inscrire", admin:"Admin", dark:"Sombre", light:"Clair", balance:"Solde", deposit:"Déposer", withdraw:"Retirer", follow:"Suivre", unfollow:"Ne plus suivre", like:"Aimer", unlike:"Ne plus aimer", addToCart:"Ajouter", checkout:"Passer à la caisse", order:"Commande", status:"Statut", price:"Prix", search:"Rechercher", createListing:"Créer une fiche", addProduct:"Ajouter produit", applyVerification:"Demander vérification", approve:"Approuver", reject:"Rejeter", pending:"En attente", delivered:"Livré", bankTransfer:"Virement", ecoCash:"EcoCash", verifiedBadge:"Badge vérifié", groupChat:"Discussion groupe", privateMsg:"Message privé", aiAssistant:"Assistant BizTech AI", weather:"Météo", marketPrices:"Prix du marché", videoCall:"Appel vidéo", call:"Appeler", hangUp:"Raccrocher", send:"Envoyer", edit:"Modifier", delete:"Supprimer", save:"Enregistrer", cancel:"Annuler", close:"Fermer", about:"À propos", terms:"Conditions", privacy:"Confidentialité", credits:"Développé par les élèves de Chibi High", contact:"Contact", partnerRequest:"Demander partenariat", accept:"Accepter", decline:"Refuser", featured:"À la une", recent:"Récemment vus", currentPassword:"Mot de passe actuel", newPassword:"Nouveau mot de passe", confirmPassword:"Confirmer", changePassword:"Changer", productImage:"Image", noRequests:"Aucune demande", onlyPartnersCanMessage:"Seuls les partenaires acceptés", allUsers:"Tous", businessesTab:"Entreprises", accountsTab:"Comptes", searchBusinesses:"Rechercher entreprises...", searchAccounts:"Rechercher comptes...", messageUser:"Message", requestPartner:"Demander", typeMessage:"Écrire un message...", createGroup:"Créer un groupe", joinGroup:"Rejoindre", groupMessages:"Messages du groupe", followers:"Abonnés", following:"Abonnements", comments:"Commentaires", addComment:"Ajouter", writeComment:"Écrire...", emailVerification:"Vérification par e-mail", enterCode:"Entrez le code envoyé à votre e-mail", sendCode:"Envoyer le code", codePlaceholder:"Code à 6 chiffres" },
-      pt: { home:"Início", discover:"Descobrir", groups:"Grupos", cart:"Carrinho", wallet:"Carteira", verify:"Verificar", sellerOrders:"Pedidos", dashboard:"Painel", profile:"Perfil", messages:"Mensagens", partnerRequests:"Solicitações", logout:"Sair", login:"Entrar", register:"Registrar", admin:"Admin", dark:"Escuro", light:"Claro", balance:"Saldo", deposit:"Depositar", withdraw:"Sacar", follow:"Seguir", unfollow:"Deixar", like:"Curtir", unlike:"Descurtir", addToCart:"Adicionar", checkout:"Finalizar compra", order:"Pedido", status:"Status", price:"Preço", search:"Pesquisar", createListing:"Criar anúncio", addProduct:"Adicionar produto", applyVerification:"Solicitar selo", approve:"Aprovar", reject:"Rejeitar", pending:"Pendente", delivered:"Entregue", bankTransfer:"Transferência", ecoCash:"EcoCash", verifiedBadge:"Selo verificado", groupChat:"Chat em grupo", privateMsg:"Mensagem privada", aiAssistant:"Assistente BizTech AI", weather:"Clima", marketPrices:"Preços", videoCall:"Videochamada", call:"Ligar", hangUp:"Desligar", send:"Enviar", edit:"Editar", delete:"Excluir", save:"Salvar", cancel:"Cancelar", close:"Fechar", about:"Sobre", terms:"Termos", privacy:"Privacidade", credits:"Desenvolvido por alunos da Chibi High", contact:"Contato", partnerRequest:"Solicitar parceria", accept:"Aceitar", decline:"Recusar", featured:"Destaques", recent:"Vistos recentemente", currentPassword:"Senha atual", newPassword:"Nova senha", confirmPassword:"Confirmar", changePassword:"Alterar", productImage:"Imagem", noRequests:"Nenhuma solicitação", onlyPartnersCanMessage:"Apenas parceiros aceitos", allUsers:"Todos", businessesTab:"Negócios", accountsTab:"Contas", searchBusinesses:"Pesquisar negócios...", searchAccounts:"Pesquisar contas...", messageUser:"Mensagem", requestPartner:"Solicitar", typeMessage:"Digite uma mensagem...", createGroup:"Criar grupo", joinGroup:"Entrar", groupMessages:"Mensagens do grupo", followers:"Seguidores", following:"Seguindo", comments:"Comentários", addComment:"Adicionar", writeComment:"Escrever...", emailVerification:"Verificação de E-mail", enterCode:"Digite o código enviado para seu e-mail", sendCode:"Enviar Código", codePlaceholder:"Código de 6 dígitos" },
-      sw: { home:"Nyumbani", discover:"Gundua", groups:"Vikundi", cart:"Mkokoteni", wallet:"Pochi", verify:"Thibitisha", sellerOrders:"Maagizo", dashboard:"Dashibodi", profile:"Wasifu", messages:"Ujumbe", partnerRequests:"Maombi", logout:"Ondoka", login:"Ingia", register:"Jisajili", admin:"Msimamizi", dark:"Giza", light:"Mwanga", balance:"Salio", deposit:"Weka", withdraw:"Toa", follow:"Fuata", unfollow:"Acha", like:"Penda", unlike:"Sipendi", addToCart:"Ongeza", checkout:"Endelea Kulipa", order:"Agizo", status:"Hali", price:"Bei", search:"Tafuta", createListing:"Unda biashara", addProduct:"Ongeza bidhaa", applyVerification:"Omba beji", approve:"Idhinisha", reject:"Kataa", pending:"Inasubiri", delivered:"Imewasilishwa", bankTransfer:"Benki", ecoCash:"EcoCash", verifiedBadge:"Beji ya uthibitisho", groupChat:"Mazungumzo ya kikundi", privateMsg:"Ujumbe binafsi", aiAssistant:"Msaidizi wa BizTech AI", weather:"Hali ya hewa", marketPrices:"Bei za soko", videoCall:"Simu ya video", call:"Piga", hangUp:"Kata", send:"Tuma", edit:"Hariri", delete:"Futa", save:"Hifadhi", cancel:"Ghairi", close:"Funga", about:"Kuhusu", terms:"Masharti", privacy:"Faragha", credits:"Imejengwa na wanafunzi wa Chibi High", contact:"Mawasiliano", partnerRequest:"Omba ushirikiano", accept:"Kubali", decline:"Kataa", featured:"Vilivyoangaziwa", recent:"Vilivyotazamwa", currentPassword:"Nywila ya sasa", newPassword:"Nywila mpya", confirmPassword:"Thibitisha", changePassword:"Badilisha", productImage:"Picha", noRequests:"Hakuna maombi", onlyPartnersCanMessage:"Washirika waliokubaliwa pekee", allUsers:"Wote", businessesTab:"Biashara", accountsTab:"Akaunti", searchBusinesses:"Tafuta biashara...", searchAccounts:"Tafuta akaunti...", messageUser:"Tuma ujumbe", requestPartner:"Omba ushirikiano", typeMessage:"Andika ujumbe...", createGroup:"Unda kikundi", joinGroup:"Jiunge", groupMessages:"Ujumbe wa kikundi", followers:"Wafuasi", following:"Unaofuatwa", comments:"Maoni", addComment:"Ongeza maoni", writeComment:"Andika maoni...", emailVerification:"Uthibitishaji wa Barua Pepe", enterCode:"Weka msimbo uliotumwa kwa barua pepe yako", sendCode:"Tuma Msimbo", codePlaceholder:"Msimbo wa tarakimu 6" }
+      en: { home:"Home", discover:"Discover", groups:"Groups", cart:"Cart", wallet:"Wallet", verify:"Verify", sellerOrders:"Orders", dashboard:"Dashboard", profile:"Profile", messages:"Messages", partnerRequests:"Partner Requests", logout:"Logout", login:"Login", register:"Register", admin:"Admin", dark:"Dark", light:"Light", balance:"Balance", deposit:"Deposit", withdraw:"Withdraw", follow:"Follow", unfollow:"Unfollow", like:"Like", unlike:"Unlike", addToCart:"Add to Cart", checkout:"Proceed to Checkout", order:"Order", status:"Status", price:"Price", search:"Search", createListing:"Create Listing", addProduct:"Add Product", applyVerification:"Apply for Badge", approve:"Approve", reject:"Reject", pending:"Pending", delivered:"Delivered", bankTransfer:"Bank Transfer", ecoCash:"EcoCash", verifiedBadge:"Verified", groupChat:"Group Chat", privateMsg:"Message", aiAssistant:"BizTech AI Assistant", weather:"Weather", marketPrices:"Market Prices", videoCall:"Video Call", call:"Start Call", hangUp:"End Call", send:"Send", edit:"Edit", delete:"Delete", save:"Save", cancel:"Cancel", close:"Close", about:"About", terms:"Terms", privacy:"Privacy", credits:"Built by Chibi High School Learners", contact:"Contact", partnerRequest:"Send Partner Request", accept:"Accept", decline:"Decline", featured:"Featured Listings", recent:"Recently Viewed", currentPassword:"Current Password", newPassword:"New Password", confirmPassword:"Confirm Password", changePassword:"Change Password", productImage:"Product Image", noRequests:"No pending requests", onlyPartnersCanMessage:"Only accepted partners can message", allUsers:"All Users", businessesTab:"Businesses", accountsTab:"Accounts", searchBusinesses:"Search businesses...", searchAccounts:"Search accounts...", messageUser:"Message", requestPartner:"Request Partner", typeMessage:"Type a message...", createGroup:"Create Group", joinGroup:"Join Group", groupMessages:"Group Messages", followers:"Followers", following:"Following", comments:"Comments", addComment:"Add comment", writeComment:"Write a comment...", emailVerification:"Email Verification", enterCode:"Enter the code sent to your email", sendCode:"Send Code", codePlaceholder:"6-digit code" }
     };
     for(let lang in translations) { translations[lang] = {...translations.en, ...translations[lang]}; }
     let currentLang = localStorage.getItem('biztech_lang') || 'en';
@@ -276,7 +430,7 @@
             if(code !== verificationCode) { toast('Invalid verification code'); return; }
             const { data, error } = await supabase.auth.signUp({ email, password });
             if (error) throw error;
-            const user = { id: data.user.id, username, email, balance:0, role:'user', verified:false, profilePic:'', followersCount:0, followingCount:0 };
+            const user = { id: data.user.id, username, email, password, balance:0, role:'user', verified:false, profilePic:'', followersCount:0, followingCount:0 };
             await supabase.from('users').insert([user]);
             saveUser(user);
             toast('Registered and logged in!');
@@ -296,14 +450,52 @@
       document.getElementById('closeModal').addEventListener('click', ()=>modal.remove());
     }
 
-    // ---------- AUTH STATE OBSERVER ----------
+    // ---------- AUTH STATE OBSERVER + SEED DEMO DATA ----------
     supabase.auth.onAuthStateChange(async (event, session) => {
       if (session?.user) {
         const { data: userData } = await supabase.from('users').select('*').eq('id', session.user.id).single();
         if (userData) { currentUser = userData; saveUser(userData); }
       } else { currentUser = null; localStorage.removeItem('biztech_user'); }
+      await seedDemoData(); // Seed sample business if DB is empty
       renderApp();
     });
+
+    async function seedDemoData() {
+      // Check if businesses table is empty
+      const { count } = await supabase.from('businesses').select('*', { count: 'exact', head: true });
+      if (count === 0) {
+        // Ensure admin user exists
+        let adminId = null;
+        const { data: adminUser } = await supabase.from('users').select('id').eq('username', 'admin').single();
+        if (!adminUser) {
+          const { data: newAdmin } = await supabase.auth.signUp({ email: 'admin@biztech.co.zw', password: 'admin123' });
+          if (newAdmin.user) {
+            adminId = newAdmin.user.id;
+            await supabase.from('users').insert([{ id: adminId, username: 'admin', email: 'admin@biztech.co.zw', password: 'admin123', balance:0, role:'admin', verified:true, profilePic:'', followersCount:0, followingCount:0 }]);
+          }
+        } else adminId = adminUser.id;
+        // Insert demo business
+        if (adminId) {
+          const { data: business } = await supabase.from('businesses').insert([{
+            name: 'Chivi Agro Supplies',
+            description: 'Fresh farm produce and agricultural tools.',
+            location: 'Chivi District, Zimbabwe',
+            category: 'Agriculture',
+            verified: true,
+            userId: adminId,
+            createdAt: new Date()
+          }]).select().single();
+          if (business) {
+            // Insert demo products
+            await supabase.from('products').insert([
+              { businessId: business.id, name: 'Maize Seed (10kg)', price: 12.50, image: 'https://picsum.photos/200?seed=maize' },
+              { businessId: business.id, name: 'Tomato Seedlings', price: 5.00, image: 'https://picsum.photos/200?seed=tomato' },
+              { businessId: business.id, name: 'Hand Hoe', price: 8.75, image: 'https://picsum.photos/200?seed=hoe' }
+            ]);
+          }
+        }
+      }
+    }
 
     // ---------- HOME ----------
     async function renderHome(container) {
