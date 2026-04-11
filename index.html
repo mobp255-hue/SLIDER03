@@ -77,226 +77,6 @@
 <div id="toastContainer" aria-live="polite"></div>
 
 <script>
-  /*
-    ============================================================================
-    SUPABASE SETUP INSTRUCTIONS (MUST BE DONE BEFORE RUNNING)
-    ============================================================================
-    1. Create a new Supabase project.
-    2. In the SQL Editor, run the following SQL to create tables and enable RLS:
-    
-    -- Enable UUID extension
-    CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
-
-    -- Users table (extends auth.users)
-    CREATE TABLE public.users (
-      id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
-      username TEXT UNIQUE NOT NULL,
-      email TEXT,
-      password TEXT,
-      balance FLOAT DEFAULT 0,
-      role TEXT DEFAULT 'user',
-      verified BOOLEAN DEFAULT false,
-      profilePic TEXT,
-      followersCount INT DEFAULT 0,
-      followingCount INT DEFAULT 0,
-      phone TEXT,
-      created_at TIMESTAMPTZ DEFAULT NOW()
-    );
-
-    -- Businesses
-    CREATE TABLE public.businesses (
-      id BIGSERIAL PRIMARY KEY,
-      userId UUID REFERENCES public.users(id) ON DELETE CASCADE,
-      name TEXT NOT NULL,
-      description TEXT,
-      location TEXT,
-      category TEXT,
-      phone TEXT,
-      verified BOOLEAN DEFAULT false,
-      createdAt TIMESTAMPTZ DEFAULT NOW()
-    );
-
-    -- Products
-    CREATE TABLE public.products (
-      id BIGSERIAL PRIMARY KEY,
-      businessId BIGINT REFERENCES public.businesses(id) ON DELETE CASCADE,
-      name TEXT NOT NULL,
-      price FLOAT NOT NULL,
-      description TEXT,
-      image TEXT,
-      createdAt TIMESTAMPTZ DEFAULT NOW()
-    );
-
-    -- Cart
-    CREATE TABLE public.cart (
-      id BIGSERIAL PRIMARY KEY,
-      userId UUID REFERENCES public.users(id) ON DELETE CASCADE,
-      productId BIGINT REFERENCES public.products(id) ON DELETE CASCADE,
-      quantity INT DEFAULT 1
-    );
-
-    -- Orders
-    CREATE TABLE public.orders (
-      id BIGSERIAL PRIMARY KEY,
-      userId UUID REFERENCES public.users(id) ON DELETE CASCADE,
-      total FLOAT NOT NULL,
-      method TEXT,
-      status TEXT DEFAULT 'pending',
-      date TIMESTAMPTZ DEFAULT NOW()
-    );
-
-    -- Order Items
-    CREATE TABLE public.orderItems (
-      id BIGSERIAL PRIMARY KEY,
-      orderId BIGINT REFERENCES public.orders(id) ON DELETE CASCADE,
-      productId BIGINT REFERENCES public.products(id) ON DELETE CASCADE,
-      quantity INT
-    );
-
-    -- Messages
-    CREATE TABLE public.messages (
-      id BIGSERIAL PRIMARY KEY,
-      "from" TEXT NOT NULL,
-      "to" TEXT NOT NULL,
-      text TEXT NOT NULL,
-      timestamp TIMESTAMPTZ DEFAULT NOW(),
-      participants TEXT[]
-    );
-
-    -- Groups
-    CREATE TABLE public.groups (
-      id BIGSERIAL PRIMARY KEY,
-      name TEXT NOT NULL,
-      type TEXT,
-      ownerId UUID REFERENCES public.users(id) ON DELETE CASCADE
-    );
-
-    -- Group Members
-    CREATE TABLE public.groupMembers (
-      id BIGSERIAL PRIMARY KEY,
-      groupId BIGINT REFERENCES public.groups(id) ON DELETE CASCADE,
-      userId UUID REFERENCES public.users(id) ON DELETE CASCADE
-    );
-
-    -- Group Messages
-    CREATE TABLE public.groupMessages (
-      id BIGSERIAL PRIMARY KEY,
-      groupId BIGINT REFERENCES public.groups(id) ON DELETE CASCADE,
-      userId UUID REFERENCES public.users(id) ON DELETE CASCADE,
-      text TEXT NOT NULL,
-      timestamp TIMESTAMPTZ DEFAULT NOW()
-    );
-
-    -- Verification Requests
-    CREATE TABLE public.verificationRequests (
-      id BIGSERIAL PRIMARY KEY,
-      userId UUID REFERENCES public.users(id) ON DELETE CASCADE,
-      status TEXT DEFAULT 'pending'
-    );
-
-    -- Withdrawals
-    CREATE TABLE public.withdrawals (
-      id BIGSERIAL PRIMARY KEY,
-      userId UUID REFERENCES public.users(id) ON DELETE CASCADE,
-      amount FLOAT,
-      method TEXT,
-      details TEXT,
-      status TEXT DEFAULT 'pending'
-    );
-
-    -- Market Prices
-    CREATE TABLE public.marketPrices (
-      id BIGSERIAL PRIMARY KEY,
-      commodity TEXT NOT NULL,
-      price FLOAT NOT NULL
-    );
-
-    -- Likes
-    CREATE TABLE public.likes (
-      id BIGSERIAL PRIMARY KEY,
-      userId UUID REFERENCES public.users(id) ON DELETE CASCADE,
-      businessId BIGINT REFERENCES public.businesses(id) ON DELETE CASCADE,
-      productId BIGINT REFERENCES public.products(id) ON DELETE CASCADE
-    );
-
-    -- Follows
-    CREATE TABLE public.follows (
-      id BIGSERIAL PRIMARY KEY,
-      followerId UUID REFERENCES public.users(id) ON DELETE CASCADE,
-      followingId UUID REFERENCES public.users(id) ON DELETE CASCADE
-    );
-
-    -- Transactions
-    CREATE TABLE public.transactions (
-      id BIGSERIAL PRIMARY KEY,
-      userId UUID REFERENCES public.users(id) ON DELETE CASCADE,
-      type TEXT,
-      amount FLOAT,
-      date TIMESTAMPTZ DEFAULT NOW()
-    );
-
-    -- Partner Requests
-    CREATE TABLE public.partnerRequests (
-      id BIGSERIAL PRIMARY KEY,
-      fromUserId UUID REFERENCES public.users(id) ON DELETE CASCADE,
-      toUserId UUID REFERENCES public.users(id) ON DELETE CASCADE,
-      status TEXT DEFAULT 'pending'
-    );
-
-    -- Comments
-    CREATE TABLE public.comments (
-      id BIGSERIAL PRIMARY KEY,
-      productId BIGINT REFERENCES public.products(id) ON DELETE CASCADE,
-      userId UUID REFERENCES public.users(id) ON DELETE CASCADE,
-      username TEXT,
-      text TEXT,
-      timestamp TIMESTAMPTZ DEFAULT NOW()
-    );
-
-    -- Enable RLS on all tables
-    ALTER TABLE public.users ENABLE ROW LEVEL SECURITY;
-    ALTER TABLE public.businesses ENABLE ROW LEVEL SECURITY;
-    ALTER TABLE public.products ENABLE ROW LEVEL SECURITY;
-    ALTER TABLE public.cart ENABLE ROW LEVEL SECURITY;
-    ALTER TABLE public.orders ENABLE ROW LEVEL SECURITY;
-    ALTER TABLE public.orderItems ENABLE ROW LEVEL SECURITY;
-    ALTER TABLE public.messages ENABLE ROW LEVEL SECURITY;
-    ALTER TABLE public.groups ENABLE ROW LEVEL SECURITY;
-    ALTER TABLE public.groupMembers ENABLE ROW LEVEL SECURITY;
-    ALTER TABLE public.groupMessages ENABLE ROW LEVEL SECURITY;
-    ALTER TABLE public.verificationRequests ENABLE ROW LEVEL SECURITY;
-    ALTER TABLE public.withdrawals ENABLE ROW LEVEL SECURITY;
-    ALTER TABLE public.marketPrices ENABLE ROW LEVEL SECURITY;
-    ALTER TABLE public.likes ENABLE ROW LEVEL SECURITY;
-    ALTER TABLE public.follows ENABLE ROW LEVEL SECURITY;
-    ALTER TABLE public.transactions ENABLE ROW LEVEL SECURITY;
-    ALTER TABLE public.partnerRequests ENABLE ROW LEVEL SECURITY;
-    ALTER TABLE public.comments ENABLE ROW LEVEL SECURITY;
-
-    -- Create policies (allow all for authenticated users, you can tighten later)
-    DO $$
-    DECLARE
-      tbl TEXT;
-    BEGIN
-      FOR tbl IN 
-        SELECT tablename FROM pg_tables WHERE schemaname = 'public' 
-      LOOP
-        EXECUTE format('CREATE POLICY "Allow all for authenticated" ON public.%I FOR ALL TO authenticated USING (true) WITH CHECK (true)', tbl);
-      END LOOP;
-    END;
-    $$;
-
-    -- Allow public read access to businesses, products, marketPrices
-    CREATE POLICY "Public read businesses" ON public.businesses FOR SELECT USING (true);
-    CREATE POLICY "Public read products" ON public.products FOR SELECT USING (true);
-    CREATE POLICY "Public read marketPrices" ON public.marketPrices FOR SELECT USING (true);
-    
-    ============================================================================
-    3. In the Authentication -> Settings, disable "Confirm email" (for demo purposes).
-    4. Replace SUPABASE_URL and SUPABASE_ANON_KEY below with your project credentials.
-    ============================================================================
-  */
-  
   (function(){
     "use strict";
     // ---------- 🌐 COMPLETE MULTI-LANGUAGE (6 languages) ----------
@@ -431,7 +211,8 @@
             const { data, error } = await supabase.auth.signUp({ email, password });
             if (error) throw error;
             const user = { id: data.user.id, username, email, password, balance:0, role:'user', verified:false, profilePic:'', followersCount:0, followingCount:0 };
-            await supabase.from('users').insert([user]);
+            const { error: insertError } = await supabase.from('users').insert([user]);
+            if (insertError) throw insertError;
             saveUser(user);
             toast('Registered and logged in!');
             modal.remove();
@@ -439,7 +220,8 @@
           } else {
             const { data, error } = await supabase.auth.signInWithPassword({ email: username, password });
             if (error) throw error;
-            const { data: userData } = await supabase.from('users').select('*').eq('id', data.user.id).single();
+            const { data: userData, error: fetchError } = await supabase.from('users').select('*').eq('id', data.user.id).single();
+            if (fetchError) throw fetchError;
             saveUser(userData);
             toast(`Welcome ${userData.username}`);
             modal.remove();
@@ -456,12 +238,11 @@
         const { data: userData } = await supabase.from('users').select('*').eq('id', session.user.id).single();
         if (userData) { currentUser = userData; saveUser(userData); }
       } else { currentUser = null; localStorage.removeItem('biztech_user'); }
-      await seedDemoData(); // Seed sample business if DB is empty
+      await seedDemoData();
       renderApp();
     });
 
     async function seedDemoData() {
-      // Check if businesses table is empty
       const { count } = await supabase.from('businesses').select('*', { count: 'exact', head: true });
       if (count === 0) {
         // Ensure admin user exists
@@ -474,19 +255,11 @@
             await supabase.from('users').insert([{ id: adminId, username: 'admin', email: 'admin@biztech.co.zw', password: 'admin123', balance:0, role:'admin', verified:true, profilePic:'', followersCount:0, followingCount:0 }]);
           }
         } else adminId = adminUser.id;
-        // Insert demo business
         if (adminId) {
           const { data: business } = await supabase.from('businesses').insert([{
-            name: 'Chivi Agro Supplies',
-            description: 'Fresh farm produce and agricultural tools.',
-            location: 'Chivi District, Zimbabwe',
-            category: 'Agriculture',
-            verified: true,
-            userId: adminId,
-            createdAt: new Date()
+            name: 'Chivi Agro Supplies', description: 'Fresh farm produce and agricultural tools.', location: 'Chivi District, Zimbabwe', category: 'Agriculture', verified: true, userId: adminId, createdAt: new Date()
           }]).select().single();
           if (business) {
-            // Insert demo products
             await supabase.from('products').insert([
               { businessId: business.id, name: 'Maize Seed (10kg)', price: 12.50, image: 'https://picsum.photos/200?seed=maize' },
               { businessId: business.id, name: 'Tomato Seedlings', price: 5.00, image: 'https://picsum.photos/200?seed=tomato' },
