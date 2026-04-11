@@ -4,11 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
   <title>BizTech · Marketplace</title>
-  <!-- Fonts, Icons, Jitsi, PayPal -->
+  <!-- Fonts, Icons, Jitsi, PayPal, Supabase -->
   <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
   <script src="https://meet.jit.si/external_api.js"></script>
   <script src="https://www.paypal.com/sdk/js?client-id=sb&currency=USD"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
     body {
@@ -141,108 +142,44 @@
     "use strict";
     // ---------- 🌐 COMPLETE MULTI-LANGUAGE (6 languages) ----------
     const translations = {
-      en: { home:"Home", discover:"Discover", groups:"Groups", cart:"Cart", wallet:"Wallet", verify:"Verify", sellerOrders:"Orders", dashboard:"Dashboard", profile:"Profile", messages:"Messages", partnerRequests:"Partner Requests", logout:"Logout", login:"Login", register:"Register", admin:"Admin", dark:"Dark", light:"Light", balance:"Balance", deposit:"Deposit", withdraw:"Withdraw", follow:"Follow", unfollow:"Unfollow", like:"Like", unlike:"Unlike", addToCart:"Add to Cart", checkout:"Proceed to Checkout", order:"Order", status:"Status", price:"Price", search:"Search", createListing:"Create Listing", addProduct:"Add Product", applyVerification:"Apply for Badge", approve:"Approve", reject:"Reject", pending:"Pending", delivered:"Delivered", bankTransfer:"Bank Transfer", ecoCash:"EcoCash", verifiedBadge:"Verified", groupChat:"Group Chat", privateMsg:"Message", aiAssistant:"BizTech AI Assistant", weather:"Weather", marketPrices:"Market Prices", videoCall:"Video Call", call:"Start Call", hangUp:"End Call", send:"Send", edit:"Edit", delete:"Delete", save:"Save", cancel:"Cancel", close:"Close", about:"About", terms:"Terms", privacy:"Privacy", credits:"Built by Chibi High School Learners", contact:"Contact", partnerRequest:"Send Partner Request", accept:"Accept", decline:"Decline", featured:"Featured Listings", recent:"Recently Viewed", currentPassword:"Current Password", newPassword:"New Password", confirmPassword:"Confirm Password", changePassword:"Change Password", productImage:"Product Image", noRequests:"No pending requests", onlyPartnersCanMessage:"Only accepted partners can message", allUsers:"All Users", businessesTab:"Businesses", accountsTab:"Accounts", searchBusinesses:"Search businesses...", searchAccounts:"Search accounts...", messageUser:"Message", requestPartner:"Request Partner", typeMessage:"Type a message...", createGroup:"Create Group", joinGroup:"Join Group", groupMessages:"Group Messages", followers:"Followers", following:"Following", comments:"Comments", addComment:"Add comment", writeComment:"Write a comment..." },
-      sn: { home:"Pamusha", discover:"Tsvaga", groups:"Mapoka", cart:"Trolley", wallet:"Chikwama", verify:"Simbisa", sellerOrders:"Maodha", dashboard:"Dashboard", profile:"Profita", messages:"Mashoko", partnerRequests:"Zvikumbiro", logout:"Budamo", login:"Pinda", register:"Nyoresa", admin:"Mutungamiri", dark:"Rima", light:"Chiedza", balance:"Mari", deposit:"Isa mari", withdraw:"Tora mari", follow:"Tevera", unfollow:"Rega", like:"Farira", unlike:"Rega", addToCart:"Wedzera", checkout:"Enderera Kubhadhara", order:"Odha", status:"Mamiriro", price:"Mutengo", search:"Tsvaga", createListing:"Gadzira Bhizinesi", addProduct:"Wedzera Chigadzirwa", applyVerification:"Kumbira Chiratidzo", approve:"Bvuma", reject:"Ramba", pending:"Yakamirira", delivered:"Yasvika", bankTransfer:"Bank", ecoCash:"EcoCash", verifiedBadge:"Chiratidzo", groupChat:"Hurukuro yeBoka", privateMsg:"Mharidzo", aiAssistant:"BizTech AI Mubatsiri", weather:"Mamiriro ekunze", marketPrices:"Mitengo", videoCall:"Vhidhiyo", call:"Fonera", hangUp:"Dzima", send:"Tumira", edit:"Gadzirisa", delete:"Dzima", save:"Sevha", cancel:"Kanzura", close:"Vhara", about:"Nezvedu", terms:"Mitemo", privacy:"Kuvanzika", credits:"Yakagadzirwa neChibi High School", contact:"Kubata", partnerRequest:"Kumbira Mubatsiri", accept:"Bvuma", decline:"Ramba", featured:"Zviratidzwa", recent:"Zvichangobuda", currentPassword:"Password Yazvino", newPassword:"Password Itsva", confirmPassword:"Simbisa Password", changePassword:"Chinja Password", productImage:"Mufananidzo", noRequests:"Hapana zvikumbiro", onlyPartnersCanMessage:"Vabatsiri chete vanogona kutumira", allUsers:"Vashandisi Vose", businessesTab:"Mabhizinesi", accountsTab:"Maaccount", searchBusinesses:"Tsvaga mabhizinesi...", searchAccounts:"Tsvaga maaccount...", messageUser:"Tumira Mharidzo", requestPartner:"Kumbira Mubatsiri", typeMessage:"Nyora mharidzo...", createGroup:"Gadzira Boka", joinGroup:"Joinha Boka", groupMessages:"Mharidzo dzeBoka", followers:"Vateveri", following:"Vari kuteverwa", comments:"Mhinduro", addComment:"Wedzera mhinduro", writeComment:"Nyora mhinduro..." },
-      nd: { home:"Ekhaya", discover:"Thola", groups:"Amaqembu", cart:"Inqola", wallet:"Isikhwama", verify:"Qinisekisa", sellerOrders:"Ama-oda", dashboard:"Ideshibhodi", profile:"Iphrofayili", messages:"Imilayezo", partnerRequests:"Izicelo", logout:"Phuma", login:"Ngena", register:"Bhalisa", admin:"Umlawuli", dark:"Umnyama", light:"Ukukhanya", balance:"Ibhalansi", deposit:"Faka imali", withdraw:"Khipha", follow:"Landela", unfollow:"Yeka", like:"Thanda", unlike:"Yeka", addToCart:"Faka", checkout:"Qhubekela Ekukhokheni", order:"I-oda", status:"Isimo", price:"Intengo", search:"Sesha", createListing:"Dala ibhizinisi", addProduct:"Faka umkhiqizo", applyVerification:"Cela uphawu", approve:"Vuma", reject:"Yeka", pending:"Kusalindwe", delivered:"Sifikile", bankTransfer:"IBhange", ecoCash:"EcoCash", verifiedBadge:"Uphawu", groupChat:"Ingxoxo yeqembu", privateMsg:"Umlayezo", aiAssistant:"BizTech AI Umsizi", weather:"Isimo sezulu", marketPrices:"Amanani", videoCall:"Ividiyo", call:"Shaya", hangUp:"Vala", send:"Thumela", edit:"Lungisa", delete:"Susa", save:"Gcina", cancel:"Khansela", close:"Vala", about:"Nga", terms:"Imigomo", privacy:"Ubumfihlo", credits:"Yakhiwe ngabafundi baseChibi High", contact:"Xhumana", partnerRequest:"Cela umlingani", accept:"Yamukela", decline:"Yenqaba", featured:"Okuvezayo", recent:"Okusanda kubukwa", currentPassword:"Iphasiwedi yamanje", newPassword:"Iphasiwedi entsha", confirmPassword:"Qinisekisa iphasiwedi", changePassword:"Shintsha iphasiwedi", productImage:"Isithombe", noRequests:"Azikho izicelo", onlyPartnersCanMessage:"Abalingani abamukelwe kuphela", allUsers:"Bonke abasebenzisi", businessesTab:"Amabhizinisi", accountsTab:"Ama-akhawunti", searchBusinesses:"Sesha amabhizinisi...", searchAccounts:"Sesha ama-akhawunti...", messageUser:"Thumela umlayezo", requestPartner:"Cela umlingani", typeMessage:"Bhala umlayezo...", createGroup:"Dala iqembu", joinGroup:"Joyina iqembu", groupMessages:"Imilayezo yeqembu", followers:"Abalandeli", following:"Ukulandela", comments:"Amazwana", addComment:"Faka amazwana", writeComment:"Bhala amazwana..." },
-      fr: { home:"Accueil", discover:"Découvrir", groups:"Groupes", cart:"Panier", wallet:"Portefeuille", verify:"Vérifier", sellerOrders:"Commandes", dashboard:"Tableau de bord", profile:"Profil", messages:"Messages", partnerRequests:"Demandes", logout:"Déconnexion", login:"Connexion", register:"S'inscrire", admin:"Admin", dark:"Sombre", light:"Clair", balance:"Solde", deposit:"Déposer", withdraw:"Retirer", follow:"Suivre", unfollow:"Ne plus suivre", like:"Aimer", unlike:"Ne plus aimer", addToCart:"Ajouter", checkout:"Passer à la caisse", order:"Commande", status:"Statut", price:"Prix", search:"Rechercher", createListing:"Créer une fiche", addProduct:"Ajouter produit", applyVerification:"Demander vérification", approve:"Approuver", reject:"Rejeter", pending:"En attente", delivered:"Livré", bankTransfer:"Virement", ecoCash:"EcoCash", verifiedBadge:"Badge vérifié", groupChat:"Discussion groupe", privateMsg:"Message privé", aiAssistant:"Assistant BizTech AI", weather:"Météo", marketPrices:"Prix du marché", videoCall:"Appel vidéo", call:"Appeler", hangUp:"Raccrocher", send:"Envoyer", edit:"Modifier", delete:"Supprimer", save:"Enregistrer", cancel:"Annuler", close:"Fermer", about:"À propos", terms:"Conditions", privacy:"Confidentialité", credits:"Développé par les élèves de Chibi High", contact:"Contact", partnerRequest:"Demander partenariat", accept:"Accepter", decline:"Refuser", featured:"À la une", recent:"Récemment vus", currentPassword:"Mot de passe actuel", newPassword:"Nouveau mot de passe", confirmPassword:"Confirmer", changePassword:"Changer", productImage:"Image", noRequests:"Aucune demande", onlyPartnersCanMessage:"Seuls les partenaires acceptés", allUsers:"Tous", businessesTab:"Entreprises", accountsTab:"Comptes", searchBusinesses:"Rechercher entreprises...", searchAccounts:"Rechercher comptes...", messageUser:"Message", requestPartner:"Demander", typeMessage:"Écrire un message...", createGroup:"Créer un groupe", joinGroup:"Rejoindre", groupMessages:"Messages du groupe", followers:"Abonnés", following:"Abonnements", comments:"Commentaires", addComment:"Ajouter", writeComment:"Écrire..." },
-      pt: { home:"Início", discover:"Descobrir", groups:"Grupos", cart:"Carrinho", wallet:"Carteira", verify:"Verificar", sellerOrders:"Pedidos", dashboard:"Painel", profile:"Perfil", messages:"Mensagens", partnerRequests:"Solicitações", logout:"Sair", login:"Entrar", register:"Registrar", admin:"Admin", dark:"Escuro", light:"Claro", balance:"Saldo", deposit:"Depositar", withdraw:"Sacar", follow:"Seguir", unfollow:"Deixar", like:"Curtir", unlike:"Descurtir", addToCart:"Adicionar", checkout:"Finalizar compra", order:"Pedido", status:"Status", price:"Preço", search:"Pesquisar", createListing:"Criar anúncio", addProduct:"Adicionar produto", applyVerification:"Solicitar selo", approve:"Aprovar", reject:"Rejeitar", pending:"Pendente", delivered:"Entregue", bankTransfer:"Transferência", ecoCash:"EcoCash", verifiedBadge:"Selo verificado", groupChat:"Chat em grupo", privateMsg:"Mensagem privada", aiAssistant:"Assistente BizTech AI", weather:"Clima", marketPrices:"Preços", videoCall:"Videochamada", call:"Ligar", hangUp:"Desligar", send:"Enviar", edit:"Editar", delete:"Excluir", save:"Salvar", cancel:"Cancelar", close:"Fechar", about:"Sobre", terms:"Termos", privacy:"Privacidade", credits:"Desenvolvido por alunos da Chibi High", contact:"Contato", partnerRequest:"Solicitar parceria", accept:"Aceitar", decline:"Recusar", featured:"Destaques", recent:"Vistos recentemente", currentPassword:"Senha atual", newPassword:"Nova senha", confirmPassword:"Confirmar", changePassword:"Alterar", productImage:"Imagem", noRequests:"Nenhuma solicitação", onlyPartnersCanMessage:"Apenas parceiros aceitos", allUsers:"Todos", businessesTab:"Negócios", accountsTab:"Contas", searchBusinesses:"Pesquisar negócios...", searchAccounts:"Pesquisar contas...", messageUser:"Mensagem", requestPartner:"Solicitar", typeMessage:"Digite uma mensagem...", createGroup:"Criar grupo", joinGroup:"Entrar", groupMessages:"Mensagens do grupo", followers:"Seguidores", following:"Seguindo", comments:"Comentários", addComment:"Adicionar", writeComment:"Escrever..." },
-      sw: { home:"Nyumbani", discover:"Gundua", groups:"Vikundi", cart:"Mkokoteni", wallet:"Pochi", verify:"Thibitisha", sellerOrders:"Maagizo", dashboard:"Dashibodi", profile:"Wasifu", messages:"Ujumbe", partnerRequests:"Maombi", logout:"Ondoka", login:"Ingia", register:"Jisajili", admin:"Msimamizi", dark:"Giza", light:"Mwanga", balance:"Salio", deposit:"Weka", withdraw:"Toa", follow:"Fuata", unfollow:"Acha", like:"Penda", unlike:"Sipendi", addToCart:"Ongeza", checkout:"Endelea Kulipa", order:"Agizo", status:"Hali", price:"Bei", search:"Tafuta", createListing:"Unda biashara", addProduct:"Ongeza bidhaa", applyVerification:"Omba beji", approve:"Idhinisha", reject:"Kataa", pending:"Inasubiri", delivered:"Imewasilishwa", bankTransfer:"Benki", ecoCash:"EcoCash", verifiedBadge:"Beji ya uthibitisho", groupChat:"Mazungumzo ya kikundi", privateMsg:"Ujumbe binafsi", aiAssistant:"Msaidizi wa BizTech AI", weather:"Hali ya hewa", marketPrices:"Bei za soko", videoCall:"Simu ya video", call:"Piga", hangUp:"Kata", send:"Tuma", edit:"Hariri", delete:"Futa", save:"Hifadhi", cancel:"Ghairi", close:"Funga", about:"Kuhusu", terms:"Masharti", privacy:"Faragha", credits:"Imejengwa na wanafunzi wa Chibi High", contact:"Mawasiliano", partnerRequest:"Omba ushirikiano", accept:"Kubali", decline:"Kataa", featured:"Vilivyoangaziwa", recent:"Vilivyotazamwa", currentPassword:"Nywila ya sasa", newPassword:"Nywila mpya", confirmPassword:"Thibitisha", changePassword:"Badilisha", productImage:"Picha", noRequests:"Hakuna maombi", onlyPartnersCanMessage:"Washirika waliokubaliwa pekee", allUsers:"Wote", businessesTab:"Biashara", accountsTab:"Akaunti", searchBusinesses:"Tafuta biashara...", searchAccounts:"Tafuta akaunti...", messageUser:"Tuma ujumbe", requestPartner:"Omba ushirikiano", typeMessage:"Andika ujumbe...", createGroup:"Unda kikundi", joinGroup:"Jiunge", groupMessages:"Ujumbe wa kikundi", followers:"Wafuasi", following:"Unaofuatwa", comments:"Maoni", addComment:"Ongeza maoni", writeComment:"Andika maoni..." }
+      en: { home:"Home", discover:"Discover", groups:"Groups", cart:"Cart", wallet:"Wallet", verify:"Verify", sellerOrders:"Orders", dashboard:"Dashboard", profile:"Profile", messages:"Messages", partnerRequests:"Partner Requests", logout:"Logout", login:"Login", register:"Register", admin:"Admin", dark:"Dark", light:"Light", balance:"Balance", deposit:"Deposit", withdraw:"Withdraw", follow:"Follow", unfollow:"Unfollow", like:"Like", unlike:"Unlike", addToCart:"Add to Cart", checkout:"Proceed to Checkout", order:"Order", status:"Status", price:"Price", search:"Search", createListing:"Create Listing", addProduct:"Add Product", applyVerification:"Apply for Badge", approve:"Approve", reject:"Reject", pending:"Pending", delivered:"Delivered", bankTransfer:"Bank Transfer", ecoCash:"EcoCash", verifiedBadge:"Verified", groupChat:"Group Chat", privateMsg:"Message", aiAssistant:"BizTech AI Assistant", weather:"Weather", marketPrices:"Market Prices", videoCall:"Video Call", call:"Start Call", hangUp:"End Call", send:"Send", edit:"Edit", delete:"Delete", save:"Save", cancel:"Cancel", close:"Close", about:"About", terms:"Terms", privacy:"Privacy", credits:"Built by Chibi High School Learners", contact:"Contact", partnerRequest:"Send Partner Request", accept:"Accept", decline:"Decline", featured:"Featured Listings", recent:"Recently Viewed", currentPassword:"Current Password", newPassword:"New Password", confirmPassword:"Confirm Password", changePassword:"Change Password", productImage:"Product Image", noRequests:"No pending requests", onlyPartnersCanMessage:"Only accepted partners can message", allUsers:"All Users", businessesTab:"Businesses", accountsTab:"Accounts", searchBusinesses:"Search businesses...", searchAccounts:"Search accounts...", messageUser:"Message", requestPartner:"Request Partner", typeMessage:"Type a message...", createGroup:"Create Group", joinGroup:"Join Group", groupMessages:"Group Messages", followers:"Followers", following:"Following", comments:"Comments", addComment:"Add comment", writeComment:"Write a comment...", emailVerification:"Email Verification", enterCode:"Enter the code sent to your email", sendCode:"Send Code", codePlaceholder:"6-digit code" },
+      sn: { home:"Pamusha", discover:"Tsvaga", groups:"Mapoka", cart:"Trolley", wallet:"Chikwama", verify:"Simbisa", sellerOrders:"Maodha", dashboard:"Dashboard", profile:"Profita", messages:"Mashoko", partnerRequests:"Zvikumbiro", logout:"Budamo", login:"Pinda", register:"Nyoresa", admin:"Mutungamiri", dark:"Rima", light:"Chiedza", balance:"Mari", deposit:"Isa mari", withdraw:"Tora mari", follow:"Tevera", unfollow:"Rega", like:"Farira", unlike:"Rega", addToCart:"Wedzera", checkout:"Enderera Kubhadhara", order:"Odha", status:"Mamiriro", price:"Mutengo", search:"Tsvaga", createListing:"Gadzira Bhizinesi", addProduct:"Wedzera Chigadzirwa", applyVerification:"Kumbira Chiratidzo", approve:"Bvuma", reject:"Ramba", pending:"Yakamirira", delivered:"Yasvika", bankTransfer:"Bank", ecoCash:"EcoCash", verifiedBadge:"Chiratidzo", groupChat:"Hurukuro yeBoka", privateMsg:"Mharidzo", aiAssistant:"BizTech AI Mubatsiri", weather:"Mamiriro ekunze", marketPrices:"Mitengo", videoCall:"Vhidhiyo", call:"Fonera", hangUp:"Dzima", send:"Tumira", edit:"Gadzirisa", delete:"Dzima", save:"Sevha", cancel:"Kanzura", close:"Vhara", about:"Nezvedu", terms:"Mitemo", privacy:"Kuvanzika", credits:"Yakagadzirwa neChibi High School", contact:"Kubata", partnerRequest:"Kumbira Mubatsiri", accept:"Bvuma", decline:"Ramba", featured:"Zviratidzwa", recent:"Zvichangobuda", currentPassword:"Password Yazvino", newPassword:"Password Itsva", confirmPassword:"Simbisa Password", changePassword:"Chinja Password", productImage:"Mufananidzo", noRequests:"Hapana zvikumbiro", onlyPartnersCanMessage:"Vabatsiri chete vanogona kutumira", allUsers:"Vashandisi Vose", businessesTab:"Mabhizinesi", accountsTab:"Maaccount", searchBusinesses:"Tsvaga mabhizinesi...", searchAccounts:"Tsvaga maaccount...", messageUser:"Tumira Mharidzo", requestPartner:"Kumbira Mubatsiri", typeMessage:"Nyora mharidzo...", createGroup:"Gadzira Boka", joinGroup:"Joinha Boka", groupMessages:"Mharidzo dzeBoka", followers:"Vateveri", following:"Vari kuteverwa", comments:"Mhinduro", addComment:"Wedzera mhinduro", writeComment:"Nyora mhinduro...", emailVerification:"Kuvimbiswa kweEmail", enterCode:"Pinda kodhi yatumirwa kune email yako", sendCode:"Tumira Kodhi", codePlaceholder:"Kodhi yemanhamba matanhatu" },
+      nd: { home:"Ekhaya", discover:"Thola", groups:"Amaqembu", cart:"Inqola", wallet:"Isikhwama", verify:"Qinisekisa", sellerOrders:"Ama-oda", dashboard:"Ideshibhodi", profile:"Iphrofayili", messages:"Imilayezo", partnerRequests:"Izicelo", logout:"Phuma", login:"Ngena", register:"Bhalisa", admin:"Umlawuli", dark:"Umnyama", light:"Ukukhanya", balance:"Ibhalansi", deposit:"Faka imali", withdraw:"Khipha", follow:"Landela", unfollow:"Yeka", like:"Thanda", unlike:"Yeka", addToCart:"Faka", checkout:"Qhubekela Ekukhokheni", order:"I-oda", status:"Isimo", price:"Intengo", search:"Sesha", createListing:"Dala ibhizinisi", addProduct:"Faka umkhiqizo", applyVerification:"Cela uphawu", approve:"Vuma", reject:"Yeka", pending:"Kusalindwe", delivered:"Sifikile", bankTransfer:"IBhange", ecoCash:"EcoCash", verifiedBadge:"Uphawu", groupChat:"Ingxoxo yeqembu", privateMsg:"Umlayezo", aiAssistant:"BizTech AI Umsizi", weather:"Isimo sezulu", marketPrices:"Amanani", videoCall:"Ividiyo", call:"Shaya", hangUp:"Vala", send:"Thumela", edit:"Lungisa", delete:"Susa", save:"Gcina", cancel:"Khansela", close:"Vala", about:"Nga", terms:"Imigomo", privacy:"Ubumfihlo", credits:"Yakhiwe ngabafundi baseChibi High", contact:"Xhumana", partnerRequest:"Cela umlingani", accept:"Yamukela", decline:"Yenqaba", featured:"Okuvezayo", recent:"Okusanda kubukwa", currentPassword:"Iphasiwedi yamanje", newPassword:"Iphasiwedi entsha", confirmPassword:"Qinisekisa iphasiwedi", changePassword:"Shintsha iphasiwedi", productImage:"Isithombe", noRequests:"Azikho izicelo", onlyPartnersCanMessage:"Abalingani abamukelwe kuphela", allUsers:"Bonke abasebenzisi", businessesTab:"Amabhizinisi", accountsTab:"Ama-akhawunti", searchBusinesses:"Sesha amabhizinisi...", searchAccounts:"Sesha ama-akhawunti...", messageUser:"Thumela umlayezo", requestPartner:"Cela umlingani", typeMessage:"Bhala umlayezo...", createGroup:"Dala iqembu", joinGroup:"Joyina iqembu", groupMessages:"Imilayezo yeqembu", followers:"Abalandeli", following:"Ukulandela", comments:"Amazwana", addComment:"Faka amazwana", writeComment:"Bhala amazwana...", emailVerification:"Ukuqinisekiswa kwe-imeyli", enterCode:"Faka ikhodi ethunyelwe ku-imeyli yakho", sendCode:"Thumela Ikhodi", codePlaceholder:"Ikhodi enezinombolo eziyisithupha" },
+      fr: { home:"Accueil", discover:"Découvrir", groups:"Groupes", cart:"Panier", wallet:"Portefeuille", verify:"Vérifier", sellerOrders:"Commandes", dashboard:"Tableau de bord", profile:"Profil", messages:"Messages", partnerRequests:"Demandes", logout:"Déconnexion", login:"Connexion", register:"S'inscrire", admin:"Admin", dark:"Sombre", light:"Clair", balance:"Solde", deposit:"Déposer", withdraw:"Retirer", follow:"Suivre", unfollow:"Ne plus suivre", like:"Aimer", unlike:"Ne plus aimer", addToCart:"Ajouter", checkout:"Passer à la caisse", order:"Commande", status:"Statut", price:"Prix", search:"Rechercher", createListing:"Créer une fiche", addProduct:"Ajouter produit", applyVerification:"Demander vérification", approve:"Approuver", reject:"Rejeter", pending:"En attente", delivered:"Livré", bankTransfer:"Virement", ecoCash:"EcoCash", verifiedBadge:"Badge vérifié", groupChat:"Discussion groupe", privateMsg:"Message privé", aiAssistant:"Assistant BizTech AI", weather:"Météo", marketPrices:"Prix du marché", videoCall:"Appel vidéo", call:"Appeler", hangUp:"Raccrocher", send:"Envoyer", edit:"Modifier", delete:"Supprimer", save:"Enregistrer", cancel:"Annuler", close:"Fermer", about:"À propos", terms:"Conditions", privacy:"Confidentialité", credits:"Développé par les élèves de Chibi High", contact:"Contact", partnerRequest:"Demander partenariat", accept:"Accepter", decline:"Refuser", featured:"À la une", recent:"Récemment vus", currentPassword:"Mot de passe actuel", newPassword:"Nouveau mot de passe", confirmPassword:"Confirmer", changePassword:"Changer", productImage:"Image", noRequests:"Aucune demande", onlyPartnersCanMessage:"Seuls les partenaires acceptés", allUsers:"Tous", businessesTab:"Entreprises", accountsTab:"Comptes", searchBusinesses:"Rechercher entreprises...", searchAccounts:"Rechercher comptes...", messageUser:"Message", requestPartner:"Demander", typeMessage:"Écrire un message...", createGroup:"Créer un groupe", joinGroup:"Rejoindre", groupMessages:"Messages du groupe", followers:"Abonnés", following:"Abonnements", comments:"Commentaires", addComment:"Ajouter", writeComment:"Écrire...", emailVerification:"Vérification par e-mail", enterCode:"Entrez le code envoyé à votre e-mail", sendCode:"Envoyer le code", codePlaceholder:"Code à 6 chiffres" },
+      pt: { home:"Início", discover:"Descobrir", groups:"Grupos", cart:"Carrinho", wallet:"Carteira", verify:"Verificar", sellerOrders:"Pedidos", dashboard:"Painel", profile:"Perfil", messages:"Mensagens", partnerRequests:"Solicitações", logout:"Sair", login:"Entrar", register:"Registrar", admin:"Admin", dark:"Escuro", light:"Claro", balance:"Saldo", deposit:"Depositar", withdraw:"Sacar", follow:"Seguir", unfollow:"Deixar", like:"Curtir", unlike:"Descurtir", addToCart:"Adicionar", checkout:"Finalizar compra", order:"Pedido", status:"Status", price:"Preço", search:"Pesquisar", createListing:"Criar anúncio", addProduct:"Adicionar produto", applyVerification:"Solicitar selo", approve:"Aprovar", reject:"Rejeitar", pending:"Pendente", delivered:"Entregue", bankTransfer:"Transferência", ecoCash:"EcoCash", verifiedBadge:"Selo verificado", groupChat:"Chat em grupo", privateMsg:"Mensagem privada", aiAssistant:"Assistente BizTech AI", weather:"Clima", marketPrices:"Preços", videoCall:"Videochamada", call:"Ligar", hangUp:"Desligar", send:"Enviar", edit:"Editar", delete:"Excluir", save:"Salvar", cancel:"Cancelar", close:"Fechar", about:"Sobre", terms:"Termos", privacy:"Privacidade", credits:"Desenvolvido por alunos da Chibi High", contact:"Contato", partnerRequest:"Solicitar parceria", accept:"Aceitar", decline:"Recusar", featured:"Destaques", recent:"Vistos recentemente", currentPassword:"Senha atual", newPassword:"Nova senha", confirmPassword:"Confirmar", changePassword:"Alterar", productImage:"Imagem", noRequests:"Nenhuma solicitação", onlyPartnersCanMessage:"Apenas parceiros aceitos", allUsers:"Todos", businessesTab:"Negócios", accountsTab:"Contas", searchBusinesses:"Pesquisar negócios...", searchAccounts:"Pesquisar contas...", messageUser:"Mensagem", requestPartner:"Solicitar", typeMessage:"Digite uma mensagem...", createGroup:"Criar grupo", joinGroup:"Entrar", groupMessages:"Mensagens do grupo", followers:"Seguidores", following:"Seguindo", comments:"Comentários", addComment:"Adicionar", writeComment:"Escrever...", emailVerification:"Verificação de E-mail", enterCode:"Digite o código enviado para seu e-mail", sendCode:"Enviar Código", codePlaceholder:"Código de 6 dígitos" },
+      sw: { home:"Nyumbani", discover:"Gundua", groups:"Vikundi", cart:"Mkokoteni", wallet:"Pochi", verify:"Thibitisha", sellerOrders:"Maagizo", dashboard:"Dashibodi", profile:"Wasifu", messages:"Ujumbe", partnerRequests:"Maombi", logout:"Ondoka", login:"Ingia", register:"Jisajili", admin:"Msimamizi", dark:"Giza", light:"Mwanga", balance:"Salio", deposit:"Weka", withdraw:"Toa", follow:"Fuata", unfollow:"Acha", like:"Penda", unlike:"Sipendi", addToCart:"Ongeza", checkout:"Endelea Kulipa", order:"Agizo", status:"Hali", price:"Bei", search:"Tafuta", createListing:"Unda biashara", addProduct:"Ongeza bidhaa", applyVerification:"Omba beji", approve:"Idhinisha", reject:"Kataa", pending:"Inasubiri", delivered:"Imewasilishwa", bankTransfer:"Benki", ecoCash:"EcoCash", verifiedBadge:"Beji ya uthibitisho", groupChat:"Mazungumzo ya kikundi", privateMsg:"Ujumbe binafsi", aiAssistant:"Msaidizi wa BizTech AI", weather:"Hali ya hewa", marketPrices:"Bei za soko", videoCall:"Simu ya video", call:"Piga", hangUp:"Kata", send:"Tuma", edit:"Hariri", delete:"Futa", save:"Hifadhi", cancel:"Ghairi", close:"Funga", about:"Kuhusu", terms:"Masharti", privacy:"Faragha", credits:"Imejengwa na wanafunzi wa Chibi High", contact:"Mawasiliano", partnerRequest:"Omba ushirikiano", accept:"Kubali", decline:"Kataa", featured:"Vilivyoangaziwa", recent:"Vilivyotazamwa", currentPassword:"Nywila ya sasa", newPassword:"Nywila mpya", confirmPassword:"Thibitisha", changePassword:"Badilisha", productImage:"Picha", noRequests:"Hakuna maombi", onlyPartnersCanMessage:"Washirika waliokubaliwa pekee", allUsers:"Wote", businessesTab:"Biashara", accountsTab:"Akaunti", searchBusinesses:"Tafuta biashara...", searchAccounts:"Tafuta akaunti...", messageUser:"Tuma ujumbe", requestPartner:"Omba ushirikiano", typeMessage:"Andika ujumbe...", createGroup:"Unda kikundi", joinGroup:"Jiunge", groupMessages:"Ujumbe wa kikundi", followers:"Wafuasi", following:"Unaofuatwa", comments:"Maoni", addComment:"Ongeza maoni", writeComment:"Andika maoni...", emailVerification:"Uthibitishaji wa Barua Pepe", enterCode:"Weka msimbo uliotumwa kwa barua pepe yako", sendCode:"Tuma Msimbo", codePlaceholder:"Msimbo wa tarakimu 6" }
     };
+    for(let lang in translations) { translations[lang] = {...translations.en, ...translations[lang]}; }
     let currentLang = localStorage.getItem('biztech_lang') || 'en';
     const t = (key) => translations[currentLang]?.[key] || translations.en[key] || key;
 
-    // ---------- 💾 INDEXEDDB (scalable) + GLOBAL SYNC via WebSocket ----------
-    const DB_NAME = 'BizTechDB', DB_VERSION = 150;
-    let db;
-    async function openDB() {
-      return new Promise((resolve, reject) => {
-        const req = indexedDB.open(DB_NAME, DB_VERSION);
-        req.onerror = () => reject(req.error);
-        req.onsuccess = () => { db = req.result; resolve(db); };
-        req.onupgradeneeded = (e) => {
-          const db = e.target.result;
-          const stores = ['users','businesses','products','cart','orders','orderItems','messages','groups','groupMembers','groupMessages','verificationRequests','withdrawals','recommendations','marketPrices','likes','follows','transactions','analytics','partnerRequests','recentViews','comments'];
-          stores.forEach(s => { if(!db.objectStoreNames.contains(s)) { const os = db.createObjectStore(s, { keyPath: 'id', autoIncrement: true }); if(s==='users') os.createIndex('username', 'username', { unique: true }); if(s==='messages') os.createIndex('participants', 'participants', { unique: false, multiEntry: true }); if(s==='groupMessages') os.createIndex('groupId', 'groupId'); if(s==='partnerRequests') os.createIndex('toUserId', 'toUserId'); if(s==='comments') os.createIndex('productId', 'productId'); } });
-        };
-      });
-    }
-    async function seedAdmin() {
-      const tx = db.transaction('users', 'readwrite'); const store = tx.objectStore('users');
-      const cnt = await new Promise(r => { const req = store.count(); req.onsuccess = () => r(req.result); });
-      if(cnt === 0) {
-        await addItem('users', { id:1, username:'admin', password:'admin123', email:'admin@biztech.co.zw', phone:'+263000000', role:'admin', balance:0, verified:true, profilePic:'', followersCount:0, followingCount:0 });
-      }
-      const mpStore = db.transaction('marketPrices','readwrite').objectStore('marketPrices');
-      if((await new Promise(r=>{ const req=mpStore.count(); req.onsuccess=()=>r(req.result); }))===0) {
-        await addItem('marketPrices', { commodity:'Maize', price:0.35 });
-        await addItem('marketPrices', { commodity:'Beans', price:1.20 });
-        await addItem('marketPrices', { commodity:'Tomatoes', price:0.90 });
-      }
-    }
+    // ---------- 🔧 SUPABASE CONFIGURATION (REPLACE WITH YOUR OWN) ----------
+    const SUPABASE_URL = 'https://ygzzbavhqwrdymnjuqvr.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlnenpiYXZocXdyZHltbmp1cXZyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU4ODA0MTgsImV4cCI6MjA5MTQ1NjQxOH0.yT5ImpB49gRfiVQjWqenVZzjKY1OzHw3pZJIriFN47Q';
+    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     // ---------- STATE ----------
-    let currentUser = JSON.parse(localStorage.getItem('biztech_user') || 'null');
+    let currentUser = null;
     let darkMode = localStorage.getItem('darkMode') === 'true';
     let currentPage = 'home';
     let jitsiApi = null;
-    let messagePollingInterval = null, ws = null;
     let selectedContact = null;
     let selectedGroupId = null;
+    let realtimeSubscriptions = [];
 
     function toast(msg) { const c = document.getElementById('toastContainer'); const el = document.createElement('div'); el.className='toast-msg'; el.innerText = msg; c.appendChild(el); setTimeout(()=>el.remove(),3000); }
     function saveUser(user) { currentUser = user; localStorage.setItem('biztech_user', JSON.stringify(user)); }
-    function logout() { currentUser = null; localStorage.removeItem('biztech_user'); stopPollingAndWS(); if(jitsiApi) jitsiApi.dispose(); renderApp(); toast(t('logout')+' 👋'); }
+    async function logout() { 
+      await supabase.auth.signOut();
+      currentUser = null; localStorage.removeItem('biztech_user'); 
+      realtimeSubscriptions.forEach(sub => sub.unsubscribe());
+      realtimeSubscriptions = [];
+      renderApp(); toast(t('logout')+' 👋'); 
+    }
     function applyDarkMode() { document.body.classList.toggle('dark', darkMode); localStorage.setItem('darkMode', darkMode); }
-    function stopPollingAndWS() { if(messagePollingInterval) clearInterval(messagePollingInterval); if(ws) { ws.close(); ws = null; } }
-
-    async function addItem(store, item) { return new Promise(r=>{ const tx=db.transaction(store,'readwrite'); const req=tx.objectStore(store).add(item); req.onsuccess=()=>r(req.result); }); }
-    async function getAll(store) { return new Promise(r=>{ const tx=db.transaction(store,'readonly'); const req=tx.objectStore(store).getAll(); req.onsuccess=()=>r(req.result); }); }
-    async function getByKey(store, key) { return new Promise(r=>{ const tx=db.transaction(store,'readonly'); const req=tx.objectStore(store).get(key); req.onsuccess=()=>r(req.result); }); }
-    async function updateItem(store, item) { return new Promise(r=>{ const tx=db.transaction(store,'readwrite'); tx.objectStore(store).put(item); tx.oncomplete=r; }); }
-    async function deleteItem(store, id) { return new Promise(r=>{ const tx=db.transaction(store,'readwrite'); tx.objectStore(store).delete(id); tx.oncomplete=r; }); }
-
-    async function arePartners(userId1, userId2) {
-      const reqs = await getAll('partnerRequests');
-      return reqs.some(r => (r.fromUserId === userId1 && r.toUserId === userId2 || r.fromUserId === userId2 && r.toUserId === userId1) && r.status === 'accepted');
-    }
-
-    // ---------- GLOBAL SYNC (WebSocket for real-time across devices) ----------
-    function connectWebSocket() {
-      if (ws && ws.readyState === WebSocket.OPEN) return;
-      ws = new WebSocket('wss://ws.postman-echo.com/raw');
-      ws.onopen = () => { console.log('🌐 Connected to global room'); };
-      ws.onmessage = async (e) => {
-        try {
-          const data = JSON.parse(e.data);
-          if (data.type === 'NEW_USER' && data.user) {
-            const existing = (await getAll('users')).find(u => u.id === data.user.id);
-            if (!existing) await addItem('users', data.user);
-            if (currentPage === 'discover') renderPage('discover');
-          } else if (data.type === 'NEW_MESSAGE' && data.message) {
-            await addItem('messages', data.message);
-            if (currentPage === 'messages' && selectedContact) renderInbox(document.getElementById('mainContent'));
-          } else if (data.type === 'NEW_PARTNER_REQUEST' && data.request) {
-            await addItem('partnerRequests', data.request);
-            if (currentPage === 'partnerRequests') renderPartnerRequests(document.getElementById('mainContent'));
-          } else if (data.type === 'NEW_GROUP_MESSAGE' && data.groupMessage) {
-            await addItem('groupMessages', data.groupMessage);
-            if (currentPage === 'groups' && selectedGroupId) renderGroups(document.getElementById('mainContent'));
-          }
-        } catch (err) {}
-      };
-      ws.onclose = () => { setTimeout(connectWebSocket, 3000); };
-    }
-
-    function broadcast(type, payload) {
-      if (ws && ws.readyState === WebSocket.OPEN) {
-        ws.send(JSON.stringify({ type, ...payload }));
-      }
-    }
 
     // ---------- RENDER APP ----------
     async function renderApp() {
-      await openDB(); await seedAdmin();
-      connectWebSocket();
       document.getElementById('loadingScreen').style.display = 'none';
       document.getElementById('app').style.display = 'block';
       renderNavbar();
@@ -251,7 +188,7 @@
       renderAIChatWidget();
       renderVideoWidget();
       applyDarkMode();
-      if(currentUser) startMessagePollingAndWS();
+      if (currentUser) subscribeToRealtime();
     }
 
     function renderFooter() {
@@ -267,7 +204,7 @@
       let content = '';
       if(type==='about') content = `<h2>${t('about')} BizTech</h2><p>Connecting businesses and communities in Zimbabwe and beyond.</p><h3>Motivational Quotes</h3><p>"The future belongs to those who believe in the beauty of their dreams." – Eleanor Roosevelt</p><p>"Success is not final; failure is not fatal: It is the courage to continue that counts." – Winston Churchill</p>`;
       else if(type==='terms') content = `<h2>${t('terms')}</h2><p>1. Acceptance of Terms<br>2. User Responsibilities<br>3. Listing and Selling<br>4. Payments and Wallet<br>5. Dispute Resolution<br>6. Termination<br>7. Limitation of Liability</p>`;
-      else content = `<h2>${t('privacy')}</h2><p>We collect minimal data to provide services. Your information is never sold. We use IndexedDB locally. Communications are encrypted. You can delete your account anytime.</p>`;
+      else content = `<h2>${t('privacy')}</h2><p>We collect minimal data to provide services. Your information is never sold. We use Supabase securely. You can delete your account anytime.</p>`;
       modal.innerHTML = `<div class="glass" style="max-width:600px">${content}<button class="btn" id="closeLegal">${t('close')}</button></div>`;
       document.body.appendChild(modal);
       document.getElementById('closeLegal').addEventListener('click', ()=>modal.remove());
@@ -275,7 +212,7 @@
 
     function renderNavbar() {
       const container = document.getElementById('navbarContainer');
-      const isAdmin = currentUser?.id === 1;
+      const isAdmin = currentUser?.role === 'admin';
       let html = `<div class="navbar"><div class="nav-links"><span class="brand-badge"><i class="fas fa-store"></i> BizTech</span>`;
       html += `<a href="#" data-page="home" aria-label="${t('home')}">${t('home')}</a><a href="#" data-page="discover" aria-label="${t('discover')}">${t('discover')}</a><a href="#" data-page="groups" aria-label="${t('groups')}">${t('groups')}</a>`;
       if(currentUser) {
@@ -307,113 +244,124 @@
       else if(page==='sellerOrders' && currentUser) renderSellerOrders(main);
       else if(page==='dashboard' && currentUser) renderDashboard(main);
       else if(page==='partnerRequests' && currentUser) renderPartnerRequests(main);
-      else if(page==='adminVerification' && currentUser?.id===1) renderAdminVerification(main);
-      else if(page==='adminWithdrawals' && currentUser?.id===1) renderAdminWithdrawals(main);
-      else if(page==='adminMarketPrices' && currentUser?.id===1) renderAdminMarketPrices(main);
+      else if(page==='adminVerification' && currentUser?.role==='admin') renderAdminVerification(main);
+      else if(page==='adminWithdrawals' && currentUser?.role==='admin') renderAdminWithdrawals(main);
+      else if(page==='adminMarketPrices' && currentUser?.role==='admin') renderAdminMarketPrices(main);
       else main.innerHTML = `<div class="glass"><h2>${page}</h2></div>`;
     }
 
-    // ---------- AUTH (with global broadcast) ----------
+    // ---------- AUTH (Supabase) ----------
     function renderAuthModal(type) {
       const modal = document.createElement('div'); modal.className='modal-overlay';
-      let codeSent = '';
+      let verificationCode = '';
       modal.innerHTML = `<div class="glass" style="width:400px"><h3>${type === 'login' ? t('login') : t('register')}</h3><form id="authForm">`+
-        (type==='register'?`<input id="regPhone" placeholder="Phone" aria-label="Phone"><button type="button" id="sendCode">Send Code</button><input id="code" placeholder="6-digit code" aria-label="Verification code">`:'')+
+        (type==='register'?`<input id="email" type="email" placeholder="Email" aria-label="Email"><button type="button" id="sendCode">${t('sendCode')}</button><input id="code" placeholder="${t('codePlaceholder')}" aria-label="Verification code">`:'')+
         `<input id="username" placeholder="Username" aria-label="Username"><input type="password" id="password" placeholder="Password" aria-label="Password">`+
         `<button class="btn-primary" type="submit">${type}</button><button type="button" id="closeModal">${t('cancel')}</button></form></div>`;
       document.body.appendChild(modal);
       document.getElementById('sendCode')?.addEventListener('click', ()=>{
-        codeSent = Math.floor(100000+Math.random()*900000).toString();
-        alert(`Your verification code: ${codeSent}`);
+        verificationCode = Math.floor(100000+Math.random()*900000).toString();
+        alert(`${t('enterCode')}: ${verificationCode}`);
       });
       document.getElementById('authForm').addEventListener('submit', async (e)=>{
         e.preventDefault();
-        const username = document.getElementById('username').value;
+        const username = document.getElementById('username').value.trim();
         const password = document.getElementById('password').value;
-        if(type==='register') {
-          const phone = document.getElementById('regPhone').value;
-          const code = document.getElementById('code').value;
-          if(code !== codeSent) { toast('Invalid verification code'); return; }
-          const existing = (await getAll('users')).find(u=>u.username===username);
-          if(existing) { toast('Username taken'); return; }
-          const newUser = { username, password, phone, balance:0, role:'user', verified:false, profilePic:'', followersCount:0, followingCount:0 };
-          const id = await addItem('users', newUser);
-          newUser.id = id;
-          saveUser(newUser);
-          broadcast('NEW_USER', { user: newUser });
-          toast('Registered and logged in!');
-          modal.remove();
-          renderApp();
-        } else {
-          const users = await getAll('users');
-          const u = users.find(u=>u.username===username && u.password===password);
-          if(u) { saveUser(u); toast(`Welcome ${u.username}`); modal.remove(); renderApp(); }
-          else toast('Invalid credentials');
-        }
+        if (!username || !password) { toast('Username and password required'); return; }
+        try {
+          if(type==='register') {
+            const email = document.getElementById('email').value.trim();
+            const code = document.getElementById('code').value;
+            if (!email) { toast('Email required'); return; }
+            if(code !== verificationCode) { toast('Invalid verification code'); return; }
+            const { data, error } = await supabase.auth.signUp({ email, password });
+            if (error) throw error;
+            const user = { id: data.user.id, username, email, balance:0, role:'user', verified:false, profilePic:'', followersCount:0, followingCount:0 };
+            await supabase.from('users').insert([user]);
+            saveUser(user);
+            toast('Registered and logged in!');
+            modal.remove();
+            renderApp();
+          } else {
+            const { data, error } = await supabase.auth.signInWithPassword({ email: username, password });
+            if (error) throw error;
+            const { data: userData } = await supabase.from('users').select('*').eq('id', data.user.id).single();
+            saveUser(userData);
+            toast(`Welcome ${userData.username}`);
+            modal.remove();
+            renderApp();
+          }
+        } catch(err) { toast(err.message); }
       });
       document.getElementById('closeModal').addEventListener('click', ()=>modal.remove());
     }
 
+    // ---------- AUTH STATE OBSERVER ----------
+    supabase.auth.onAuthStateChange(async (event, session) => {
+      if (session?.user) {
+        const { data: userData } = await supabase.from('users').select('*').eq('id', session.user.id).single();
+        if (userData) { currentUser = userData; saveUser(userData); }
+      } else { currentUser = null; localStorage.removeItem('biztech_user'); }
+      renderApp();
+    });
+
     // ---------- HOME ----------
     async function renderHome(container) {
       const weatherHtml = `<div class="glass"><i class="fas fa-cloud-sun"></i> Chivi, ZW <span id="weatherData">--°C</span></div>`;
-      const prices = await getAll('marketPrices');
-      const priceItems = prices.length ? prices.map(p=>`${p.commodity}: $${p.price}`).join(' · ') : 'Maize $0.35 · Beans $1.20';
-      const listings = await getAll('businesses');
-      const recent = (await getAll('recentViews')).filter(r=>r.userId===currentUser?.id).slice(0,4);
-      const featured = listings.slice(0,3);
-      let featuredHtml = featured.map(b=>`<div class="carousel-item glass"><img src="https://picsum.photos/200/120?business&sig=${b.id}" class="biz-img" alt="${b.name}"><h4>${b.name}</h4><button class="btn-sm btn view-products" data-id="${b.id}">View</button></div>`).join('');
-      let recentHtml = recent.length ? recent.map(r=>`<div><img src="https://picsum.photos/200/120?recent&sig=${r.id}" class="biz-img" alt="${r.name}">${r.name}</div>`).join('') : '<p>None yet</p>';
+      const { data: prices } = await supabase.from('marketPrices').select('*');
+      const priceItems = prices?.length ? prices.map(p=>`${p.commodity}: $${p.price}`).join(' · ') : 'Maize $0.35 · Beans $1.20 · Tomatoes $0.90';
+      const { data: businesses } = await supabase.from('businesses').select('*').limit(3);
+      let featuredHtml = (businesses||[]).map(b=>`<div class="carousel-item glass"><img src="https://picsum.photos/200/120?business&sig=${b.id}" class="biz-img" alt="${b.name}"><h4>${b.name}</h4><button class="btn-sm btn view-products" data-id="${b.id}">View</button></div>`).join('');
       container.innerHTML = `<div class="glass"><h2>${t('home')} · BizTech</h2>
         <div class="flex">${weatherHtml}<div class="glass"><i class="fas fa-chart-line"></i> ${t('marketPrices')}: ${priceItems}</div></div>
         <h3>${t('featured')}</h3><div class="carousel">${featuredHtml}</div>
-        <h3>${t('recent')}</h3><div>${recentHtml}</div>
         <button class="btn" id="createListingBtn">${t('createListing')}</button></div>`;
       document.getElementById('createListingBtn')?.addEventListener('click', ()=> showCreateListingModal());
       fetchWeather();
-      document.querySelectorAll('.view-products').forEach(b=>b.addEventListener('click', ()=> showProductsModal(parseInt(b.dataset.id))));
+      document.querySelectorAll('.view-products').forEach(b=>b.addEventListener('click', ()=> showProductsModal(b.dataset.id)));
     }
     function fetchWeather() {
       fetch('https://api.open-meteo.com/v1/forecast?latitude=-20.3&longitude=30.9&current_weather=true')
         .then(r=>r.json()).then(d=>{ const el=document.getElementById('weatherData'); if(el) el.innerText = `${d.current_weather.temperature}°C`; })
-        .catch(()=>{ document.getElementById('weatherData').innerText = 'N/A'; });
+        .catch(()=>{ const el=document.getElementById('weatherData'); if(el) el.innerText = 'N/A'; });
     }
 
-    // ---------- DASHBOARD & DISCOVER (Tabs) ----------
+    // ---------- DASHBOARD ----------
     async function renderDashboard(container) {
-      const myListings = (await getAll('businesses')).filter(b=>b.userId===currentUser.id);
+      const { data: businesses } = await supabase.from('businesses').select('*').eq('userId', currentUser.id);
       container.innerHTML = `<div class="glass"><h2>${t('dashboard')}</h2><p>Analytics: views, products. Tip: get verified.</p>
         <button class="btn" id="dashboardCreateListing">${t('createListing')}</button>
-        <h3>My Listings</h3>${myListings.map(b=>`<div><img src="https://picsum.photos/200/120?business&sig=${b.id}" class="biz-img" alt="${b.name}">${b.name} <button class="btn-sm view-products" data-id="${b.id}">View</button></div>`).join('')}</div>`;
+        <h3>My Listings</h3>${(businesses||[]).map(b=>`<div><img src="https://picsum.photos/200/120?business&sig=${b.id}" class="biz-img" alt="${b.name}">${b.name} <button class="btn-sm view-products" data-id="${b.id}">View</button></div>`).join('')}</div>`;
       document.getElementById('dashboardCreateListing').addEventListener('click', showCreateListingModal);
-      document.querySelectorAll('.view-products').forEach(b=>b.addEventListener('click', ()=> showProductsModal(parseInt(b.dataset.id))));
+      document.querySelectorAll('.view-products').forEach(b=>b.addEventListener('click', ()=> showProductsModal(b.dataset.id)));
     }
 
+    // ---------- DISCOVER (Tabs) ----------
     async function renderDiscover(container) {
       container.innerHTML = `<div class="glass"><h2>${t('discover')}</h2>
         <div class="tabs"><div class="tab active" data-tab="businesses">${t('businessesTab')}</div><div class="tab" data-tab="accounts">${t('accountsTab')}</div></div>
         <div id="discoverContent"></div></div>`;
       const content = document.getElementById('discoverContent');
-      const businesses = await getAll('businesses');
-      const users = await getAll('users');
+      const { data: businesses } = await supabase.from('businesses').select('*');
+      const { data: users } = await supabase.from('users').select('*');
       const showTab = async (tab) => {
         if(tab==='businesses') {
-          content.innerHTML = `<input id="bizSearch" placeholder="${t('searchBusinesses')}" aria-label="${t('searchBusinesses')}"><div id="bizResults">${businesses.map(b=>`<div class="glass"><img src="https://picsum.photos/200/120?business&sig=${b.id}" class="biz-img" alt="${b.name}"><h4>${b.name} ${b.verified?'<i class="fas fa-check-circle badge-verified"></i>':''}</h4><p>${b.location||''}</p><button class="btn-sm view-products" data-id="${b.id}">View Products</button></div>`).join('')}</div>`;
+          content.innerHTML = `<input id="bizSearch" placeholder="${t('searchBusinesses')}" aria-label="${t('searchBusinesses')}"><div id="bizResults">${(businesses||[]).map(b=>`<div class="glass"><img src="https://picsum.photos/200/120?business&sig=${b.id}" class="biz-img" alt="${b.name}"><h4>${b.name} ${b.verified?'<i class="fas fa-check-circle badge-verified"></i>':''}</h4><p>${b.location||''}</p><button class="btn-sm view-products" data-id="${b.id}">View Products</button></div>`).join('')}</div>`;
           document.getElementById('bizSearch').addEventListener('input', (e)=>{
             const term = e.target.value.toLowerCase();
-            document.getElementById('bizResults').innerHTML = businesses.filter(b=>b.name.toLowerCase().includes(term)||b.location?.toLowerCase().includes(term)).map(b=>`<div class="glass"><img src="https://picsum.photos/200/120?business&sig=${b.id}" class="biz-img" alt="${b.name}"><h4>${b.name} ${b.verified?'<i class="fas fa-check-circle badge-verified"></i>':''}</h4><p>${b.location||''}</p><button class="btn-sm view-products" data-id="${b.id}">View Products</button></div>`).join('');
-            document.querySelectorAll('.view-products').forEach(b=>b.addEventListener('click', ()=> showProductsModal(parseInt(b.dataset.id))));
+            document.getElementById('bizResults').innerHTML = (businesses||[]).filter(b=>b.name.toLowerCase().includes(term)||(b.location||'').toLowerCase().includes(term)).map(b=>`<div class="glass"><img src="https://picsum.photos/200/120?business&sig=${b.id}" class="biz-img" alt="${b.name}"><h4>${b.name} ${b.verified?'<i class="fas fa-check-circle badge-verified"></i>':''}</h4><p>${b.location||''}</p><button class="btn-sm view-products" data-id="${b.id}">View Products</button></div>`).join('');
+            document.querySelectorAll('.view-products').forEach(b=>b.addEventListener('click', ()=> showProductsModal(b.dataset.id)));
           });
         } else {
-          content.innerHTML = `<input id="accountSearch" placeholder="${t('searchAccounts')}" aria-label="${t('searchAccounts')}"><div id="accountResults">${users.filter(u=>u.id!==currentUser?.id).map(u=>`<div class="glass"><h4>@${u.username} ${u.verified?'<i class="fas fa-check-circle"></i>':''}</h4><button class="btn-sm messageUser" data-username="${u.username}">${t('messageUser')}</button> <button class="btn-sm partnerReqBtn" data-id="${u.id}">${t('partnerRequest')}</button></div>`).join('')}</div>`;
+          content.innerHTML = `<input id="accountSearch" placeholder="${t('searchAccounts')}" aria-label="${t('searchAccounts')}"><div id="accountResults">${(users||[]).filter(u=>u.id!==currentUser?.id).map(u=>`<div class="glass"><h4>@${u.username} ${u.verified?'<i class="fas fa-check-circle"></i>':''}</h4><button class="btn-sm messageUser" data-username="${u.username}">${t('messageUser')}</button> <button class="btn-sm partnerReqBtn" data-id="${u.id}">${t('partnerRequest')}</button></div>`).join('')}</div>`;
           document.getElementById('accountSearch').addEventListener('input', (e)=>{
             const term = e.target.value.toLowerCase();
-            document.getElementById('accountResults').innerHTML = users.filter(u=>u.id!==currentUser?.id && u.username.toLowerCase().includes(term)).map(u=>`<div class="glass"><h4>@${u.username} ${u.verified?'<i class="fas fa-check-circle"></i>':''}</h4><button class="btn-sm messageUser" data-username="${u.username}">${t('messageUser')}</button> <button class="btn-sm partnerReqBtn" data-id="${u.id}">${t('partnerRequest')}</button></div>`).join('');
+            document.getElementById('accountResults').innerHTML = (users||[]).filter(u=>u.id!==currentUser?.id && u.username.toLowerCase().includes(term)).map(u=>`<div class="glass"><h4>@${u.username} ${u.verified?'<i class="fas fa-check-circle"></i>':''}</h4><button class="btn-sm messageUser" data-username="${u.username}">${t('messageUser')}</button> <button class="btn-sm partnerReqBtn" data-id="${u.id}">${t('partnerRequest')}</button></div>`).join('');
             attachAccountEvents();
           });
           attachAccountEvents();
         }
-        document.querySelectorAll('.view-products').forEach(b=>b.addEventListener('click', ()=> showProductsModal(parseInt(b.dataset.id))));
+        document.querySelectorAll('.view-products').forEach(b=>b.addEventListener('click', ()=> showProductsModal(b.dataset.id)));
       };
       const attachAccountEvents = () => {
         document.querySelectorAll('.messageUser').forEach(b=>b.addEventListener('click', ()=>{
@@ -422,13 +370,10 @@
           renderPage('messages');
         }));
         document.querySelectorAll('.partnerReqBtn').forEach(b=>b.addEventListener('click', async ()=>{
-          const targetId = parseInt(b.dataset.id);
-          const existing = (await getAll('partnerRequests')).find(r=>r.fromUserId===currentUser.id && r.toUserId===targetId && r.status==='pending');
-          if(existing) return toast('Request already sent');
-          const req = { fromUserId: currentUser.id, toUserId: targetId, status:'pending' };
-          const id = await addItem('partnerRequests', req);
-          req.id = id;
-          broadcast('NEW_PARTNER_REQUEST', { request: req });
+          const targetId = b.dataset.id;
+          const { data: existing } = await supabase.from('partnerRequests').select('*').eq('fromUserId', currentUser.id).eq('toUserId', targetId).eq('status', 'pending');
+          if(existing?.length) return toast('Request already sent');
+          await supabase.from('partnerRequests').insert([{ fromUserId: currentUser.id, toUserId: targetId, status:'pending' }]);
           toast(t('partnerRequest') + ' sent');
         }));
       };
@@ -446,26 +391,30 @@
         <input id="bizName" placeholder="Business name" aria-label="Business name"><textarea placeholder="Description" aria-label="Description"></textarea><input placeholder="Location" aria-label="Location"><input placeholder="Category" aria-label="Category"><input placeholder="Phone" aria-label="Phone">
         <button class="btn" id="saveBiz">${t('save')}</button><button class="btn" id="closeModal">${t('cancel')}</button></div>`;
       document.body.appendChild(modal);
-      if(editId) getByKey('businesses', editId).then(b => { document.getElementById('bizName').value = b.name; });
+      if(editId) {
+        supabase.from('businesses').select('*').eq('id', editId).single().then(({ data }) => { if(data) document.getElementById('bizName').value = data.name; });
+      }
       document.getElementById('saveBiz').addEventListener('click', async ()=>{
         const name = document.getElementById('bizName').value;
         if(!name) return toast('Name required');
         const biz = { userId: currentUser.id, name, description: '', location: '', category: '', verified: false, createdAt: new Date() };
-        if(editId) { biz.id = editId; await updateItem('businesses', biz); } else await addItem('businesses', biz);
+        if(editId) await supabase.from('businesses').update(biz).eq('id', editId);
+        else await supabase.from('businesses').insert([biz]);
         toast('Listing saved'); modal.remove(); renderPage('dashboard');
       });
       document.getElementById('closeModal').addEventListener('click', ()=>modal.remove());
     }
 
     async function showProductsModal(businessId) {
-      const products = (await getAll('products')).filter(p=>p.businessId===businessId);
-      const business = await getByKey('businesses', businessId);
-      const likes = await getAll('likes');
-      const comments = (await getAll('comments')).filter(c=>c.productId && products.some(p=>p.id===c.productId));
+      const { data: business } = await supabase.from('businesses').select('*').eq('id', businessId).single();
+      if(!business) return;
+      const { data: products } = await supabase.from('products').select('*').eq('businessId', businessId);
+      const { data: likes } = await supabase.from('likes').select('*');
+      const { data: comments } = await supabase.from('comments').select('*');
       const modal = document.createElement('div'); modal.className='modal-overlay';
-      modal.innerHTML = `<div class="glass" style="max-height:80vh; overflow-y:auto;"><h3>Products of ${business.name}</h3>${products.map(p=>{
-        const liked = likes.some(l=>l.userId===currentUser?.id && l.productId===p.id);
-        const productComments = comments.filter(c=>c.productId===p.id);
+      modal.innerHTML = `<div class="glass" style="max-height:80vh; overflow-y:auto;"><h3>Products of ${business.name}</h3>${(products||[]).map(p=>{
+        const liked = (likes||[]).some(l=>l.userId===currentUser?.id && l.productId===p.id);
+        const productComments = (comments||[]).filter(c=>c.productId===p.id);
         return `<div class="glass"><img src="${p.image || 'https://picsum.photos/80?product'}" class="product-img" alt="${p.name}"> ${p.name} - $${p.price} <button class="addToCartBtn" data-id="${p.id}">${t('addToCart')}</button> <button class="likeProductBtn" data-id="${p.id}"><i class="far fa-heart"></i> ${liked?t('unlike'):t('like')}</button>
         <div><strong>${t('comments')}:</strong> ${productComments.map(c=>`<div><b>${c.username}:</b> ${c.text}</div>`).join('')}</div>
         <input class="commentInput" data-id="${p.id}" placeholder="${t('writeComment')}" aria-label="${t('writeComment')}"><button class="btn-sm addCommentBtn" data-id="${p.id}">${t('addComment')}</button></div>`;
@@ -475,25 +424,27 @@
       document.body.appendChild(modal);
       document.getElementById('addProductBtn')?.addEventListener('click', ()=> showAddProductModal(businessId));
       document.querySelectorAll('.addToCartBtn').forEach(b=>b.addEventListener('click', async ()=>{
-        const prodId = parseInt(b.dataset.id);
-        const existing = (await getAll('cart')).find(c=>c.userId===currentUser.id && c.productId===prodId);
-        if(existing) { existing.quantity++; await updateItem('cart', existing); } else await addItem('cart', { userId:currentUser.id, productId:prodId, quantity:1 });
+        const prodId = b.dataset.id;
+        const { data: cart } = await supabase.from('cart').select('*').eq('userId', currentUser.id).eq('productId', prodId);
+        if(cart?.length) await supabase.from('cart').update({ quantity: cart[0].quantity+1 }).eq('id', cart[0].id);
+        else await supabase.from('cart').insert([{ userId: currentUser.id, productId: prodId, quantity:1 }]);
         toast(t('addToCart'));
       }));
       document.querySelectorAll('.likeProductBtn').forEach(b=>b.addEventListener('click', async ()=>{
         if(!currentUser) return toast('Login required');
-        const prodId = parseInt(b.dataset.id);
-        const existing = (await getAll('likes')).find(l=>l.userId===currentUser.id && l.productId===prodId);
-        if(existing) await deleteItem('likes', existing.id); else await addItem('likes', { userId:currentUser.id, productId:prodId });
+        const prodId = b.dataset.id;
+        const { data: existing } = await supabase.from('likes').select('*').eq('userId', currentUser.id).eq('productId', prodId);
+        if(existing?.length) await supabase.from('likes').delete().eq('id', existing[0].id);
+        else await supabase.from('likes').insert([{ userId: currentUser.id, productId: prodId }]);
         showProductsModal(businessId);
       }));
       document.querySelectorAll('.addCommentBtn').forEach(b=>b.addEventListener('click', async ()=>{
         if(!currentUser) return toast('Login required');
-        const prodId = parseInt(b.dataset.id);
+        const prodId = b.dataset.id;
         const input = modal.querySelector(`.commentInput[data-id="${prodId}"]`);
         const text = input.value;
         if(text) {
-          await addItem('comments', { productId: prodId, userId: currentUser.id, username: currentUser.username, text, timestamp: Date.now() });
+          await supabase.from('comments').insert([{ productId: prodId, userId: currentUser.id, username: currentUser.username, text, timestamp: new Date() }]);
           input.value = '';
           showProductsModal(businessId);
         }
@@ -512,19 +463,24 @@
         if(!name||!price) return toast('Invalid');
         const file = document.getElementById('prodImage').files[0];
         let imageBase64 = '';
-        if(file) { const reader = new FileReader(); reader.onload = async (e) => { imageBase64 = e.target.result; await addItem('products', { businessId, name, price, image: imageBase64 }); toast('Product added'); modal.remove(); }; reader.readAsDataURL(file); }
-        else { await addItem('products', { businessId, name, price, image: '' }); toast('Product added'); modal.remove(); }
+        if(file) {
+          const reader = new FileReader();
+          reader.onload = async (e) => { imageBase64 = e.target.result; await supabase.from('products').insert([{ businessId, name, price, image: imageBase64 }]); toast('Product added'); modal.remove(); };
+          reader.readAsDataURL(file);
+        } else {
+          await supabase.from('products').insert([{ businessId, name, price, image: '' }]);
+          toast('Product added'); modal.remove();
+        }
       });
       document.getElementById('closeModal').addEventListener('click', ()=>modal.remove());
     }
 
     // ---------- CART & CHECKOUT ----------
     async function renderCart(container) {
-      const cartItems = (await getAll('cart')).filter(c=>c.userId===currentUser.id);
-      const products = await getAll('products');
+      const { data: cart } = await supabase.from('cart').select('*, products(*)').eq('userId', currentUser.id);
       let total = 0;
-      const itemsHtml = cartItems.map(ci=>{
-        const p = products.find(p=>p.id===ci.productId);
+      const itemsHtml = (cart||[]).map(ci=>{
+        const p = ci.products;
         if(!p) return '';
         total += p.price * ci.quantity;
         return `<div class="flex"><img src="${p.image || 'https://picsum.photos/60'}" style="width:40px;height:40px;border-radius:8px;" alt="${p.name}"> ${p.name} x${ci.quantity} = $${(p.price*ci.quantity).toFixed(2)} <button class="removeCart" data-id="${ci.id}">Remove</button></div>`;
@@ -532,7 +488,8 @@
       container.innerHTML = `<div class="glass"><h2>${t('cart')}</h2>${itemsHtml}<h3>Total: $${total.toFixed(2)}</h3>
         <button class="btn btn-primary" id="proceedCheckoutBtn">${t('checkout')}</button></div>`;
       document.querySelectorAll('.removeCart').forEach(b=>b.addEventListener('click', async ()=>{
-        await deleteItem('cart', parseInt(b.dataset.id)); renderCart(container);
+        await supabase.from('cart').delete().eq('id', b.dataset.id);
+        renderCart(container);
       }));
       document.getElementById('proceedCheckoutBtn').addEventListener('click', ()=> showCheckoutModal(total));
     }
@@ -558,28 +515,34 @@
     }
     async function createOrder(method, total) {
       if(method==='wallet' && currentUser.balance < total) return toast('Insufficient balance');
-      const order = { userId: currentUser.id, total, method, status:'pending', date: new Date() };
-      const orderId = await addItem('orders', order);
-      const cart = (await getAll('cart')).filter(c=>c.userId===currentUser.id);
-      for(let c of cart) { await addItem('orderItems', { orderId, productId: c.productId, quantity: c.quantity }); await deleteItem('cart', c.id); }
-      if(method==='wallet') { currentUser.balance -= total; await updateItem('users', currentUser); saveUser(currentUser); }
+      const { data: order } = await supabase.from('orders').insert([{ userId: currentUser.id, total, method, status:'pending', date: new Date() }]).select().single();
+      const { data: cart } = await supabase.from('cart').select('*').eq('userId', currentUser.id);
+      for(let c of cart) await supabase.from('orderItems').insert([{ orderId: order.id, productId: c.productId, quantity: c.quantity }]);
+      await supabase.from('cart').delete().eq('userId', currentUser.id);
+      if(method==='wallet') {
+        currentUser.balance -= total;
+        await supabase.from('users').update({ balance: currentUser.balance }).eq('id', currentUser.id);
+        saveUser(currentUser);
+      }
       toast('Order confirmed');
     }
 
     // ---------- WALLET ----------
     async function renderWallet(container) {
       const user = currentUser;
-      const txHistory = (await getAll('transactions')).filter(t=>t.userId===user.id).slice(-5);
+      const { data: transactions } = await supabase.from('transactions').select('*').eq('userId', user.id).order('date', { ascending: false }).limit(5);
       container.innerHTML = `<div class="glass"><h2>${t('wallet')} · $${user.balance.toFixed(2)}</h2>
         <div id="paypalDepositContainer" style="max-width:300px;"></div>
         <h3>${t('withdraw')}</h3><input id="withdrawAmount" placeholder="Amount" type="number" step="0.01" aria-label="Amount"><select id="withdrawMethod" aria-label="Withdrawal method"><option>${t('bankTransfer')}</option><option>${t('ecoCash')}</option></select><input id="withdrawDetails" placeholder="Account details" aria-label="Account details">
-        <button class="btn" id="requestWithdrawBtn">Request</button><h3>Recent</h3><div>${txHistory.map(t=>`${t.type} $${t.amount}`).join('<br>')}</div></div>`;
+        <button class="btn" id="requestWithdrawBtn">Request</button><h3>Recent</h3><div>${(transactions||[]).map(t=>`${t.type} $${t.amount}`).join('<br>')}</div></div>`;
       if(window.paypal) {
         paypal.Buttons({
           createOrder: (d,a) => a.order.create({ purchase_units:[{ amount:{ value: '10.00' } }] }),
           onApprove: async (d,a) => {
-            user.balance += 10; await updateItem('users', user); saveUser(user);
-            await addItem('transactions', { userId: user.id, type:'deposit', amount:10, date: new Date() });
+            currentUser.balance += 10;
+            await supabase.from('users').update({ balance: currentUser.balance }).eq('id', user.id);
+            saveUser(currentUser);
+            await supabase.from('transactions').insert([{ userId: user.id, type:'deposit', amount:10, date: new Date() }]);
             toast('Deposited $10'); renderWallet(container);
           },
           onError: (err) => { toast('PayPal error'); }
@@ -588,109 +551,114 @@
       document.getElementById('requestWithdrawBtn').addEventListener('click', async ()=>{
         const amt = parseFloat(document.getElementById('withdrawAmount').value);
         if(!amt||amt<=0||user.balance<amt) return toast('Invalid amount');
-        await addItem('withdrawals', { userId: user.id, amount: amt, method: document.getElementById('withdrawMethod').value, details: document.getElementById('withdrawDetails').value, status:'pending' });
+        await supabase.from('withdrawals').insert([{ userId: user.id, amount: amt, method: document.getElementById('withdrawMethod').value, details: document.getElementById('withdrawDetails').value, status:'pending' }]);
         toast('Withdrawal requested');
       });
     }
 
     // Admin Withdrawals
     async function renderAdminWithdrawals(container) {
-      const reqs = await getAll('withdrawals');
-      container.innerHTML = `<div class="glass"><h2>Withdrawal Requests</h2>${reqs.map(r=>`<div>User ${r.userId} - $${r.amount} (${r.status})
+      const { data: reqs } = await supabase.from('withdrawals').select('*');
+      container.innerHTML = `<div class="glass"><h2>Withdrawal Requests</h2>${(reqs||[]).map(r=>`<div>User ${r.userId} - $${r.amount} (${r.status})
         ${r.status==='pending'?`<button class="approveWithdraw" data-id="${r.id}">${t('approve')}</button><button class="rejectWithdraw" data-id="${r.id}">${t('reject')}</button>`:''}</div>`).join('')}</div>`;
       document.querySelectorAll('.approveWithdraw').forEach(b=>b.addEventListener('click', async ()=>{
-        const w = await getByKey('withdrawals', parseInt(b.dataset.id));
-        const user = await getByKey('users', w.userId);
-        if(user.balance >= w.amount) { user.balance -= w.amount; await updateItem('users', user); w.status='approved'; await updateItem('withdrawals', w); toast('Approved'); }
-        else toast('User balance changed');
+        const id = b.dataset.id;
+        const { data: w } = await supabase.from('withdrawals').select('*').eq('id', id).single();
+        if(!w) return;
+        const { data: user } = await supabase.from('users').select('*').eq('id', w.userId).single();
+        if(user && user.balance >= w.amount) {
+          await supabase.from('users').update({ balance: user.balance - w.amount }).eq('id', user.id);
+          await supabase.from('withdrawals').update({ status: 'approved' }).eq('id', id);
+          toast('Approved');
+        } else toast('User balance changed');
         renderAdminWithdrawals(container);
       }));
       document.querySelectorAll('.rejectWithdraw').forEach(b=>b.addEventListener('click', async ()=>{
-        const w = await getByKey('withdrawals', parseInt(b.dataset.id)); w.status='rejected'; await updateItem('withdrawals', w); toast('Rejected'); renderAdminWithdrawals(container);
+        await supabase.from('withdrawals').update({ status: 'rejected' }).eq('id', b.dataset.id);
+        toast('Rejected'); renderAdminWithdrawals(container);
       }));
     }
 
     async function renderAdminMarketPrices(container) {
-      const prices = await getAll('marketPrices');
-      container.innerHTML = `<div class="glass"><h2>Market Prices</h2>${prices.map(p=>`<div>${p.commodity}: $${p.price} <button class="deletePrice" data-id="${p.id}">${t('delete')}</button></div>`).join('')}
+      const { data: prices } = await supabase.from('marketPrices').select('*');
+      container.innerHTML = `<div class="glass"><h2>Market Prices</h2>${(prices||[]).map(p=>`<div>${p.commodity}: $${p.price} <button class="deletePrice" data-id="${p.id}">${t('delete')}</button></div>`).join('')}
         <input id="newCommodity" placeholder="Commodity" aria-label="Commodity"><input id="newPrice" type="number" step="0.01" placeholder="Price" aria-label="Price"><button class="btn" id="addPriceBtn">Add</button></div>`;
       document.getElementById('addPriceBtn').addEventListener('click', async ()=>{
         const com = document.getElementById('newCommodity').value, pr = parseFloat(document.getElementById('newPrice').value);
-        if(com&&pr) { await addItem('marketPrices', { commodity: com, price: pr }); renderAdminMarketPrices(container); }
+        if(com&&pr) { await supabase.from('marketPrices').insert([{ commodity: com, price: pr }]); renderAdminMarketPrices(container); }
       });
-      document.querySelectorAll('.deletePrice').forEach(b=>b.addEventListener('click', async ()=>{ await deleteItem('marketPrices', parseInt(b.dataset.id)); renderAdminMarketPrices(container); }));
+      document.querySelectorAll('.deletePrice').forEach(b=>b.addEventListener('click', async ()=>{ await supabase.from('marketPrices').delete().eq('id', b.dataset.id); renderAdminMarketPrices(container); }));
     }
 
     async function renderAdminVerification(container) {
-      const reqs = await getAll('verificationRequests');
-      container.innerHTML = `<div class="glass"><h2>Verification Requests</h2>${reqs.map(r=>`<div>User ${r.userId} (${r.status})
+      const { data: reqs } = await supabase.from('verificationRequests').select('*');
+      container.innerHTML = `<div class="glass"><h2>Verification Requests</h2>${(reqs||[]).map(r=>`<div>User ${r.userId} (${r.status})
         ${r.status==='pending'?`<button class="approveVerify" data-id="${r.id}">${t('approve')}</button><button class="rejectVerify" data-id="${r.id}">${t('reject')}</button>`:''}</div>`).join('')}</div>`;
       document.querySelectorAll('.approveVerify').forEach(b=>b.addEventListener('click', async ()=>{
-        const v = await getByKey('verificationRequests', parseInt(b.dataset.id));
-        const user = await getByKey('users', v.userId); user.verified = true; await updateItem('users', user);
-        v.status='approved'; await updateItem('verificationRequests', v); toast('Verified'); renderAdminVerification(container);
+        const id = b.dataset.id;
+        const { data: v } = await supabase.from('verificationRequests').select('*').eq('id', id).single();
+        if(v) {
+          await supabase.from('users').update({ verified: true }).eq('id', v.userId);
+          await supabase.from('verificationRequests').update({ status: 'approved' }).eq('id', id);
+          toast('Verified');
+        }
+        renderAdminVerification(container);
       }));
       document.querySelectorAll('.rejectVerify').forEach(b=>b.addEventListener('click', async ()=>{
-        const v = await getByKey('verificationRequests', parseInt(b.dataset.id)); v.status='rejected'; await updateItem('verificationRequests', v); toast('Rejected'); renderAdminVerification(container);
+        await supabase.from('verificationRequests').update({ status: 'rejected' }).eq('id', b.dataset.id);
+        toast('Rejected'); renderAdminVerification(container);
       }));
     }
 
     async function renderVerification(container) {
       container.innerHTML = `<div class="glass"><h2>${t('verify')}</h2><button class="btn" id="applyVerify">${t('applyVerification')}</button></div>`;
       document.getElementById('applyVerify').addEventListener('click', async ()=>{
-        await addItem('verificationRequests', { userId: currentUser.id, status:'pending' }); toast('Request sent');
+        await supabase.from('verificationRequests').insert([{ userId: currentUser.id, status:'pending' }]);
+        toast('Request sent');
       });
     }
 
     // ---------- PARTNER REQUESTS ----------
     async function renderPartnerRequests(container) {
-      const requests = (await getAll('partnerRequests')).filter(r=>r.toUserId===currentUser.id && r.status==='pending');
-      const users = await getAll('users');
-      container.innerHTML = `<div class="glass"><h2>${t('partnerRequests')}</h2>${requests.length ? '' : `<p>${t('noRequests')}</p>`}
-        ${requests.map(r=>{ const fromUser = users.find(u=>u.id===r.fromUserId); return `<div class="flex"><span>${fromUser?.username || 'Unknown'}</span> <button class="btn acceptReq" data-id="${r.id}">${t('accept')}</button> <button class="btn declineReq" data-id="${r.id}">${t('decline')}</button></div>`; }).join('')}</div>`;
+      const { data: requests } = await supabase.from('partnerRequests').select('*, fromUser:users!fromUserId(*)').eq('toUserId', currentUser.id).eq('status', 'pending');
+      container.innerHTML = `<div class="glass"><h2>${t('partnerRequests')}</h2>${requests?.length ? '' : `<p>${t('noRequests')}</p>`}
+        ${(requests||[]).map(r=>`<div class="flex"><span>${r.fromUser?.username || 'Unknown'}</span> <button class="btn acceptReq" data-id="${r.id}">${t('accept')}</button> <button class="btn declineReq" data-id="${r.id}">${t('decline')}</button></div>`).join('')}</div>`;
       document.querySelectorAll('.acceptReq').forEach(b=>b.addEventListener('click', async ()=>{
-        const reqId = parseInt(b.dataset.id);
-        const req = await getByKey('partnerRequests', reqId);
-        req.status = 'accepted';
-        await updateItem('partnerRequests', req);
-        toast('Partner request accepted! You can now message each other.');
-        renderPartnerRequests(container);
+        await supabase.from('partnerRequests').update({ status: 'accepted' }).eq('id', b.dataset.id);
+        toast('Accepted'); renderPartnerRequests(container);
       }));
       document.querySelectorAll('.declineReq').forEach(b=>b.addEventListener('click', async ()=>{
-        const reqId = parseInt(b.dataset.id);
-        const req = await getByKey('partnerRequests', reqId);
-        req.status = 'declined';
-        await updateItem('partnerRequests', req);
-        toast('Request declined');
-        renderPartnerRequests(container);
+        await supabase.from('partnerRequests').update({ status: 'declined' }).eq('id', b.dataset.id);
+        toast('Declined'); renderPartnerRequests(container);
       }));
     }
 
-    // ---------- MESSAGING (Stable input) ----------
-    function startMessagePollingAndWS() {
-      if(ws) ws.close();
-      ws = new WebSocket('wss://ws.postman-echo.com/raw');
-      ws.onmessage = (e) => { try { const msg = JSON.parse(e.data); if(msg.type==='chat') addItem('messages', msg); } catch{} };
-      messagePollingInterval = setInterval(async ()=>{
-        if(currentPage==='messages' && currentUser && selectedContact) {
-          const container = document.getElementById('mainContent');
-          const msgList = container?.querySelector('#messageList');
-          if(msgList) {
-            const msgs = (await getAll('messages')).filter(m=> (m.from===currentUser.username && m.to===selectedContact) || (m.from===selectedContact && m.to===currentUser.username));
-            msgs.sort((a,b)=> (a.timestamp||0)-(b.timestamp||0));
-            msgList.innerHTML = msgs.map(m=>`<div class="message-bubble ${m.from===currentUser.username?'my-message':''}"><b>${m.from}:</b> ${m.text}</div>`).join('');
-            msgList.scrollTop = msgList.scrollHeight;
+    // ---------- MESSAGING (Real-time) ----------
+    function subscribeToRealtime() {
+      const sub = supabase.channel('public:messages').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, payload => {
+        if (currentPage === 'messages' && selectedContact) {
+          const msg = payload.new;
+          if((msg.from === currentUser.username && msg.to === selectedContact) || (msg.from === selectedContact && msg.to === currentUser.username)) {
+            const msgList = document.getElementById('messageList');
+            if(msgList) {
+              const bubble = document.createElement('div');
+              bubble.className = `message-bubble ${msg.from===currentUser.username?'my-message':''}`;
+              bubble.innerHTML = `<b>${msg.from}:</b> ${msg.text}`;
+              msgList.appendChild(bubble);
+              msgList.scrollTop = msgList.scrollHeight;
+            }
           }
         }
-      }, 3000);
+      }).subscribe();
+      realtimeSubscriptions.push(sub);
     }
 
     async function renderInbox(container) {
-      const allMessages = await getAll('messages');
-      const users = await getAll('users');
-      const contacts = users.filter(u => u.id !== currentUser.id).map(u => ({
+      const { data: users } = await supabase.from('users').select('*');
+      const { data: messages } = await supabase.from('messages').select('*');
+      const contacts = (users||[]).filter(u => u.id !== currentUser.id).map(u => ({
         username: u.username,
-        lastMsg: allMessages.filter(m => (m.from === u.username || m.to === u.username) && (m.from === currentUser.username || m.to === currentUser.username)).sort((a,b)=> (b.timestamp||0)-(a.timestamp||0))[0]?.text || 'No messages yet'
+        lastMsg: (messages||[]).filter(m => (m.from === u.username || m.to === u.username) && (m.from === currentUser.username || m.to === currentUser.username)).sort((a,b)=> (b.timestamp||0)-(a.timestamp||0))[0]?.text || 'No messages yet'
       }));
       container.innerHTML = `<div class="glass inbox-container">
         <div class="contact-list"><h3>${t('allUsers')}</h3>${contacts.map(c=>`<div class="contact glass" data-username="${c.username}" style="padding:12px; margin-bottom:8px; cursor:pointer;">${c.username} <br><small>${c.lastMsg?.substring(0,20)}</small></div>`).join('')}</div>
@@ -705,8 +673,8 @@
     }
 
     async function buildChatInterface(username, chatArea) {
-      const msgs = (await getAll('messages')).filter(m=> (m.from===currentUser.username && m.to===username) || (m.from===username && m.to===currentUser.username));
-      msgs.sort((a,b)=> (a.timestamp||0)-(b.timestamp||0));
+      const { data: messages } = await supabase.from('messages').select('*').or(`from.eq.${currentUser.username},to.eq.${currentUser.username}`);
+      const msgs = (messages||[]).filter(m=> (m.from===currentUser.username && m.to===username) || (m.from===username && m.to===currentUser.username)).sort((a,b)=> (a.timestamp||0)-(b.timestamp||0));
       chatArea.innerHTML = `
         <div id="messageList" class="message-list">${msgs.map(m=>`<div class="message-bubble ${m.from===currentUser.username?'my-message':''}"><b>${m.from}:</b> ${m.text}</div>`).join('')}</div>
         <div class="flex"><input id="msgText" placeholder="${t('typeMessage')}" aria-label="${t('typeMessage')}"><button class="btn" id="sendMsgBtn">${t('send')}</button></div>
@@ -717,72 +685,67 @@
         const input = document.getElementById('msgText');
         const text = input.value;
         if(text && selectedContact) {
-          const users = await getAll('users');
-          const otherUser = users.find(u=>u.username===selectedContact);
-          if(!(await arePartners(currentUser.id, otherUser.id))) return toast(t('onlyPartnersCanMessage'));
-          const msg = { from: currentUser.username, to: selectedContact, text, timestamp: Date.now() };
-          const id = await addItem('messages', msg);
-          msg.id = id;
-          broadcast('NEW_MESSAGE', { message: msg });
+          const { data: partner } = await supabase.from('partnerRequests').select('*').or(`and(fromUserId.eq.${currentUser.id},toUserId.eq.${selectedContact}),and(fromUserId.eq.${selectedContact},toUserId.eq.${currentUser.id})`).eq('status', 'accepted');
+          if(!partner?.length) return toast(t('onlyPartnersCanMessage'));
+          await supabase.from('messages').insert([{ from: currentUser.username, to: selectedContact, text, timestamp: new Date(), participants: [currentUser.username, selectedContact] }]);
           input.value = '';
-          const newMsgs = (await getAll('messages')).filter(m=> (m.from===currentUser.username && m.to===selectedContact) || (m.from===selectedContact && m.to===currentUser.username));
-          newMsgs.sort((a,b)=> (a.timestamp||0)-(b.timestamp||0));
-          msgList.innerHTML = newMsgs.map(m=>`<div class="message-bubble ${m.from===currentUser.username?'my-message':''}"><b>${m.from}:</b> ${m.text}</div>`).join('');
-          msgList.scrollTop = msgList.scrollHeight;
         }
       });
     }
 
     // ---------- GROUPS ----------
     async function renderGroups(container) {
-      const groups = await getAll('groups');
-      const myMemberships = (await getAll('groupMembers')).filter(m=>m.userId===currentUser.id);
-      const joinedGroupIds = myMemberships.map(m=>m.groupId);
+      const { data: groups } = await supabase.from('groups').select('*');
+      const { data: members } = await supabase.from('groupMembers').select('*').eq('userId', currentUser.id);
+      const joinedIds = (members||[]).map(m=>m.groupId);
       container.innerHTML = `<div class="glass"><h2>${t('groups')}</h2><button class="btn" id="createGroupBtn">${t('createGroup')}</button>
-        <div class="card-grid">${groups.map(g=>`<div class="glass"><h4>${g.name} (${g.type})</h4>${joinedGroupIds.includes(g.id) ? `<button class="btn-sm openGroupChat" data-id="${g.id}">Open Chat</button>` : `<button class="btn-sm joinGroup" data-id="${g.id}">${t('joinGroup')}</button>`}</div>`).join('')}</div>
+        <div class="card-grid">${(groups||[]).map(g=>`<div class="glass"><h4>${g.name} (${g.type})</h4>${joinedIds.includes(g.id) ? `<button class="btn-sm openGroupChat" data-id="${g.id}">Open Chat</button>` : `<button class="btn-sm joinGroup" data-id="${g.id}">${t('joinGroup')}</button>`}</div>`).join('')}</div>
         <div id="groupChatContainer" style="margin-top:20px;"></div></div>`;
       document.getElementById('createGroupBtn').addEventListener('click', async ()=>{
         const name = prompt('Group name'); const type = prompt('public/private');
-        if(name) { const id = await addItem('groups', { name, type, ownerId: currentUser.id }); await addItem('groupMembers', { groupId: id, userId: currentUser.id }); renderGroups(container); }
+        if(name) {
+          const { data: group } = await supabase.from('groups').insert([{ name, type, ownerId: currentUser.id }]).select().single();
+          await supabase.from('groupMembers').insert([{ groupId: group.id, userId: currentUser.id }]);
+          renderGroups(container);
+        }
       });
       document.querySelectorAll('.joinGroup').forEach(b=>b.addEventListener('click', async ()=>{
-        const gid = parseInt(b.dataset.id); await addItem('groupMembers', { groupId: gid, userId: currentUser.id }); toast('Joined'); renderGroups(container);
+        const gid = b.dataset.id;
+        await supabase.from('groupMembers').insert([{ groupId: gid, userId: currentUser.id }]);
+        toast('Joined'); renderGroups(container);
       }));
       document.querySelectorAll('.openGroupChat').forEach(b=>b.addEventListener('click', async ()=>{
-        selectedGroupId = parseInt(b.dataset.id);
+        selectedGroupId = b.dataset.id;
         await renderGroupChat(selectedGroupId, document.getElementById('groupChatContainer'));
       }));
       if(selectedGroupId) await renderGroupChat(selectedGroupId, document.getElementById('groupChatContainer'));
     }
 
     async function renderGroupChat(groupId, container) {
-      const group = await getByKey('groups', groupId);
-      const messages = (await getAll('groupMessages')).filter(m=>m.groupId===groupId).sort((a,b)=> (a.timestamp||0)-(b.timestamp||0));
-      const users = await getAll('users');
+      const { data: group } = await supabase.from('groups').select('*').eq('id', groupId).single();
+      const { data: messages } = await supabase.from('groupMessages').select('*, users(*)').eq('groupId', groupId).order('timestamp', { ascending: true });
       container.innerHTML = `<div class="glass"><h3>${group.name} - ${t('groupMessages')}</h3>
-        <div id="groupMessageList" class="message-list" style="max-height:300px; overflow-y:auto;">${messages.map(m=>{ const sender = users.find(u=>u.id===m.userId); return `<div class="message-bubble ${m.userId===currentUser.id?'my-message':''}"><b>${sender?.username||'Unknown'}:</b> ${m.text}</div>`; }).join('')}</div>
+        <div id="groupMessageList" class="message-list" style="max-height:300px; overflow-y:auto;">${(messages||[]).map(m=>`<div class="message-bubble ${m.userId===currentUser.id?'my-message':''}"><b>${m.users?.username||'Unknown'}:</b> ${m.text}</div>`).join('')}</div>
         <div class="flex"><input id="groupMsgInput" placeholder="${t('typeMessage')}" aria-label="${t('typeMessage')}"><button class="btn" id="sendGroupMsg">${t('send')}</button></div></div>`;
       document.getElementById('sendGroupMsg').addEventListener('click', async ()=>{
         const input = document.getElementById('groupMsgInput');
         const text = input.value;
         if(text) {
-          const msg = { groupId, userId: currentUser.id, text, timestamp: Date.now() };
-          const id = await addItem('groupMessages', msg);
-          msg.id = id;
-          broadcast('NEW_GROUP_MESSAGE', { groupMessage: msg });
+          await supabase.from('groupMessages').insert([{ groupId, userId: currentUser.id, text, timestamp: new Date() }]);
           input.value = '';
           await renderGroupChat(groupId, container);
         }
       });
     }
 
-    // ---------- PROFILE (with followers/following) ----------
+    // ---------- PROFILE ----------
     async function renderProfile(container) {
-      const followers = (await getAll('follows')).filter(f=>f.followingId===currentUser.id);
-      const following = (await getAll('follows')).filter(f=>f.followerId===currentUser.id);
-      const users = await getAll('users');
-      const followerUsers = followers.map(f=>users.find(u=>u.id===f.followerId)).filter(Boolean);
-      const followingUsers = following.map(f=>users.find(u=>u.id===f.followingId)).filter(Boolean);
+      const { data: follows } = await supabase.from('follows').select('*');
+      const followers = (follows||[]).filter(f=>f.followingId===currentUser.id);
+      const following = (follows||[]).filter(f=>f.followerId===currentUser.id);
+      const { data: users } = await supabase.from('users').select('*');
+      const followerUsers = followers.map(f=>users?.find(u=>u.id===f.followerId)).filter(Boolean);
+      const followingUsers = following.map(f=>users?.find(u=>u.id===f.followingId)).filter(Boolean);
       container.innerHTML = `<div class="glass"><h2>${t('profile')}</h2><img src="${currentUser.profilePic||'https://picsum.photos/100'}" class="profile-pic" alt="Profile picture">
         <input id="editUsername" value="${currentUser.username}" aria-label="Username"><input id="editEmail" value="${currentUser.email||''}" aria-label="Email"><input id="editPhone" value="${currentUser.phone||''}" aria-label="Phone">
         <input type="file" id="profilePicUpload" accept="image/*" aria-label="Profile picture upload">
@@ -806,24 +769,30 @@
         currentUser.email = document.getElementById('editEmail').value;
         currentUser.phone = document.getElementById('editPhone').value;
         const file = document.getElementById('profilePicUpload').files[0];
-        if(file) { const reader = new FileReader(); reader.onload = async (e) => { currentUser.profilePic = e.target.result; await updateItem('users', currentUser); saveUser(currentUser); toast('Profile updated'); }; reader.readAsDataURL(file); }
-        else { await updateItem('users', currentUser); saveUser(currentUser); toast('Profile updated'); }
+        if(file) {
+          const reader = new FileReader();
+          reader.onload = async (e) => { currentUser.profilePic = e.target.result; await supabase.from('users').update(currentUser).eq('id', currentUser.id); saveUser(currentUser); toast('Profile updated'); };
+          reader.readAsDataURL(file);
+        } else {
+          await supabase.from('users').update(currentUser).eq('id', currentUser.id);
+          saveUser(currentUser); toast('Profile updated');
+        }
       });
       document.getElementById('viewFollowers').addEventListener('click', ()=>{
         document.getElementById('followList').innerHTML = `<h4>${t('followers')}</h4>` + followerUsers.map(u=>`<div>@${u.username} <button class="followUser" data-id="${u.id}">${(following.some(f=>f.followingId===u.id)?t('unfollow'):t('follow'))}</button></div>`).join('');
         document.querySelectorAll('.followUser').forEach(b=>b.addEventListener('click', async ()=>{
-          const targetId = parseInt(b.dataset.id);
-          const existing = (await getAll('follows')).find(f=>f.followerId===currentUser.id && f.followingId===targetId);
-          if(existing) await deleteItem('follows', existing.id); else await addItem('follows', { followerId: currentUser.id, followingId: targetId });
+          const targetId = b.dataset.id;
+          const { data: existing } = await supabase.from('follows').select('*').eq('followerId', currentUser.id).eq('followingId', targetId);
+          if(existing?.length) await supabase.from('follows').delete().eq('id', existing[0].id);
+          else await supabase.from('follows').insert([{ followerId: currentUser.id, followingId: targetId }]);
           renderProfile(container);
         }));
       });
       document.getElementById('viewFollowing').addEventListener('click', ()=>{
         document.getElementById('followList').innerHTML = `<h4>${t('following')}</h4>` + followingUsers.map(u=>`<div>@${u.username} <button class="followUser" data-id="${u.id}">${t('unfollow')}</button></div>`).join('');
         document.querySelectorAll('.followUser').forEach(b=>b.addEventListener('click', async ()=>{
-          const targetId = parseInt(b.dataset.id);
-          const existing = (await getAll('follows')).find(f=>f.followerId===currentUser.id && f.followingId===targetId);
-          if(existing) await deleteItem('follows', existing.id);
+          const targetId = b.dataset.id;
+          await supabase.from('follows').delete().eq('followerId', currentUser.id).eq('followingId', targetId);
           renderProfile(container);
         }));
       });
@@ -831,21 +800,17 @@
 
     // Seller Orders
     async function renderSellerOrders(container) {
-      const orders = await getAll('orders');
-      const orderItems = await getAll('orderItems');
-      const products = await getAll('products');
-      const myProducts = products.filter(p=>p.userId===currentUser?.id);
-      const myOrderItems = orderItems.filter(oi=> myProducts.some(p=>p.id===oi.productId));
+      const { data: orders } = await supabase.from('orders').select('*');
+      const { data: orderItems } = await supabase.from('orderItems').select('*, products(*)');
+      const myOrderItems = (orderItems||[]).filter(oi=> oi.products?.userId === currentUser.id);
       container.innerHTML = `<div class="glass"><h2>${t('sellerOrders')}</h2>${myOrderItems.map(oi=>{
-        const order = orders.find(o=>o.id===oi.orderId);
-        const product = products.find(p=>p.id===oi.productId);
-        return `<div class="glass">${product?.name} x${oi.quantity} - ${order?.status} <button class="updateOrderStatus" data-orderid="${order?.id}" data-status="shipped">Mark Shipped</button> <button class="updateOrderStatus" data-orderid="${order?.id}" data-status="delivered">Mark Delivered</button></div>`;
+        const order = orders?.find(o=>o.id===oi.orderId);
+        return `<div class="glass">${oi.products?.name} x${oi.quantity} - ${order?.status} <button class="updateOrderStatus" data-orderid="${order?.id}" data-status="shipped">Mark Shipped</button> <button class="updateOrderStatus" data-orderid="${order?.id}" data-status="delivered">Mark Delivered</button></div>`;
       }).join('')}</div>`;
       document.querySelectorAll('.updateOrderStatus').forEach(b=>b.addEventListener('click', async ()=>{
-        const orderId = parseInt(b.dataset.orderid);
-        const status = b.dataset.status;
-        const order = await getByKey('orders', orderId);
-        if(order) { order.status = status; await updateItem('orders', order); toast('Order updated'); renderSellerOrders(container); }
+        const orderId = b.dataset.orderid, status = b.dataset.status;
+        await supabase.from('orders').update({ status }).eq('id', orderId);
+        toast('Order updated'); renderSellerOrders(container);
       }));
     }
 
@@ -879,13 +844,11 @@
       const w = document.getElementById('videoCallWidget');
       w.innerHTML = `<button class="btn pulse" id="toggleVideo"><i class="fas fa-video"></i> ${t('videoCall')}</button>`;
       document.getElementById('toggleVideo').addEventListener('click', async ()=>{
-        const partnerReqs = await getAll('partnerRequests');
-        const acceptedPartnerIds = partnerReqs.filter(r=>(r.fromUserId===currentUser.id || r.toUserId===currentUser.id) && r.status==='accepted').map(r=> r.fromUserId===currentUser.id ? r.toUserId : r.fromUserId);
-        const users = await getAll('users');
-        const partners = users.filter(u=> acceptedPartnerIds.includes(u.id));
-        if(partners.length===0) return toast('No accepted partners to call');
+        const { data: partners } = await supabase.from('partnerRequests').select('*, users!toUserId(*), users!fromUserId(*)').or(`fromUserId.eq.${currentUser.id},toUserId.eq.${currentUser.id}`).eq('status', 'accepted');
+        const partnerList = (partners||[]).map(p=> p.fromUserId === currentUser.id ? p.users_toUserId : p.users_fromUserId).filter(Boolean);
+        if(!partnerList.length) return toast('No accepted partners to call');
         const modal = document.createElement('div'); modal.className='modal-overlay';
-        modal.innerHTML = `<div class="glass" style="width:90%; max-width:800px;"><h3>${t('videoCall')}</h3><select id="partnerSelect" aria-label="Select partner">${partners.map(p=>`<option value="${p.username}">${p.username}</option>`).join('')}</select>
+        modal.innerHTML = `<div class="glass" style="width:90%; max-width:800px;"><h3>${t('videoCall')}</h3><select id="partnerSelect" aria-label="Select partner">${partnerList.map(p=>`<option value="${p.username}">${p.username}</option>`).join('')}</select>
           <div id="jitsiContainer" style="width:100%;height:400px; margin:10px 0;"></div>
           <button class="btn" id="startJitsiCall">${t('call')}</button><button class="btn" id="hangUpJitsi">${t('hangUp')}</button><button id="closeVideo">${t('close')}</button></div>`;
         document.body.appendChild(modal);
@@ -902,9 +865,9 @@
       });
     }
 
+    // Start app
     window.onload = renderApp;
   })();
 </script>
 </body>
-  
 </html>
