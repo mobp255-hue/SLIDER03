@@ -111,6 +111,11 @@
     }
     body.dark #loadingScreen { background: rgba(0,0,0,0.9); color: #a5d6a7; }
     button, a, .tab { min-height: 44px; min-width: 44px; }
+    .brand-badge {
+      display: flex; align-items: center; gap: 4px; background: #2e7d32; color: white;
+      padding: 4px 12px; border-radius: 40px; margin-right: 12px;
+    }
+    .brand-badge i { font-size: 1.2rem; }
     @media (max-width: 480px) {
       body { padding: 8px 8px 80px; }
       .navbar { padding: 8px 12px; }
@@ -137,14 +142,17 @@
     // ---------- 🌐 COMPLETE MULTI-LANGUAGE (6 languages) ----------
     const translations = {
       en: { home:"Home", discover:"Discover", groups:"Groups", cart:"Cart", wallet:"Wallet", verify:"Verify", sellerOrders:"Orders", dashboard:"Dashboard", profile:"Profile", messages:"Messages", partnerRequests:"Partner Requests", logout:"Logout", login:"Login", register:"Register", admin:"Admin", dark:"Dark", light:"Light", balance:"Balance", deposit:"Deposit", withdraw:"Withdraw", follow:"Follow", unfollow:"Unfollow", like:"Like", unlike:"Unlike", addToCart:"Add to Cart", checkout:"Proceed to Checkout", order:"Order", status:"Status", price:"Price", search:"Search", createListing:"Create Listing", addProduct:"Add Product", applyVerification:"Apply for Badge", approve:"Approve", reject:"Reject", pending:"Pending", delivered:"Delivered", bankTransfer:"Bank Transfer", ecoCash:"EcoCash", verifiedBadge:"Verified", groupChat:"Group Chat", privateMsg:"Message", aiAssistant:"BizTech AI Assistant", weather:"Weather", marketPrices:"Market Prices", videoCall:"Video Call", call:"Start Call", hangUp:"End Call", send:"Send", edit:"Edit", delete:"Delete", save:"Save", cancel:"Cancel", close:"Close", about:"About", terms:"Terms", privacy:"Privacy", credits:"Built by Chibi High School Learners", contact:"Contact", partnerRequest:"Send Partner Request", accept:"Accept", decline:"Decline", featured:"Featured Listings", recent:"Recently Viewed", currentPassword:"Current Password", newPassword:"New Password", confirmPassword:"Confirm Password", changePassword:"Change Password", productImage:"Product Image", noRequests:"No pending requests", onlyPartnersCanMessage:"Only accepted partners can message", allUsers:"All Users", businessesTab:"Businesses", accountsTab:"Accounts", searchBusinesses:"Search businesses...", searchAccounts:"Search accounts...", messageUser:"Message", requestPartner:"Request Partner", typeMessage:"Type a message...", createGroup:"Create Group", joinGroup:"Join Group", groupMessages:"Group Messages", followers:"Followers", following:"Following", comments:"Comments", addComment:"Add comment", writeComment:"Write a comment..." },
-      // (Other languages identical to previous complete version)
+      sn: { home:"Pamusha", discover:"Tsvaga", groups:"Mapoka", cart:"Trolley", wallet:"Chikwama", verify:"Simbisa", sellerOrders:"Maodha", dashboard:"Dashboard", profile:"Profita", messages:"Mashoko", partnerRequests:"Zvikumbiro", logout:"Budamo", login:"Pinda", register:"Nyoresa", admin:"Mutungamiri", dark:"Rima", light:"Chiedza", balance:"Mari", deposit:"Isa mari", withdraw:"Tora mari", follow:"Tevera", unfollow:"Rega", like:"Farira", unlike:"Rega", addToCart:"Wedzera", checkout:"Enderera Kubhadhara", order:"Odha", status:"Mamiriro", price:"Mutengo", search:"Tsvaga", createListing:"Gadzira Bhizinesi", addProduct:"Wedzera Chigadzirwa", applyVerification:"Kumbira Chiratidzo", approve:"Bvuma", reject:"Ramba", pending:"Yakamirira", delivered:"Yasvika", bankTransfer:"Bank", ecoCash:"EcoCash", verifiedBadge:"Chiratidzo", groupChat:"Hurukuro yeBoka", privateMsg:"Mharidzo", aiAssistant:"BizTech AI Mubatsiri", weather:"Mamiriro ekunze", marketPrices:"Mitengo", videoCall:"Vhidhiyo", call:"Fonera", hangUp:"Dzima", send:"Tumira", edit:"Gadzirisa", delete:"Dzima", save:"Sevha", cancel:"Kanzura", close:"Vhara", about:"Nezvedu", terms:"Mitemo", privacy:"Kuvanzika", credits:"Yakagadzirwa neChibi High School", contact:"Kubata", partnerRequest:"Kumbira Mubatsiri", accept:"Bvuma", decline:"Ramba", featured:"Zviratidzwa", recent:"Zvichangobuda", currentPassword:"Password Yazvino", newPassword:"Password Itsva", confirmPassword:"Simbisa Password", changePassword:"Chinja Password", productImage:"Mufananidzo", noRequests:"Hapana zvikumbiro", onlyPartnersCanMessage:"Vabatsiri chete vanogona kutumira", allUsers:"Vashandisi Vose", businessesTab:"Mabhizinesi", accountsTab:"Maaccount", searchBusinesses:"Tsvaga mabhizinesi...", searchAccounts:"Tsvaga maaccount...", messageUser:"Tumira Mharidzo", requestPartner:"Kumbira Mubatsiri", typeMessage:"Nyora mharidzo...", createGroup:"Gadzira Boka", joinGroup:"Joinha Boka", groupMessages:"Mharidzo dzeBoka", followers:"Vateveri", following:"Vari kuteverwa", comments:"Mhinduro", addComment:"Wedzera mhinduro", writeComment:"Nyora mhinduro..." },
+      nd: { home:"Ekhaya", discover:"Thola", groups:"Amaqembu", cart:"Inqola", wallet:"Isikhwama", verify:"Qinisekisa", sellerOrders:"Ama-oda", dashboard:"Ideshibhodi", profile:"Iphrofayili", messages:"Imilayezo", partnerRequests:"Izicelo", logout:"Phuma", login:"Ngena", register:"Bhalisa", admin:"Umlawuli", dark:"Umnyama", light:"Ukukhanya", balance:"Ibhalansi", deposit:"Faka imali", withdraw:"Khipha", follow:"Landela", unfollow:"Yeka", like:"Thanda", unlike:"Yeka", addToCart:"Faka", checkout:"Qhubekela Ekukhokheni", order:"I-oda", status:"Isimo", price:"Intengo", search:"Sesha", createListing:"Dala ibhizinisi", addProduct:"Faka umkhiqizo", applyVerification:"Cela uphawu", approve:"Vuma", reject:"Yeka", pending:"Kusalindwe", delivered:"Sifikile", bankTransfer:"IBhange", ecoCash:"EcoCash", verifiedBadge:"Uphawu", groupChat:"Ingxoxo yeqembu", privateMsg:"Umlayezo", aiAssistant:"BizTech AI Umsizi", weather:"Isimo sezulu", marketPrices:"Amanani", videoCall:"Ividiyo", call:"Shaya", hangUp:"Vala", send:"Thumela", edit:"Lungisa", delete:"Susa", save:"Gcina", cancel:"Khansela", close:"Vala", about:"Nga", terms:"Imigomo", privacy:"Ubumfihlo", credits:"Yakhiwe ngabafundi baseChibi High", contact:"Xhumana", partnerRequest:"Cela umlingani", accept:"Yamukela", decline:"Yenqaba", featured:"Okuvezayo", recent:"Okusanda kubukwa", currentPassword:"Iphasiwedi yamanje", newPassword:"Iphasiwedi entsha", confirmPassword:"Qinisekisa iphasiwedi", changePassword:"Shintsha iphasiwedi", productImage:"Isithombe", noRequests:"Azikho izicelo", onlyPartnersCanMessage:"Abalingani abamukelwe kuphela", allUsers:"Bonke abasebenzisi", businessesTab:"Amabhizinisi", accountsTab:"Ama-akhawunti", searchBusinesses:"Sesha amabhizinisi...", searchAccounts:"Sesha ama-akhawunti...", messageUser:"Thumela umlayezo", requestPartner:"Cela umlingani", typeMessage:"Bhala umlayezo...", createGroup:"Dala iqembu", joinGroup:"Joyina iqembu", groupMessages:"Imilayezo yeqembu", followers:"Abalandeli", following:"Ukulandela", comments:"Amazwana", addComment:"Faka amazwana", writeComment:"Bhala amazwana..." },
+      fr: { home:"Accueil", discover:"Découvrir", groups:"Groupes", cart:"Panier", wallet:"Portefeuille", verify:"Vérifier", sellerOrders:"Commandes", dashboard:"Tableau de bord", profile:"Profil", messages:"Messages", partnerRequests:"Demandes", logout:"Déconnexion", login:"Connexion", register:"S'inscrire", admin:"Admin", dark:"Sombre", light:"Clair", balance:"Solde", deposit:"Déposer", withdraw:"Retirer", follow:"Suivre", unfollow:"Ne plus suivre", like:"Aimer", unlike:"Ne plus aimer", addToCart:"Ajouter", checkout:"Passer à la caisse", order:"Commande", status:"Statut", price:"Prix", search:"Rechercher", createListing:"Créer une fiche", addProduct:"Ajouter produit", applyVerification:"Demander vérification", approve:"Approuver", reject:"Rejeter", pending:"En attente", delivered:"Livré", bankTransfer:"Virement", ecoCash:"EcoCash", verifiedBadge:"Badge vérifié", groupChat:"Discussion groupe", privateMsg:"Message privé", aiAssistant:"Assistant BizTech AI", weather:"Météo", marketPrices:"Prix du marché", videoCall:"Appel vidéo", call:"Appeler", hangUp:"Raccrocher", send:"Envoyer", edit:"Modifier", delete:"Supprimer", save:"Enregistrer", cancel:"Annuler", close:"Fermer", about:"À propos", terms:"Conditions", privacy:"Confidentialité", credits:"Développé par les élèves de Chibi High", contact:"Contact", partnerRequest:"Demander partenariat", accept:"Accepter", decline:"Refuser", featured:"À la une", recent:"Récemment vus", currentPassword:"Mot de passe actuel", newPassword:"Nouveau mot de passe", confirmPassword:"Confirmer", changePassword:"Changer", productImage:"Image", noRequests:"Aucune demande", onlyPartnersCanMessage:"Seuls les partenaires acceptés", allUsers:"Tous", businessesTab:"Entreprises", accountsTab:"Comptes", searchBusinesses:"Rechercher entreprises...", searchAccounts:"Rechercher comptes...", messageUser:"Message", requestPartner:"Demander", typeMessage:"Écrire un message...", createGroup:"Créer un groupe", joinGroup:"Rejoindre", groupMessages:"Messages du groupe", followers:"Abonnés", following:"Abonnements", comments:"Commentaires", addComment:"Ajouter", writeComment:"Écrire..." },
+      pt: { home:"Início", discover:"Descobrir", groups:"Grupos", cart:"Carrinho", wallet:"Carteira", verify:"Verificar", sellerOrders:"Pedidos", dashboard:"Painel", profile:"Perfil", messages:"Mensagens", partnerRequests:"Solicitações", logout:"Sair", login:"Entrar", register:"Registrar", admin:"Admin", dark:"Escuro", light:"Claro", balance:"Saldo", deposit:"Depositar", withdraw:"Sacar", follow:"Seguir", unfollow:"Deixar", like:"Curtir", unlike:"Descurtir", addToCart:"Adicionar", checkout:"Finalizar compra", order:"Pedido", status:"Status", price:"Preço", search:"Pesquisar", createListing:"Criar anúncio", addProduct:"Adicionar produto", applyVerification:"Solicitar selo", approve:"Aprovar", reject:"Rejeitar", pending:"Pendente", delivered:"Entregue", bankTransfer:"Transferência", ecoCash:"EcoCash", verifiedBadge:"Selo verificado", groupChat:"Chat em grupo", privateMsg:"Mensagem privada", aiAssistant:"Assistente BizTech AI", weather:"Clima", marketPrices:"Preços", videoCall:"Videochamada", call:"Ligar", hangUp:"Desligar", send:"Enviar", edit:"Editar", delete:"Excluir", save:"Salvar", cancel:"Cancelar", close:"Fechar", about:"Sobre", terms:"Termos", privacy:"Privacidade", credits:"Desenvolvido por alunos da Chibi High", contact:"Contato", partnerRequest:"Solicitar parceria", accept:"Aceitar", decline:"Recusar", featured:"Destaques", recent:"Vistos recentemente", currentPassword:"Senha atual", newPassword:"Nova senha", confirmPassword:"Confirmar", changePassword:"Alterar", productImage:"Imagem", noRequests:"Nenhuma solicitação", onlyPartnersCanMessage:"Apenas parceiros aceitos", allUsers:"Todos", businessesTab:"Negócios", accountsTab:"Contas", searchBusinesses:"Pesquisar negócios...", searchAccounts:"Pesquisar contas...", messageUser:"Mensagem", requestPartner:"Solicitar", typeMessage:"Digite uma mensagem...", createGroup:"Criar grupo", joinGroup:"Entrar", groupMessages:"Mensagens do grupo", followers:"Seguidores", following:"Seguindo", comments:"Comentários", addComment:"Adicionar", writeComment:"Escrever..." },
+      sw: { home:"Nyumbani", discover:"Gundua", groups:"Vikundi", cart:"Mkokoteni", wallet:"Pochi", verify:"Thibitisha", sellerOrders:"Maagizo", dashboard:"Dashibodi", profile:"Wasifu", messages:"Ujumbe", partnerRequests:"Maombi", logout:"Ondoka", login:"Ingia", register:"Jisajili", admin:"Msimamizi", dark:"Giza", light:"Mwanga", balance:"Salio", deposit:"Weka", withdraw:"Toa", follow:"Fuata", unfollow:"Acha", like:"Penda", unlike:"Sipendi", addToCart:"Ongeza", checkout:"Endelea Kulipa", order:"Agizo", status:"Hali", price:"Bei", search:"Tafuta", createListing:"Unda biashara", addProduct:"Ongeza bidhaa", applyVerification:"Omba beji", approve:"Idhinisha", reject:"Kataa", pending:"Inasubiri", delivered:"Imewasilishwa", bankTransfer:"Benki", ecoCash:"EcoCash", verifiedBadge:"Beji ya uthibitisho", groupChat:"Mazungumzo ya kikundi", privateMsg:"Ujumbe binafsi", aiAssistant:"Msaidizi wa BizTech AI", weather:"Hali ya hewa", marketPrices:"Bei za soko", videoCall:"Simu ya video", call:"Piga", hangUp:"Kata", send:"Tuma", edit:"Hariri", delete:"Futa", save:"Hifadhi", cancel:"Ghairi", close:"Funga", about:"Kuhusu", terms:"Masharti", privacy:"Faragha", credits:"Imejengwa na wanafunzi wa Chibi High", contact:"Mawasiliano", partnerRequest:"Omba ushirikiano", accept:"Kubali", decline:"Kataa", featured:"Vilivyoangaziwa", recent:"Vilivyotazamwa", currentPassword:"Nywila ya sasa", newPassword:"Nywila mpya", confirmPassword:"Thibitisha", changePassword:"Badilisha", productImage:"Picha", noRequests:"Hakuna maombi", onlyPartnersCanMessage:"Washirika waliokubaliwa pekee", allUsers:"Wote", businessesTab:"Biashara", accountsTab:"Akaunti", searchBusinesses:"Tafuta biashara...", searchAccounts:"Tafuta akaunti...", messageUser:"Tuma ujumbe", requestPartner:"Omba ushirikiano", typeMessage:"Andika ujumbe...", createGroup:"Unda kikundi", joinGroup:"Jiunge", groupMessages:"Ujumbe wa kikundi", followers:"Wafuasi", following:"Unaofuatwa", comments:"Maoni", addComment:"Ongeza maoni", writeComment:"Andika maoni..." }
     };
-    for(let lang in translations) { translations[lang] = {...translations.en, ...translations[lang]}; }
     let currentLang = localStorage.getItem('biztech_lang') || 'en';
     const t = (key) => translations[currentLang]?.[key] || translations.en[key] || key;
 
-    // ---------- 💾 INDEXEDDB (scalable) ----------
-    const DB_NAME = 'BizTechDB', DB_VERSION = 130;
+    // ---------- 💾 INDEXEDDB (scalable) + GLOBAL SYNC via WebSocket ----------
+    const DB_NAME = 'BizTechDB', DB_VERSION = 150;
     let db;
     async function openDB() {
       return new Promise((resolve, reject) => {
@@ -185,7 +193,7 @@
     function saveUser(user) { currentUser = user; localStorage.setItem('biztech_user', JSON.stringify(user)); }
     function logout() { currentUser = null; localStorage.removeItem('biztech_user'); stopPollingAndWS(); if(jitsiApi) jitsiApi.dispose(); renderApp(); toast(t('logout')+' 👋'); }
     function applyDarkMode() { document.body.classList.toggle('dark', darkMode); localStorage.setItem('darkMode', darkMode); }
-    function stopPollingAndWS() { if(messagePollingInterval) clearInterval(messagePollingInterval); if(ws) ws.close(); }
+    function stopPollingAndWS() { if(messagePollingInterval) clearInterval(messagePollingInterval); if(ws) { ws.close(); ws = null; } }
 
     async function addItem(store, item) { return new Promise(r=>{ const tx=db.transaction(store,'readwrite'); const req=tx.objectStore(store).add(item); req.onsuccess=()=>r(req.result); }); }
     async function getAll(store) { return new Promise(r=>{ const tx=db.transaction(store,'readonly'); const req=tx.objectStore(store).getAll(); req.onsuccess=()=>r(req.result); }); }
@@ -198,9 +206,43 @@
       return reqs.some(r => (r.fromUserId === userId1 && r.toUserId === userId2 || r.fromUserId === userId2 && r.toUserId === userId1) && r.status === 'accepted');
     }
 
+    // ---------- GLOBAL SYNC (WebSocket for real-time across devices) ----------
+    function connectWebSocket() {
+      if (ws && ws.readyState === WebSocket.OPEN) return;
+      ws = new WebSocket('wss://ws.postman-echo.com/raw');
+      ws.onopen = () => { console.log('🌐 Connected to global room'); };
+      ws.onmessage = async (e) => {
+        try {
+          const data = JSON.parse(e.data);
+          if (data.type === 'NEW_USER' && data.user) {
+            const existing = (await getAll('users')).find(u => u.id === data.user.id);
+            if (!existing) await addItem('users', data.user);
+            if (currentPage === 'discover') renderPage('discover');
+          } else if (data.type === 'NEW_MESSAGE' && data.message) {
+            await addItem('messages', data.message);
+            if (currentPage === 'messages' && selectedContact) renderInbox(document.getElementById('mainContent'));
+          } else if (data.type === 'NEW_PARTNER_REQUEST' && data.request) {
+            await addItem('partnerRequests', data.request);
+            if (currentPage === 'partnerRequests') renderPartnerRequests(document.getElementById('mainContent'));
+          } else if (data.type === 'NEW_GROUP_MESSAGE' && data.groupMessage) {
+            await addItem('groupMessages', data.groupMessage);
+            if (currentPage === 'groups' && selectedGroupId) renderGroups(document.getElementById('mainContent'));
+          }
+        } catch (err) {}
+      };
+      ws.onclose = () => { setTimeout(connectWebSocket, 3000); };
+    }
+
+    function broadcast(type, payload) {
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ type, ...payload }));
+      }
+    }
+
     // ---------- RENDER APP ----------
     async function renderApp() {
       await openDB(); await seedAdmin();
+      connectWebSocket();
       document.getElementById('loadingScreen').style.display = 'none';
       document.getElementById('app').style.display = 'block';
       renderNavbar();
@@ -234,7 +276,7 @@
     function renderNavbar() {
       const container = document.getElementById('navbarContainer');
       const isAdmin = currentUser?.id === 1;
-      let html = `<div class="navbar"><div class="nav-links">`;
+      let html = `<div class="navbar"><div class="nav-links"><span class="brand-badge"><i class="fas fa-store"></i> BizTech</span>`;
       html += `<a href="#" data-page="home" aria-label="${t('home')}">${t('home')}</a><a href="#" data-page="discover" aria-label="${t('discover')}">${t('discover')}</a><a href="#" data-page="groups" aria-label="${t('groups')}">${t('groups')}</a>`;
       if(currentUser) {
         html += `<a href="#" data-page="cart" aria-label="${t('cart')}">${t('cart')}</a><a href="#" data-page="wallet" aria-label="${t('wallet')}">${t('wallet')}</a><a href="#" data-page="verify" aria-label="${t('verify')}">${t('verify')}</a><a href="#" data-page="sellerOrders" aria-label="${t('sellerOrders')}">${t('sellerOrders')}</a><a href="#" data-page="dashboard" aria-label="${t('dashboard')}">${t('dashboard')}</a><a href="#" data-page="profile" aria-label="${t('profile')}">${t('profile')}</a><a href="#" data-page="messages" aria-label="${t('messages')}">${t('messages')}</a><a href="#" data-page="partnerRequests" aria-label="${t('partnerRequests')}">${t('partnerRequests')}</a>`;
@@ -271,7 +313,7 @@
       else main.innerHTML = `<div class="glass"><h2>${page}</h2></div>`;
     }
 
-    // ---------- AUTH ----------
+    // ---------- AUTH (with global broadcast) ----------
     function renderAuthModal(type) {
       const modal = document.createElement('div'); modal.className='modal-overlay';
       let codeSent = '';
@@ -298,6 +340,7 @@
           const id = await addItem('users', newUser);
           newUser.id = id;
           saveUser(newUser);
+          broadcast('NEW_USER', { user: newUser });
           toast('Registered and logged in!');
           modal.remove();
           renderApp();
@@ -382,7 +425,10 @@
           const targetId = parseInt(b.dataset.id);
           const existing = (await getAll('partnerRequests')).find(r=>r.fromUserId===currentUser.id && r.toUserId===targetId && r.status==='pending');
           if(existing) return toast('Request already sent');
-          await addItem('partnerRequests', { fromUserId: currentUser.id, toUserId: targetId, status:'pending' });
+          const req = { fromUserId: currentUser.id, toUserId: targetId, status:'pending' };
+          const id = await addItem('partnerRequests', req);
+          req.id = id;
+          broadcast('NEW_PARTNER_REQUEST', { request: req });
           toast(t('partnerRequest') + ' sent');
         }));
       };
@@ -675,8 +721,9 @@
           const otherUser = users.find(u=>u.username===selectedContact);
           if(!(await arePartners(currentUser.id, otherUser.id))) return toast(t('onlyPartnersCanMessage'));
           const msg = { from: currentUser.username, to: selectedContact, text, timestamp: Date.now() };
-          await addItem('messages', msg);
-          ws.send(JSON.stringify(msg));
+          const id = await addItem('messages', msg);
+          msg.id = id;
+          broadcast('NEW_MESSAGE', { message: msg });
           input.value = '';
           const newMsgs = (await getAll('messages')).filter(m=> (m.from===currentUser.username && m.to===selectedContact) || (m.from===selectedContact && m.to===currentUser.username));
           newMsgs.sort((a,b)=> (a.timestamp||0)-(b.timestamp||0));
@@ -719,7 +766,10 @@
         const input = document.getElementById('groupMsgInput');
         const text = input.value;
         if(text) {
-          await addItem('groupMessages', { groupId, userId: currentUser.id, text, timestamp: Date.now() });
+          const msg = { groupId, userId: currentUser.id, text, timestamp: Date.now() };
+          const id = await addItem('groupMessages', msg);
+          msg.id = id;
+          broadcast('NEW_GROUP_MESSAGE', { groupMessage: msg });
           input.value = '';
           await renderGroupChat(groupId, container);
         }
@@ -856,4 +906,5 @@
   })();
 </script>
 </body>
+  
 </html>
