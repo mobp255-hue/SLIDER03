@@ -57,10 +57,11 @@ class _SRoadPainter extends CustomPainter {
     final h = size.height;
 
     final road = Path()
-      ..moveTo(w * 0.70, h * 0.14)
-      ..cubicTo(w * 0.34, h * 0.14, w * 0.20, h * 0.30, w * 0.20, h * 0.44)
-      ..cubicTo(w * 0.20, h * 0.58, w * 0.42, h * 0.60, w * 0.56, h * 0.66)
-      ..cubicTo(w * 0.70, h * 0.72, w * 0.78, h * 0.78, w * 0.78, h * 0.86);
+      ..moveTo(w * 0.76, h * 0.16)
+      ..cubicTo(w * 0.60, h * 0.05, w * 0.27, h * 0.08, w * 0.24, h * 0.30)
+      ..cubicTo(w * 0.22, h * 0.45, w * 0.40, h * 0.51, w * 0.53, h * 0.57)
+      ..cubicTo(w * 0.69, h * 0.64, w * 0.79, h * 0.71, w * 0.76, h * 0.82)
+      ..cubicTo(w * 0.72, h * 0.96, w * 0.38, h * 0.97, w * 0.24, h * 0.86);
 
     final stroke = Paint()
       ..style = PaintingStyle.stroke
