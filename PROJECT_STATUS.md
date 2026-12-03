@@ -54,6 +54,10 @@ need external credentials and are marked as such rather than simulated.
 | `flutter build apk --release` | APK produced (60.2 MB, debug-signed until a keystore is configured) |
 | `flutter build web --release` | Admin web bundle produced |
 
+The CI workflow has been validated syntactically but has not executed on GitHub
+yet; every step it runs (format, analyze, test, APK, web) was executed locally
+with the same commands.
+
 ## Known limitations
 
 - **Digital payments** are not live. The client can create a pending payment,

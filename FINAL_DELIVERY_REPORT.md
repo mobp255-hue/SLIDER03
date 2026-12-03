@@ -152,6 +152,10 @@ resolved.
 
 No test is reported as passing unless it was executed in this workspace.
 
+The GitHub Actions workflow (`.github/workflows/flutter.yml`) has not run on
+GitHub yet. Its steps mirror the local commands above and it will run on the
+first pull request or push to `main`.
+
 ---
 
 ## 5. External credentials and approvals required
