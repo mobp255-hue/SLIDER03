@@ -108,6 +108,12 @@ create policy driver_profiles_insert_self on public.driver_profiles
   for insert to authenticated
   with check (user_id = auth.uid() and status = 'pending');
 
+drop policy if exists driver_profiles_update_self on public.driver_profiles;
+create policy driver_profiles_update_self on public.driver_profiles
+  for update to authenticated
+  using (user_id = auth.uid() and status in ('pending', 'rejected'))
+  with check (user_id = auth.uid());
+
 drop policy if exists driver_profiles_admin_write on public.driver_profiles;
 create policy driver_profiles_admin_write on public.driver_profiles
   for update to authenticated
@@ -138,6 +144,11 @@ drop policy if exists driver_documents_driver_write on public.driver_documents;
 create policy driver_documents_driver_write on public.driver_documents
   for insert to authenticated
   with check (driver_id = public.current_driver_id());
+
+drop policy if exists driver_documents_driver_delete on public.driver_documents;
+create policy driver_documents_driver_delete on public.driver_documents
+  for delete to authenticated
+  using (driver_id = public.current_driver_id() and status <> 'approved');
 
 drop policy if exists driver_documents_admin_update on public.driver_documents;
 create policy driver_documents_admin_update on public.driver_documents
@@ -289,3 +300,8 @@ begin
     execute 'create policy driver_docs_owner_write on storage.objects for insert to authenticated with check (bucket_id = ''driver-documents'' and owner = auth.uid())';
   end if;
 end $$;
+
+drop policy if exists platform_settings_read on public.platform_settings;
+create policy platform_settings_read on public.platform_settings
+  for select to authenticated
+  using (true);

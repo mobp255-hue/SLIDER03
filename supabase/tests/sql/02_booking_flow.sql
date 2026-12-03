@@ -56,12 +56,15 @@ select tests.assert_true(
   (select status from public.driver_profiles where id = :'d1') = 'pending',
   'new driver starts pending');
 
--- A driver cannot self-approve: no UPDATE policy applies, and the column
--- guard rejects the change even if a policy were added by mistake.
-update public.driver_profiles set status = 'approved' where id = :'d1';
+-- A driver may edit contact details but never their own verification status:
+-- the column guard rejects the write even though the row is theirs.
+select tests.assert_raises(
+  format('update public.driver_profiles set status = ''approved'' where id = %L', :'d1'),
+  '42501',
+  'driver cannot self-approve');
 select tests.assert_true(
   (select status from public.driver_profiles where id = :'d1') = 'pending',
-  'driver cannot self-approve (RLS blocks the write)');
+  'driver status is unchanged after a rejected self-approval');
 
 -- Unverified drivers cannot go online.
 select tests.assert_raises(

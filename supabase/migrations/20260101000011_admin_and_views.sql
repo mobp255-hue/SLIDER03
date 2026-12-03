@@ -409,11 +409,14 @@ create or replace view public.v_booking_detail
 with (security_invoker = true) as
 select
   b.id, b.reference, b.status, b.payment_method, b.currency_code, b.fare_total,
-  b.distance_km, b.pickup_address, b.dropoff_address, b.requested_at, b.completed_at,
+  b.distance_km, b.pickup_address, b.dropoff_address,
+  b.pickup_lat, b.pickup_lng, b.dropoff_lat, b.dropoff_lng,
+  b.service_id, b.service_area_id, b.assigned_at, b.started_at,
+  b.requested_at, b.completed_at,
   b.cancelled_at, b.dispatch_mode, b.is_shared, b.passenger_count,
-  b.rider_id, rp.full_name as rider_name,
+  b.rider_id, rp.full_name as rider_name, rp.phone as rider_phone,
   dp.id as driver_id, dp.full_name as driver_name, dp.rating_avg as driver_rating,
-  dp.phone as driver_phone,
+  dp.phone as driver_phone, dpr.avatar_url as driver_avatar_url,
   v.make as vehicle_make, v.model as vehicle_model, v.registration as vehicle_registration,
   v.colour as vehicle_colour
 from public.bookings b
@@ -424,6 +427,7 @@ left join lateral (
   order by da.offered_at desc limit 1
 ) a on true
 left join public.driver_profiles dp on dp.id = a.driver_id
+left join public.profiles dpr on dpr.id = dp.user_id
 left join lateral (
   select * from public.vehicles vv
   where vv.driver_id = dp.id and vv.is_active
