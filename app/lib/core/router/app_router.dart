@@ -106,7 +106,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/admin',
-        builder: (context, state) => const AdminShell(),
+        builder: (context, state) => const AdminGate(),
       ),
       GoRoute(
         path: '/account',

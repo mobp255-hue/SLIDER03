@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/feedback.dart';
 import '../../../core/widgets/slide_logo.dart';
 import '../../auth/state/auth_state.dart';
 import 'admin_audit_screen.dart';
@@ -13,6 +14,34 @@ import 'admin_overview_screen.dart';
 import 'admin_pricing_screen.dart';
 import 'admin_riders_screen.dart';
 import 'admin_settings_screen.dart';
+
+/// Blocks the admin shell for accounts without an admin role. RLS would already
+/// deny their queries, but a clear message beats a wall of failed requests.
+class AdminGate extends ConsumerWidget {
+  const AdminGate({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final session = ref.watch(sessionProvider);
+    return session.when(
+      loading: () => const Scaffold(
+        body: LoadingView(message: 'Checking access…'),
+      ),
+      error: (e, _) => Scaffold(body: ErrorView(message: '$e')),
+      data: (info) {
+        if (info?.isAdmin != true) {
+          return Scaffold(
+            body: ErrorView(
+              message: 'This area is for SLIDE administrators.',
+              onRetry: () => context.go('/home'),
+            ),
+          );
+        }
+        return const AdminShell();
+      },
+    );
+  }
+}
 
 class AdminShell extends ConsumerStatefulWidget {
   const AdminShell({super.key});
