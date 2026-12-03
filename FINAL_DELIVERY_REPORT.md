@@ -25,6 +25,19 @@ resolved.
 | Admin web bundle | `app/build/web` | Built locally |
 | Documentation | root `*.md` | Delivered |
 
+### Download the Android build
+
+The APK produced in this workspace is served temporarily at:
+
+- Debug: <https://work-1-mtnktblwpconyzqj.prod-runtime.all-hands.dev/app-debug.apk>
+- Release (debug-signed): <https://work-1-mtnktblwpconyzqj.prod-runtime.all-hands.dev/app-release.apk>
+- Index: <https://work-1-mtnktblwpconyzqj.prod-runtime.all-hands.dev/>
+
+This server exists only while the workspace is running. For a durable artifact,
+open a pull request or merge to `main`; CI uploads `slide-debug-apk`,
+`slide-admin-web` and (on manual dispatch) `slide-release-aab` to GitHub Actions
+artifacts.
+
 ---
 
 ## 2. Feature classification
