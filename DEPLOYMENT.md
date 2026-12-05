@@ -62,7 +62,7 @@ granted from the dashboard or with `admin_grant_role`.
 
 In Supabase → Authentication:
 
-- Enable the Email provider. Enable phone OTP if SMS credits are available.
+- Enable the Email provider. Phone OTP is not part of the current SLIDER authentication flow.
 - Set the site URL to the admin web origin and add redirect URLs
   (`io.supabase.slide://login-callback`, `https://<domain>/login-callback`).
 - Require email confirmation for production.
