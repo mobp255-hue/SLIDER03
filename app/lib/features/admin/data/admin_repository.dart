@@ -113,9 +113,10 @@ class AdminRepository {
 
   Future<void> verifyVehicle(String vehicleId, bool verified) async {
     try {
-      await _client
-          .from('vehicles')
-          .update({'is_verified': verified}).eq('id', vehicleId);
+      await _client.rpc<void>('admin_verify_vehicle', params: {
+        'p_vehicle_id': vehicleId,
+        'p_verified': verified,
+      });
     } catch (e) {
       throw AppFailure.from(e);
     }
@@ -124,12 +125,11 @@ class AdminRepository {
   Future<void> suspendRider(String userId, bool suspended,
       {String? reason}) async {
     try {
-      await _client.from('profiles').update({
-        'is_suspended': suspended,
-        'suspended_at':
-            suspended ? DateTime.now().toUtc().toIso8601String() : null,
-        'suspension_reason': suspended ? reason : null,
-      }).eq('id', userId);
+      await _client.rpc<void>('admin_suspend_rider', params: {
+        'p_user_id': userId,
+        'p_suspended': suspended,
+        'p_reason': reason,
+      });
     } catch (e) {
       throw AppFailure.from(e);
     }
