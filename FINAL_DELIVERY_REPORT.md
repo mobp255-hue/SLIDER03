@@ -188,7 +188,6 @@ first pull request or push to `main`.
 9. Apple Developer account, macOS build machine, certificates and App Store
    Connect record.
 10. Domain name and static hosting for the admin dashboard.
-11. SMS credits if phone verification is required.
 12. Zimbabwe data-protection registration and published privacy policy.
 
 ---
