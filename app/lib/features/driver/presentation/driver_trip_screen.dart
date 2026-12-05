@@ -76,8 +76,32 @@ class _DriverTripViewState extends ConsumerState<DriverTripView> {
   }
 
   Future<void> _call(String? phone) async {
-    if (phone == null || phone.trim().isEmpty) return;
-    await launchUrl(Uri(scheme: 'tel', path: phone.replaceAll(' ', '')));
+    if (phone == null || phone.trim().isEmpty) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('No phone number is available.')),
+        );
+      }
+      return;
+    }
+    final uri = Uri(
+      scheme: 'tel',
+      path: phone.replaceAll(RegExp(r'[^+0-9]'), ''),
+    );
+    try {
+      final launched = await launchUrl(uri);
+      if (!launched && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not open the phone dialler.')),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not start the call.')),
+        );
+      }
+    }
   }
 
   Future<void> _complete() async {
