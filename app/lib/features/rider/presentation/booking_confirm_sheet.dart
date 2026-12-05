@@ -91,10 +91,10 @@ class _BookingConfirmSheetState extends ConsumerState<_BookingConfirmSheet> {
     });
     try {
       await ref.read(riderRepositoryProvider).createBooking(
-            quoteId: widget.quote.id,
-            paymentMethod: PaymentMethod.cash,
-            passengerCount: _passengers,
-          );
+        quoteId: widget.quote.id,
+        paymentMethod: PaymentMethod.cash,
+        passengerCount: _passengers,
+      );
       ref.invalidate(activeBookingProvider);
       ref.invalidate(bookingHistoryProvider);
       if (!mounted) return;
