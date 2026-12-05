@@ -89,7 +89,8 @@ Use international E.164 numbers, for example `+263771234567`.
 
 ### 5. Verify delivery
 
-Use a test account and a phone number you control. Trigger a Supabase phone OTP,
+Use a test account and a phone number you control. Never test OTP delivery using
+someone else's number without their consent. Trigger a Supabase phone OTP,
 confirm the SMS arrives from the Econet SIM, then verify the code through
 Supabase Auth. Check Supabase Edge Function logs and Textbee Messaging History
 if delivery fails.
