@@ -276,13 +276,9 @@ final driverLocationProvider =
 });
 
 final enabledPaymentMethodsProvider = Provider<List<PaymentMethod>>((ref) {
-  final settings = ref.watch(platformSettingsProvider).valueOrNull;
-  if (settings == null) return const [PaymentMethod.cash];
-  return [
-    PaymentMethod.cash,
-    for (final method in PaymentMethod.values)
-      if (method.isDigital && settings.providerEnabled(method.wire)) method,
-  ];
+  // Beitbridge launch is deliberately cash-only. Digital methods remain disabled
+  // until their providers are onboarded and verified end to end.
+  return const [PaymentMethod.cash];
 });
 
 /// Terminal trips stay on screen until the rider acknowledges them. Dismissal
