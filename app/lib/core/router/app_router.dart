@@ -38,8 +38,6 @@ final routerProvider = Provider<GoRouter>((ref) {
       final authUser = Supabase.instance.client.auth.currentUser;
       final signedIn = authUser != null &&
           Supabase.instance.client.auth.currentSession != null;
-      final phoneVerified =
-          authUser?.phone != null && authUser?.phoneConfirmedAt != null;
       const authRoutes = {
         '/welcome',
         '/login',
@@ -50,12 +48,6 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (!signedIn) {
         if (authRoutes.contains(location) || location == '/setup') return null;
         return '/welcome';
-      }
-
-      // Keep email/password sign-in intact, but require a verified phone
-      // before riders, drivers, or admins can enter the platform.
-      if (!phoneVerified && location != '/account' && location != '/setup') {
-        return '/account';
       }
 
       if (authRoutes.contains(location) || location == '/') return '/home';
