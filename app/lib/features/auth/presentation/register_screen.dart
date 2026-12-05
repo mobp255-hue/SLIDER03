@@ -38,6 +38,26 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     super.dispose();
   }
 
+  void _showPolicyUnavailable(String policy) {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text('$policy document unavailable'),
+        content: Text(
+          'SLIDER has not published its $policy document in this build. '
+          'Please contact SLIDER support and review the published policy '
+          'before relying on this service.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Close'),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _submit() async {
     if (!(_form.currentState?.validate() ?? false)) return;
     setState(() {
@@ -166,10 +186,23 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      'By creating an account you agree to SLIDE’s terms and '
-                      'privacy policy. Your location is used only while you '
-                      'have an active ride or are online as a driver.',
+                      'Your location is used only while you have an active '
+                      'ride or are online as a driver.',
                       style: text.bodySmall,
+                    ),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      children: [
+                        TextButton(
+                          onPressed: () => _showPolicyUnavailable('Terms'),
+                          child: const Text('Terms of Service'),
+                        ),
+                        TextButton(
+                          onPressed: () => _showPolicyUnavailable('Privacy'),
+                          child: const Text('Privacy Policy'),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 8),
                     Center(
