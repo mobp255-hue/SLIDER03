@@ -21,6 +21,24 @@ if (requestedReleaseBuild && !hasReleaseKeystore) {
 }
 if (hasReleaseKeystore) {
     keystoreProperties.load(FileInputStream(keystorePropertiesFile))
+    val requiredSigningProperties = listOf(
+        "keyAlias",
+        "keyPassword",
+        "storeFile",
+        "storePassword",
+    )
+    val missingSigningProperties = requiredSigningProperties.filter {
+        keystoreProperties.getProperty(it).isNullOrBlank()
+    }
+    if (missingSigningProperties.isNotEmpty()) {
+        throw GradleException(
+            "Missing Android signing properties: ${missingSigningProperties.joinToString()}"
+        )
+    }
+    val configuredKeystore = file(keystoreProperties.getProperty("storeFile"))
+    if (!configuredKeystore.exists()) {
+        throw GradleException("Configured Android release keystore does not exist.")
+    }
 }
 
 android {
