@@ -84,20 +84,23 @@ class AuthRepository {
       }
       await _client
           .from('profiles')
-          .update({'phone': normalized})
-          .eq('id', verifiedUser.id);
+          .update({'phone': normalized}).eq('id', verifiedUser.id);
     } catch (e) {
       throw AppFailure.from(e);
     }
   }
 
   String _normalizePhone(String input) {
-    var phone = input.trim().replaceAll(' ', '').replaceAll('-', '')
-        .replaceAll('(', '').replaceAll(')', '');
+    var phone = input
+        .trim()
+        .replaceAll(' ', '')
+        .replaceAll('-', '')
+        .replaceAll('(', '')
+        .replaceAll(')', '');
     if (phone.startsWith('0')) {
-      phone = '+263' + phone.substring(1);
+      phone = '+263${phone.substring(1)}';
     } else if (phone.startsWith('263')) {
-      phone = '+' + phone;
+      phone = '+$phone';
     }
     if (!phone.startsWith('+')) {
       throw const AppFailure(
