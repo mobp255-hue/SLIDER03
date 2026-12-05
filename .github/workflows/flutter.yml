@@ -158,7 +158,7 @@ jobs:
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
-            if [ -z "$(eval echo \$name)" ]; then
+            if [ -z "${!name}" ]; then
               echo "::error::$name is not configured"; exit 1
             fi
           done
