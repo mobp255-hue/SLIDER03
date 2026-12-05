@@ -73,12 +73,18 @@ class _UpdatePasswordScreenState extends ConsumerState<UpdatePasswordScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.lock_reset, size: 48, color: AppColors.lime),
+                    const Icon(
+                      Icons.lock_reset,
+                      size: 48,
+                      color: AppColors.lime,
+                    ),
                     const SizedBox(height: 18),
                     Text('Reset your password', style: text.headlineLarge),
                     const SizedBox(height: 8),
-                    Text('Choose a strong new password for your SLIDER account.',
-                        style: text.bodyMedium),
+                    Text(
+                      'Choose a strong new password for your SLIDER account.',
+                      style: text.bodyMedium,
+                    ),
                     const SizedBox(height: 24),
                     if (_error != null) ...[
                       InlineError(_error!),
