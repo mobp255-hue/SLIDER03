@@ -59,7 +59,6 @@ class _BookingConfirmSheetState extends ConsumerState<_BookingConfirmSheet> {
   bool _busy = false;
   String? _error;
   late int _passengers;
-  late PaymentMethod _method;
   Timer? _ticker;
   Duration _remaining = Duration.zero;
 
@@ -68,7 +67,6 @@ class _BookingConfirmSheetState extends ConsumerState<_BookingConfirmSheet> {
     super.initState();
     final state = ref.read(riderHomeProvider);
     _passengers = state.passengerCount;
-    _method = PaymentMethod.cash;
     _remaining = widget.quote.remaining;
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) return;
@@ -116,7 +114,6 @@ class _BookingConfirmSheetState extends ConsumerState<_BookingConfirmSheet> {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final enabled = ref.watch(enabledPaymentMethodsProvider);
     final quote = widget.quote;
     final currency = quote.currencyCode;
 
@@ -194,7 +191,9 @@ class _BookingConfirmSheetState extends ConsumerState<_BookingConfirmSheet> {
               contentPadding: EdgeInsets.zero,
               leading: Icon(Icons.payments_outlined, color: AppColors.lime),
               title: Text('Cash'),
-              subtitle: Text('Pay your driver directly at the end of the trip.'),
+              subtitle: Text(
+                'Pay your driver directly at the end of the trip.',
+              ),
               trailing: Icon(Icons.check_circle, color: AppColors.lime),
             ),
             if (widget.service.isShared) ...[
