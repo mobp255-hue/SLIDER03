@@ -99,8 +99,10 @@ if delivery fails.
 
 - The Android gateway phone must stay powered, connected to the internet, and
   permitted to run Textbee in the background.
-- Textbee's free allowance is subject to its current plan limits; the Econet SIM
-  may still consume airtime or an SMS bundle.
+- Textbee's published Free plan currently allows 50 messages per day and 300
+  per month, with one active Android device and 60 API requests per hour.
+- The Econet SIM may still consume airtime or an SMS bundle; Textbee's free
+  allowance does not pay Econet's carrier charges.
 - A phone/SIM gateway is suitable for a controlled pilot, not a high-availability
   production SMS service. Add a second provider before a broad public launch.
 - Do not log OTP values, full phone numbers, API keys, or webhook secrets.
