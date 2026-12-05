@@ -63,6 +63,16 @@ select tests.assert_raises(
   'suspension is not client-editable');
 
 select tests.assert_raises(
+  'select public.admin_suspend_rider(''11111111-1111-1111-1111-111111111111'', true, ''test reason'')',
+  '42501',
+  'rider cannot call the administrator suspension RPC');
+
+select tests.assert_raises(
+  'select public.admin_verify_vehicle(''00000000-0000-0000-0000-000000000001'', true)',
+  '42501',
+  'rider cannot call the administrator vehicle verification RPC');
+
+select tests.assert_raises(
   format('select public.confirm_digital_payment(%L, ''fake'', 40, true)',
          (select id::text from public.payments limit 1)),
   '42501',
