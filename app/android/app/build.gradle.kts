@@ -10,6 +10,15 @@ plugins {
 val keystoreProperties = Properties()
 val keystorePropertiesFile = rootProject.file("key.properties")
 val hasReleaseKeystore = keystorePropertiesFile.exists()
+val requestedReleaseBuild = gradle.startParameter.taskNames.any {
+    it.contains("release", ignoreCase = true)
+}
+if (requestedReleaseBuild && !hasReleaseKeystore) {
+    throw GradleException(
+        "A production release requires app/android/key.properties and a private release keystore. " +
+            "Refusing to create a debug-signed release artifact."
+    )
+}
 if (hasReleaseKeystore) {
     keystoreProperties.load(FileInputStream(keystorePropertiesFile))
 }
@@ -52,15 +61,9 @@ android {
 
     buildTypes {
         release {
-            // Release builds use the keystore from android/key.properties when it
-            // exists. Without it the build still succeeds with debug signing so
-            // that CI can smoke-test the release pipeline; such an APK must never
-            // be published.
-            signingConfig = if (hasReleaseKeystore) {
-                signingConfigs.getByName("release")
-            } else {
-                signingConfigs.getByName("debug")
-            }
+            // Release tasks fail unless a real release keystore is configured.
+            // Never silently debug-sign production release artifacts.
+            signingConfig = signingConfigs.getByName("release")
         }
     }
 }
