@@ -97,7 +97,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                               style: text.headlineLarge),
                           const SizedBox(height: 8),
                           Text(
-                            'Enter the email on your SLIDE account and we will '
+                            'Enter the email on your SLIDER account and we will '
                             'send you a secure reset link.',
                             style: text.bodyMedium,
                           ),
