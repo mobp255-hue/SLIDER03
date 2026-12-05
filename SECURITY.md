@@ -186,7 +186,7 @@ floods are not implemented. Recommended before launch:
 | Google Maps key absent | OSM tiles used | Acceptable; configure for production |
 | Digital providers not live | Only cash works | Provider onboarding required |
 | No independent penetration test | Unknown unknowns | Commission before launch |
-| Email/phone verification optional | Fake accounts possible | Enable Supabase confirmation |
+| Email confirmation required; phone verification is not used | Fake email accounts possible | Require email confirmation, auth rate limits and CAPTCHA |
 | iOS not built | No iOS distribution | Requires macOS + Apple account |
 
 These gaps are tracked in [`FINAL_DELIVERY_REPORT.md`](FINAL_DELIVERY_REPORT.md).
