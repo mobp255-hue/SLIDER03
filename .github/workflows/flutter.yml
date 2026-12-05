@@ -132,10 +132,15 @@ jobs:
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          if [ -z "$KEYSTORE_BASE64" ]; then
-            echo "::error::ANDROID_KEYSTORE_BASE64 is not configured"; exit 1
-          fi
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [ -z "$(eval echo \$name)" ]; then
+              echo "::error::$name is not configured"; exit 1
+            fi
+          done
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/slide-release.jks"
+          if [ ! -s "$RUNNER_TEMP/slide-release.jks" ]; then
+            echo "::error::Decoded Android keystore is empty"; exit 1
+          fi
           cat > android/key.properties <<PROPS
           storeFile=$RUNNER_TEMP/slide-release.jks
           storePassword=$KEYSTORE_PASSWORD
