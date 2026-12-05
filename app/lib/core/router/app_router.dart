@@ -10,8 +10,8 @@ import '../../features/auth/presentation/account_screen.dart';
 import '../../features/auth/presentation/forgot_password_screen.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/register_screen.dart';
-import '../../features/auth/presentation/welcome_screen.dart';
 import '../../features/auth/presentation/update_password_screen.dart';
+import '../../features/auth/presentation/welcome_screen.dart';
 import '../../features/auth/state/auth_state.dart';
 import '../../features/driver/presentation/driver_onboarding_screen.dart';
 import '../../features/driver/presentation/driver_shell.dart';
@@ -47,7 +47,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         '/welcome',
         '/login',
         '/register',
-        '/forgot-password'
+        '/forgot-password',
       };
 
       if (!signedIn) {
