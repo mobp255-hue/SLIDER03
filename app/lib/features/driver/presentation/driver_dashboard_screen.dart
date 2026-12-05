@@ -1,0 +1,569 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/models/booking.dart';
+import '../../../core/models/driver.dart';
+import '../../../core/services/location_service.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/failures.dart';
+import '../../../core/utils/formatters.dart';
+import '../../../core/utils/money.dart';
+import '../../../core/widgets/feedback.dart';
+import '../../../core/widgets/slide_button.dart';
+import '../../../core/widgets/slide_card.dart';
+import '../../../core/widgets/slide_map.dart';
+import '../../../core/widgets/status_pill.dart';
+import '../../auth/state/auth_state.dart';
+import '../data/driver_repository.dart';
+import '../state/driver_state.dart';
+
+class DriverDashboardScreen extends ConsumerStatefulWidget {
+  const DriverDashboardScreen({super.key});
+
+  @override
+  ConsumerState<DriverDashboardScreen> createState() =>
+      _DriverDashboardScreenState();
+}
+
+class _DriverDashboardScreenState extends ConsumerState<DriverDashboardScreen> {
+  bool _toggling = false;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final driver = ref.read(myDriverProvider).valueOrNull;
+      if (driver?.isOnline == true) {
+        ref.read(driverLocationPumpProvider).start();
+      }
+    });
+  }
+
+  Future<void> _toggleOnline(bool online) async {
+    setState(() {
+      _toggling = true;
+      _error = null;
+    });
+    try {
+      await ref.read(driverRepositoryProvider).setOnline(online);
+      ref.invalidate(myDriverProvider);
+      ref.invalidate(driverOffersProvider);
+      final pump = ref.read(driverLocationPumpProvider);
+      if (online) {
+        pump.start();
+      } else {
+        pump.stop();
+      }
+    } on AppFailure catch (e) {
+      setState(() => _error = e.message);
+    } catch (e) {
+      setState(() => _error = AppFailure.from(e).message);
+    } finally {
+      if (mounted) setState(() => _toggling = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final driverAsync = ref.watch(myDriverProvider);
+    final driver = driverAsync.valueOrNull;
+    final offers = ref.watch(driverOffersProvider);
+    final activeTrips = ref.watch(driverActiveTripsProvider);
+    final summary = ref.watch(driverEarningsSummaryProvider);
+    final session = ref.watch(sessionProvider).valueOrNull;
+    final text = Theme.of(context).textTheme;
+    final location = ref.watch(currentLocationProvider).valueOrNull;
+
+    return RefreshIndicator(
+      color: AppColors.lime,
+      backgroundColor: AppColors.surfaceRaised,
+      onRefresh: () async {
+        ref.invalidate(myDriverProvider);
+        ref.invalidate(driverOffersProvider);
+        ref.invalidate(driverActiveTripsProvider);
+        ref.invalidate(driverEarningsProvider);
+      },
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Good ${_partOfDay()},',
+                      style: text.bodySmall,
+                    ),
+                    Text(
+                      (driver?.displayName ??
+                              session?.profile.displayName ??
+                              'Driver')
+                          .split(' ')
+                          .first,
+                      style: text.headlineLarge,
+                    ),
+                  ],
+                ),
+              ),
+              if (driver != null)
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceRaised,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: Row(
+                    children: [
+                      Text(
+                        driver.isOnline ? 'Online' : 'Offline',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: driver.isOnline
+                              ? AppColors.lime
+                              : AppColors.textMuted,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      _toggling
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : Switch(
+                              value: driver.isOnline,
+                              onChanged: _toggleOnline,
+                            ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+          if (_error != null) ...[
+            const SizedBox(height: 12),
+            InlineError(_error!),
+          ],
+          const SizedBox(height: 16),
+          _EarningsStrip(summary: summary),
+          const SizedBox(height: 20),
+          if (driver != null && driver.isOnline) ...[
+            const SectionLabel('Incoming requests'),
+            offers.when(
+              loading: () => const Padding(
+                padding: EdgeInsets.symmetric(vertical: 16),
+                child: LinearProgressIndicator(minHeight: 2),
+              ),
+              error: (e, _) => InlineError(AppFailure.from(e).message),
+              data: (list) {
+                if (list.isEmpty) {
+                  return SlideCard(
+                    child: Row(
+                      children: [
+                        const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('Waiting for a SLIDE',
+                                  style: text.titleMedium),
+                              const SizedBox(height: 2),
+                              Text(
+                                'Stay online. Requests appear here instantly.',
+                                style: text.bodySmall,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }
+                return Column(
+                  children: [
+                    for (final offer in list)
+                      _OfferCard(
+                        offer: offer,
+                        onAccept: () => _accept(offer.detail.booking.id),
+                        onDecline: () => _decline(offer.detail.booking.id),
+                      ),
+                  ],
+                );
+              },
+            ),
+          ],
+          const SizedBox(height: 20),
+          const SectionLabel('Active trips'),
+          activeTrips.when(
+            loading: () => const SizedBox.shrink(),
+            error: (e, _) => InlineError(AppFailure.from(e).message),
+            data: (list) {
+              if (list.isEmpty) {
+                return Text('No active trip. You are available.',
+                    style: text.bodySmall);
+              }
+              return Column(
+                children: [
+                  for (final trip in list)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: _ActiveTripCard(detail: trip),
+                    ),
+                ],
+              );
+            },
+          ),
+          const SizedBox(height: 20),
+          const SectionLabel('Your area'),
+          SlideMap(
+            centre: location?.point ??
+                LatLng(
+                  (driver?.isOnline ?? false) ? -22.2167 : -22.2167,
+                  30.0000,
+                ),
+            zoom: 13.5,
+            height: 170,
+            markers: [
+              if (location != null)
+                MapMarkerSpec(
+                  point: location.point,
+                  child: const DriverPin(),
+                  width: 38,
+                  height: 38,
+                ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            'Your position is shared with riders only while you are online on an active trip.',
+            style: text.bodySmall,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _accept(String bookingId) async {
+    try {
+      await ref.read(driverRepositoryProvider).accept(bookingId);
+      ref.invalidate(driverOffersProvider);
+      ref.invalidate(driverActiveTripsProvider);
+      ref.invalidate(myDriverProvider);
+      if (mounted) await context.push('/driver/trip/$bookingId');
+    } on AppFailure catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(e.message)));
+      }
+    }
+  }
+
+  Future<void> _decline(String bookingId) async {
+    try {
+      await ref.read(driverRepositoryProvider).reject(bookingId);
+      ref.invalidate(driverOffersProvider);
+    } on AppFailure catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(e.message)));
+      }
+    }
+  }
+
+  String _partOfDay() {
+    final hour = DateTime.now().hour;
+    if (hour < 12) return 'morning';
+    if (hour < 17) return 'afternoon';
+    return 'evening';
+  }
+}
+
+class _EarningsStrip extends StatelessWidget {
+  const _EarningsStrip({required this.summary});
+
+  final EarningsSummary summary;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: _Metric(
+            label: 'Today',
+            value: Money.compact(summary.today, summary.currencyCode),
+            highlight: true,
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: _Metric(
+            label: 'This week',
+            value: Money.compact(summary.week, summary.currencyCode),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: _Metric(
+            label: 'Trips',
+            value: '${summary.tripCount}',
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _Metric extends StatelessWidget {
+  const _Metric({
+    required this.label,
+    required this.value,
+    this.highlight = false,
+  });
+
+  final String label;
+  final String value;
+  final bool highlight;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+      decoration: BoxDecoration(
+        color: highlight ? AppColors.lime : AppColors.surfaceRaised,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: highlight ? AppColors.lime : AppColors.border,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 10,
+              letterSpacing: 0.6,
+              fontWeight: FontWeight.w600,
+              color: highlight
+                  ? AppColors.black.withValues(alpha: 0.65)
+                  : AppColors.textMuted,
+            ),
+          ),
+          const SizedBox(height: 4),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              value,
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+                color: highlight ? AppColors.black : AppColors.white,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _OfferCard extends StatefulWidget {
+  const _OfferCard({
+    required this.offer,
+    required this.onAccept,
+    required this.onDecline,
+  });
+
+  final DriverOffer offer;
+  final Future<void> Function() onAccept;
+  final Future<void> Function() onDecline;
+
+  @override
+  State<_OfferCard> createState() => _OfferCardState();
+}
+
+class _OfferCardState extends State<_OfferCard> {
+  Timer? _timer;
+  late Duration _remaining;
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _remaining = widget.offer.remaining;
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      setState(() => _remaining = widget.offer.remaining);
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final booking = widget.offer.detail.booking;
+    final expired = _remaining == Duration.zero;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceRaised,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.lime.withValues(alpha: 0.5)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text(
+                Money.format(booking.fareTotal, booking.currencyCode),
+                style: const TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.lime,
+                ),
+              ),
+              const SizedBox(width: 8),
+              StatusPill(
+                label: booking.paymentMethod.label,
+                tone: StatusTone.neutral,
+                icon: booking.paymentMethod.icon,
+              ),
+              const Spacer(),
+              Text(
+                expired ? 'Expired' : '${_remaining.inSeconds}s',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: expired ? AppColors.danger : AppColors.warning,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            '${booking.pickupAddress ?? 'Pickup'} → ${booking.dropoffAddress ?? 'Drop-off'}',
+            style: text.titleMedium,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: 4),
+          Text(
+            '${Fmt.distanceKm(widget.offer.distanceKm ?? booking.distanceKm)} trip · '
+            '${booking.passengerCount} passenger${booking.passengerCount == 1 ? '' : 's'}',
+            style: text.bodySmall,
+          ),
+          const SizedBox(height: 12),
+          LinearProgressIndicator(
+            value: widget.offer.expiresAt == null
+                ? null
+                : (_remaining.inMilliseconds /
+                        const Duration(seconds: 30).inMilliseconds)
+                    .clamp(0.0, 1.0),
+            minHeight: 3,
+            backgroundColor: AppColors.surfaceHigh,
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: SlideButton(
+                  label: 'Accept',
+                  loading: _busy,
+                  onPressed: expired
+                      ? null
+                      : () async {
+                          setState(() => _busy = true);
+                          await widget.onAccept();
+                          if (mounted) setState(() => _busy = false);
+                        },
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: SlideButton(
+                  label: 'Decline',
+                  variant: SlideButtonVariant.secondary,
+                  onPressed: expired
+                      ? null
+                      : () async {
+                          await widget.onDecline();
+                        },
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ActiveTripCard extends StatelessWidget {
+  const _ActiveTripCard({required this.detail});
+
+  final BookingDetail detail;
+
+  @override
+  Widget build(BuildContext context) {
+    final booking = detail.booking;
+    return SlideCard(
+      onTap: () => context.push('/driver/trip/${booking.id}'),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    StatusPill.booking(booking.status),
+                    const SizedBox(width: 8),
+                    Text(booking.reference,
+                        style: const TextStyle(
+                            fontSize: 11, color: AppColors.textMuted)),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  '${booking.pickupAddress ?? 'Pickup'} → ${booking.dropoffAddress ?? 'Drop-off'}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  '${detail.riderName ?? 'Rider'} · ${Money.format(booking.fareTotal, booking.currencyCode)}',
+                  style: const TextStyle(
+                      fontSize: 12, color: AppColors.textSecondary),
+                ),
+              ],
+            ),
+          ),
+          const Icon(Icons.chevron_right, color: AppColors.textMuted),
+        ],
+      ),
+    );
+  }
+}
