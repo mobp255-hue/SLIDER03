@@ -35,6 +35,7 @@ class AuthRepository {
       final response = await _client.auth.signUp(
         email: email.trim(),
         password: password,
+        emailRedirectTo: 'com.slide.slide://login-callback/',
         data: {
           'full_name': fullName.trim(),
           if (phone != null && phone.trim().isNotEmpty) 'phone': phone.trim(),
@@ -57,7 +58,10 @@ class AuthRepository {
 
   Future<void> resetPassword(String email) async {
     try {
-      await _client.auth.resetPasswordForEmail(email.trim());
+      await _client.auth.resetPasswordForEmail(
+        email.trim(),
+        redirectTo: 'com.slide.slide://login-callback/',
+      );
     } catch (e) {
       throw AppFailure.from(e);
     }
