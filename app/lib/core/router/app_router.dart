@@ -11,6 +11,7 @@ import '../../features/auth/presentation/forgot_password_screen.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/register_screen.dart';
 import '../../features/auth/presentation/welcome_screen.dart';
+import '../../features/auth/presentation/update_password_screen.dart';
 import '../../features/auth/state/auth_state.dart';
 import '../../features/driver/presentation/driver_onboarding_screen.dart';
 import '../../features/driver/presentation/driver_shell.dart';
@@ -30,6 +31,10 @@ final routerProvider = Provider<GoRouter>((ref) {
     refreshListenable: refresh,
     redirect: (context, state) {
       final location = state.matchedLocation;
+
+      if (refresh.passwordRecovery && location != '/update-password') {
+        return '/update-password';
+      }
 
       if (!AppConfig.isConfigured) {
         return location == '/setup' ? null : '/setup';
@@ -77,6 +82,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/forgot-password',
         builder: (context, state) => const ForgotPasswordScreen(),
+      ),
+      GoRoute(
+        path: '/update-password',
+        builder: (context, state) => const UpdatePasswordScreen(),
       ),
       GoRoute(
         path: '/home',
@@ -202,9 +211,18 @@ class _RouterRefresh extends ChangeNotifier {
         .read(supabaseProvider)
         .auth
         .onAuthStateChange
-        .listen((_) => notifyListeners(), onError: (_) {});
+        .listen((state) {
+      if (state.event == AuthChangeEvent.passwordRecovery) {
+        passwordRecovery = true;
+      } else if (state.event == AuthChangeEvent.userUpdated ||
+          state.event == AuthChangeEvent.signedOut) {
+        passwordRecovery = false;
+      }
+      notifyListeners();
+    }, onError: (_) {});
   }
 
+  bool passwordRecovery = false;
   StreamSubscription<AuthState>? _streamSubscription;
 
   @override
