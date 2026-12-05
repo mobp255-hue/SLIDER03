@@ -86,8 +86,9 @@ types (`image/jpeg`, `image/png`, `application/pdf`) in the dashboard.
 ## 5. Edge Functions
 
 ```bash
-supabase functions deploy payment-intent
-supabase functions deploy payment-webhook --no-verify-jwt
+# No payment provider functions are needed for the cash-only pilot.
+# Keep payment-intent deployed only if you want its explicit HTTP 410 response.
+# Do not deploy payment-webhook until a provider is officially onboarded.
 ```
 
 Secrets (see `supabase/functions/README.md`):
