@@ -220,3 +220,43 @@ select tests.assert_true(
   public.verify_audit_chain() is null,
   'audit chain remains valid after administrator mutations'
 );
+
+
+-- A quote issued before suspension cannot be converted into a booking, and
+-- suspended accounts cannot obtain new quotes.
+set role authenticated;
+select set_config('test.uid', '11111111-1111-1111-1111-111111111112', false);
+select id as suspended_quote_id
+from public.quote_fare(
+  (select id from public.services where code = 'solo_local'),
+  -22.2167, 30.0000, -22.2100, 30.0100
+) \gset
+
+reset role;
+set role authenticated;
+select set_config('test.uid', '33333333-3333-3333-3333-333333333331', false);
+select public.admin_suspend_rider(
+  '11111111-1111-1111-1111-111111111112', true, 'Suspension enforcement test'
+);
+reset role;
+
+set role authenticated;
+select set_config('test.uid', '11111111-1111-1111-1111-111111111112', false);
+select tests.assert_raises(
+  format('select public.create_booking(%L)', :'suspended_quote_id'),
+  '42501',
+  'suspended rider cannot convert an existing quote into a booking'
+);
+select tests.assert_raises(
+  'select public.quote_fare((select id from public.services where code = ''solo_local''), -22.2167, 30.0000, -22.2100, 30.0100)',
+  '42501',
+  'suspended rider cannot request a new fare quote'
+);
+reset role;
+
+set role authenticated;
+select set_config('test.uid', '33333333-3333-3333-3333-333333333331', false);
+select public.admin_suspend_rider(
+  '11111111-1111-1111-1111-111111111112', false, null
+);
+reset role;
