@@ -68,7 +68,7 @@ class _BookingConfirmSheetState extends ConsumerState<_BookingConfirmSheet> {
     super.initState();
     final state = ref.read(riderHomeProvider);
     _passengers = state.passengerCount;
-    _method = state.paymentMethod;
+    _method = PaymentMethod.cash;
     _remaining = widget.quote.remaining;
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) return;
@@ -94,7 +94,7 @@ class _BookingConfirmSheetState extends ConsumerState<_BookingConfirmSheet> {
     try {
       await ref.read(riderRepositoryProvider).createBooking(
             quoteId: widget.quote.id,
-            paymentMethod: _method,
+            paymentMethod: PaymentMethod.cash,
             passengerCount: _passengers,
           );
       ref.invalidate(activeBookingProvider);
@@ -190,39 +190,13 @@ class _BookingConfirmSheetState extends ConsumerState<_BookingConfirmSheet> {
             _Line('Total', quote.totalFare, currency, strong: true),
             const SizedBox(height: 18),
             const SectionLabel('Payment'),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final method in PaymentMethod.values)
-                  ChoiceChip(
-                    selected: _method == method,
-                    label: Text(
-                      enabled.contains(method)
-                          ? method.label
-                          : '${method.label} · soon',
-                    ),
-                    avatar: Icon(
-                      method.icon,
-                      size: 16,
-                      color: _method == method
-                          ? AppColors.black
-                          : AppColors.textSecondary,
-                    ),
-                    onSelected: enabled.contains(method)
-                        ? (_) => setState(() => _method = method)
-                        : null,
-                  ),
-              ],
+            const ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: Icon(Icons.payments_outlined, color: AppColors.lime),
+              title: Text('Cash'),
+              subtitle: Text('Pay your driver directly at the end of the trip.'),
+              trailing: Icon(Icons.check_circle, color: AppColors.lime),
             ),
-            if (_method.isDigital) ...[
-              const SizedBox(height: 8),
-              Text(
-                'You will receive a payment request from the provider. SLIDE '
-                'only releases the trip once the payment is verified on the server.',
-                style: text.bodySmall,
-              ),
-            ],
             if (widget.service.isShared) ...[
               const SizedBox(height: 18),
               const SectionLabel('Passengers'),
