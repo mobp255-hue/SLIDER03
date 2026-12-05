@@ -66,9 +66,8 @@ In Supabase → Authentication:
 - Set the site URL to the admin web origin and add the Android/iOS callback
   `com.slide.slide://login-callback/` plus the production web callback.
 - The same callback is used for email confirmation and password recovery.
-- Enable email confirmation, Auth rate limits and CAPTCHA; require MFA for admins.
 - Require email confirmation for production.
-- Enable rate limits and CAPTCHA.
+- Enable Supabase Auth rate limits and CAPTCHA.
 - Enforce MFA for administrator accounts.
 
 ## 4. Storage
