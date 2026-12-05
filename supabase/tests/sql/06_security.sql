@@ -116,69 +116,21 @@ end $$;
 reset role;
 
 -- ---------------------------------------------------------------------------
--- Verified digital payment (service-role webhook path)
+-- Cash-only pilot: digital booking requests must be rejected by the database.
 -- ---------------------------------------------------------------------------
 set role authenticated;
 select set_config('test.uid', '11111111-1111-1111-1111-111111111111', false);
-
-select id from public.quote_fare(
+select id as digital_quote_id
+from public.quote_fare(
   (select id from public.services where code = 'solo_local'),
-  -22.2167, 30.0000, -22.2100, 30.0100) \gset q6_
-select id as b6 from public.create_booking(:'q6_id'::uuid, 'ecocash') \gset
+  -22.2167, 30.0000, -22.2100, 30.0100
+) \\gset
+select tests.assert_raises(
+  format('select public.create_booking(%L, ''ecocash'')', :'digital_quote_id'),
+  '23514',
+  'cash-only pilot rejects digital payment bookings at database level'
+);
 reset role;
-
-set role authenticated;
-select set_config('test.uid', '33333333-3333-3333-3333-333333333331', false);
-select public.admin_assign_driver(:'b6'::uuid,
-  (select id from public.driver_profiles where user_id = '22222222-2222-2222-2222-222222222221'));
-reset role;
-
-set role authenticated;
-select set_config('test.uid', '22222222-2222-2222-2222-222222222221', false);
-select public.start_trip(:'b6'::uuid);
-select public.complete_trip(:'b6'::uuid);
-reset role;
-
-select tests.assert_true(
-  (select status from public.payments where booking_id = :'b6') = 'pending',
-  'digital payment stays pending until the provider confirms');
-
-select tests.assert_true(
-  (select count(*) from public.driver_earnings where booking_id = :'b6') = 0,
-  'no earnings before digital settlement');
-
-select id as p6, amount as p6_amount from public.payments where booking_id = :'b6' \gset
-
-set role service_role;
-select set_config('request.jwt.claim.role', 'service_role', false);
-select (public.confirm_digital_payment(
-  :'p6'::uuid, 'EC-TEST-1', :'p6_amount'::numeric, true,
-  '{"reason":"verified in test"}'::jsonb)).status as digital_status \gset
-reset role;
-
-select tests.assert_true(:'digital_status' = 'paid', 'service role can confirm a verified digital payment');
-
-select tests.assert_true(
-  (select count(*) from public.driver_earnings where booking_id = :'b6') = 1,
-  'digital settlement writes exactly one earnings row');
-
--- Replaying the same webhook is idempotent.
-set role service_role;
-select set_config('request.jwt.claim.role', 'service_role', false);
-select (public.confirm_digital_payment(
-  :'p6'::uuid, 'EC-TEST-1', :'p6_amount'::numeric, true,
-  '{"reason":"replay"}'::jsonb)).status as replay_status \gset
-reset role;
-
-select tests.assert_true(:'replay_status' = 'paid', 'payment webhook replay is idempotent');
-select tests.assert_true(
-  (select count(*) from public.driver_earnings where booking_id = :'b6') = 1,
-  'replay does not duplicate earnings');
-
-select tests.assert_true(
-  (select count(*) from public.payments where booking_id = :'b6' and status = 'paid') = 1,
-  'exactly one settled payment exists for the booking');
-
 
 -- ---------------------------------------------------------------------------
 -- Audited administrator mutation paths
