@@ -39,9 +39,12 @@ now routes signed-in users to Account until their phone is verified.
 ### 1. Prepare the Textbee gateway
 
 1. Create and verify your account at https://textbee.dev.
-2. Install the Textbee Android app on the phone containing the Econet SIM.
+2. Install the Textbee Android app from https://textbee.dev/download on the
+   phone containing the Econet SIM (Android 7.0 or newer).
 3. Sign in and register the phone as a device. Grant SMS and background-running
-   permissions, keep the phone online, and set it as the default device.
+   permissions, keep the phone online, disable battery optimization for
+   Textbee, and set it as the default device. If the phone has two SIMs, set
+   Econet as the default SMS SIM.
 4. Generate an API key in the Textbee dashboard. Do not put it in Flutter or
    commit it to this repository.
 5. Send a test SMS from the Textbee dashboard before connecting Supabase.
