@@ -95,7 +95,10 @@ select tests.assert_raises(
   '23514',
   'driver cannot be approved before the vehicle is verified');
 
-update public.vehicles set is_verified = true where driver_id = :'d1';
+select (public.admin_verify_vehicle(
+  (select id from public.vehicles where driver_id = :'d1' limit 1), true
+)).is_verified as vehicle_verified \gset
+select tests.assert_true(:'vehicle_verified'::boolean, 'admin verifies vehicle through audited RPC');
 
 select (public.admin_set_driver_status(:'d1', 'approved')).status as approved_status \gset
 select tests.assert_true(:'approved_status' = 'approved', 'admin approves driver');
