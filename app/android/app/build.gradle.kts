@@ -79,9 +79,15 @@ android {
 
     buildTypes {
         release {
-            // Release tasks fail unless a real release keystore is configured.
-            // Never silently debug-sign production release artifacts.
-            signingConfig = signingConfigs.getByName("release")
+            // The release variant must be configured even when building a debug APK.
+            // A real release build is blocked above unless a private keystore exists.
+            // This fallback only keeps debug builds configurable; it is not a
+            // permitted signing path for production release artifacts.
+            signingConfig = if (hasReleaseKeystore) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
         }
     }
 }
