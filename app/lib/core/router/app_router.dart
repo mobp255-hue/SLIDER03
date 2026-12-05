@@ -211,22 +211,21 @@ class _RouterRefresh extends ChangeNotifier {
         .read(supabaseProvider)
         .auth
         .onAuthStateChange
-        .listen(
-      (state) {
-        if (state.event == AuthChangeEvent.passwordRecovery) {
-          passwordRecovery = true;
-        } else if (state.event == AuthChangeEvent.userUpdated ||
-            state.event == AuthChangeEvent.signedOut) {
-          passwordRecovery = false;
-        }
-        notifyListeners();
-      },
-      onError: (_) {},
-    );
+        .listen(_handleAuthState, onError: (_) {});
   }
 
   bool passwordRecovery = false;
   StreamSubscription<AuthState>? _streamSubscription;
+
+  void _handleAuthState(AuthState state) {
+    if (state.event == AuthChangeEvent.passwordRecovery) {
+      passwordRecovery = true;
+    } else if (state.event == AuthChangeEvent.userUpdated ||
+        state.event == AuthChangeEvent.signedOut) {
+      passwordRecovery = false;
+    }
+    notifyListeners();
+  }
 
   @override
   void dispose() {
