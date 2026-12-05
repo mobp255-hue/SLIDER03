@@ -18,6 +18,27 @@ class SafetyScreen extends ConsumerWidget {
     final phone = settings?.emergencyPhone ?? '';
     final label = settings?.emergencyLabel ?? 'SLIDE Safety';
 
+    Future<void> callEmergency() async {
+      final uri = Uri(
+        scheme: 'tel',
+        path: phone.replaceAll(RegExp(r'[^+0-9]'), ''),
+      );
+      try {
+        final launched = await launchUrl(uri);
+        if (!launched && context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Could not open the phone dialler.')),
+          );
+        }
+      } catch (_) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Could not start the emergency call.')),
+          );
+        }
+      }
+    }
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Safety'),
@@ -60,11 +81,7 @@ class SafetyScreen extends ConsumerWidget {
                   label: phone.isEmpty ? 'Not configured' : 'Call now',
                   icon: Icons.call,
                   variant: SlideButtonVariant.secondary,
-                  onPressed: phone.isEmpty
-                      ? null
-                      : () => launchUrl(
-                            Uri(scheme: 'tel', path: phone.replaceAll(' ', '')),
-                          ),
+                  onPressed: phone.trim().isEmpty ? null : callEmergency,
                 ),
               ],
             ),
