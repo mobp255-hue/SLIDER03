@@ -20,7 +20,6 @@ class AccountScreen extends ConsumerWidget {
     final session = ref.read(sessionProvider).valueOrNull;
     if (session == null) return;
     final name = TextEditingController(text: session.profile.fullName);
-    final phone = TextEditingController(text: session.profile.phone ?? '');
     final saved = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
@@ -40,11 +39,6 @@ class AccountScreen extends ConsumerWidget {
             const SizedBox(height: 20),
             SlideTextField(label: 'Full name', controller: name),
             const SizedBox(height: 16),
-            SlideTextField(
-              label: 'Phone',
-              controller: phone,
-              keyboardType: TextInputType.phone,
-            ),
             const SizedBox(height: 22),
             SlideButton(
               label: 'Save changes',
@@ -52,7 +46,6 @@ class AccountScreen extends ConsumerWidget {
                 try {
                   await ref.read(authRepositoryProvider).updateProfile(
                         fullName: name.text,
-                        phone: phone.text,
                       );
                   ref.invalidate(sessionProvider);
                   if (sheetContext.mounted)
@@ -70,7 +63,6 @@ class AccountScreen extends ConsumerWidget {
       ),
     );
     name.dispose();
-    phone.dispose();
     if (saved == true && context.mounted) {
       ScaffoldMessenger.of(context)
           .showSnackBar(const SnackBar(content: Text('Profile updated')));
@@ -180,6 +172,14 @@ class AccountScreen extends ConsumerWidget {
                   Icon(Icons.chevron_right, color: AppColors.textMuted),
                 ],
               ),
+            ),
+            const SizedBox(height: 12),
+            _PhoneVerificationCard(
+              initialPhone: info.user.phone ??
+                  profile.phone ??
+                  (info.user.userMetadata?['phone'] as String?),
+              isVerified: info.user.phone != null &&
+                  info.user.phoneConfirmedAt != null,
             ),
             const SizedBox(height: 12),
             SlideCard(
@@ -320,6 +320,195 @@ class _RoleChip extends StatelessWidget {
           fontSize: 10,
           fontWeight: FontWeight.w700,
           color: AppColors.textSecondary,
+        ),
+      ),
+    );
+  }
+}
+
+
+class _PhoneVerificationCard extends ConsumerStatefulWidget {
+  const _PhoneVerificationCard({
+    required this.initialPhone,
+    required this.isVerified,
+  });
+
+  final String? initialPhone;
+  final bool isVerified;
+
+  @override
+  ConsumerState<_PhoneVerificationCard> createState() =>
+      _PhoneVerificationCardState();
+}
+
+class _PhoneVerificationCardState
+    extends ConsumerState<_PhoneVerificationCard> {
+  late final TextEditingController _phone;
+  final _code = TextEditingController();
+  String? _pendingPhone;
+  String? _error;
+  bool _busy = false;
+  bool _codeSent = false;
+  late bool _verified;
+
+  @override
+  void initState() {
+    super.initState();
+    _phone = TextEditingController(text: widget.initialPhone ?? '');
+    _verified = widget.isVerified;
+  }
+
+  @override
+  void didUpdateWidget(covariant _PhoneVerificationCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isVerified) _verified = true;
+    if (oldWidget.initialPhone != widget.initialPhone &&
+        !_codeSent &&
+        widget.initialPhone != null) {
+      _phone.text = widget.initialPhone!;
+    }
+  }
+
+  @override
+  void dispose() {
+    _phone.dispose();
+    _code.dispose();
+    super.dispose();
+  }
+
+  Future<void> _sendCode() async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final normalized = await ref
+          .read(authRepositoryProvider)
+          .requestPhoneVerification(_phone.text);
+      if (!mounted) return;
+      setState(() {
+        _pendingPhone = normalized;
+        _phone.text = normalized;
+        _codeSent = true;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Verification code sent to $normalized')),
+      );
+    } catch (e) {
+      if (mounted) setState(() => _error = AppFailure.from(e).message);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _verifyCode() async {
+    if (_busy || _pendingPhone == null) return;
+    if (!RegExp(r'^[0-9]{6}$').hasMatch(_code.text.trim())) {
+      setState(() => _error = 'Enter the 6-digit code from your SMS.');
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await ref.read(authRepositoryProvider).verifyPhoneChange(
+            phone: _pendingPhone!,
+            token: _code.text,
+          );
+      if (!mounted) return;
+      setState(() {
+        _verified = true;
+        _codeSent = false;
+        _code.clear();
+        _pendingPhone = null;
+      });
+      ref.invalidate(sessionProvider);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Phone number verified successfully.')),
+      );
+    } catch (e) {
+      if (mounted) setState(() => _error = AppFailure.from(e).message);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.phone_android, color: AppColors.lime),
+                const SizedBox(width: 12),
+                const Expanded(
+                  child: Text(
+                    'Phone verification',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ),
+                Icon(
+                  _verified ? Icons.verified : Icons.info_outline,
+                  color: _verified ? AppColors.lime : AppColors.textMuted,
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              _verified
+                  ? 'Your phone number is verified.'
+                  : 'Verify your phone to help protect your SLIDER account.',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            const SizedBox(height: 14),
+            TextField(
+              controller: _phone,
+              enabled: !_codeSent && !_busy,
+              keyboardType: TextInputType.phone,
+              decoration: const InputDecoration(
+                labelText: 'Mobile number',
+                hintText: '+263771234567',
+                prefixIcon: Icon(Icons.phone_outlined),
+              ),
+            ),
+            if (_codeSent) ...[
+              const SizedBox(height: 12),
+              TextField(
+                controller: _code,
+                enabled: !_busy,
+                keyboardType: TextInputType.number,
+                maxLength: 6,
+                decoration: const InputDecoration(
+                  labelText: '6-digit verification code',
+                  counterText: '',
+                  prefixIcon: Icon(Icons.password),
+                ),
+              ),
+            ],
+            if (_error != null) ...[
+              const SizedBox(height: 8),
+              InlineError(_error!),
+            ],
+            const SizedBox(height: 14),
+            if (_codeSent)
+              SlideButton(
+                label: 'Verify phone number',
+                loading: _busy,
+                onPressed: _verifyCode,
+              )
+            else
+              SlideButton(
+                label: _verified ? 'Change phone number' : 'Send verification code',
+                loading: _busy,
+                onPressed: _sendCode,
+              ),
+          ],
         ),
       ),
     );
