@@ -14,6 +14,9 @@ class AppFailure implements Exception {
     final raw = error.toString();
     const map = <String, String>{
       'AUTH_REQUIRED': 'Please sign in to continue.',
+      'INVALID_PHONE': 'Enter a valid phone number, e.g. +263771234567.',
+      'PHONE_VERIFICATION_FAILED':
+          'The phone number could not be verified. Please try again.',
       'QUOTE_EXPIRED': 'This fare quote expired. Please request a new fare.',
       'QUOTE_ALREADY_USED': 'That fare was already used for a booking.',
       'QUOTE_NOT_OWNED': 'This fare quote belongs to another account.',
