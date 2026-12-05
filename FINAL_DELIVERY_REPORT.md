@@ -83,7 +83,7 @@ artifacts.
 | Card payments | Same | Acquirer account and API credentials |
 | Push notifications | In-app `notifications`, realtime | Firebase project, FCM keys, send function |
 | Google Maps tiles | `MAP_PROVIDER=google` adapter | Billing-enabled API key |
-| Phone verification | Supabase phone auth support | SMS credits and template |
+| Phone verification | Deliberately excluded from this release | No SMS provider is configured or required |
 
 ### Partially implemented
 
