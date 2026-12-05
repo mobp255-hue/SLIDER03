@@ -48,6 +48,15 @@ class AuthRepository {
     }
   }
 
+  Future<void> updatePassword(String password) async {
+    try {
+      await _client.auth.updateUser(UserAttributes(password: password));
+      await _client.auth.signOut();
+    } catch (e) {
+      throw AppFailure.from(e);
+    }
+  }
+
   Future<void> signOut() async {
     try {
       await _client.auth.signOut();
