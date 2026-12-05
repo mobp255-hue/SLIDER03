@@ -132,13 +132,11 @@ code.
 Supabase Auth applies its own rate limits to sign-up, sign-in and reset emails.
 PostgREST and Edge Functions sit behind the platform gateway.
 
-**Gap:** application-level limits for quote spam, booking spam and webhook
-floods are not implemented. Recommended before launch:
-
-- enable Supabase Auth rate limits and CAPTCHA,
-- add a per-user counter in `platform_settings` or a Redis-backed edge
-  middleware for `quote_fare` and `create_booking`,
-- configure provider webhook IP allowlists where offered.
+- Database triggers now apply per-user limits: 40 fare quotes and 8 booking
+  creations per 10 minutes. Counters are stored in a table inaccessible to API
+  roles and are enforced server-side.
+- Enable Supabase Auth rate limits and CAPTCHA in the dashboard.
+- Provider webhook IP allowlists remain dependent on the selected provider.
 
 ## 6. Privacy
 
