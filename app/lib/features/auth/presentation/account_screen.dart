@@ -48,8 +48,9 @@ class AccountScreen extends ConsumerWidget {
                         fullName: name.text,
                       );
                   ref.invalidate(sessionProvider);
-                  if (sheetContext.mounted)
+                  if (sheetContext.mounted) {
                     Navigator.of(sheetContext).pop(true);
+                  }
                 } on AppFailure catch (e) {
                   if (sheetContext.mounted) {
                     ScaffoldMessenger.of(sheetContext)
@@ -178,8 +179,8 @@ class AccountScreen extends ConsumerWidget {
               initialPhone: info.user.phone ??
                   profile.phone ??
                   (info.user.userMetadata?['phone'] as String?),
-              isVerified: info.user.phone != null &&
-                  info.user.phoneConfirmedAt != null,
+              isVerified:
+                  info.user.phone != null && info.user.phoneConfirmedAt != null,
             ),
             const SizedBox(height: 12),
             SlideCard(
@@ -325,7 +326,6 @@ class _RoleChip extends StatelessWidget {
     );
   }
 }
-
 
 class _PhoneVerificationCard extends ConsumerStatefulWidget {
   const _PhoneVerificationCard({
@@ -504,7 +504,9 @@ class _PhoneVerificationCardState
               )
             else
               SlideButton(
-                label: _verified ? 'Change phone number' : 'Send verification code',
+                label: _verified
+                    ? 'Change phone number'
+                    : 'Send verification code',
                 loading: _busy,
                 onPressed: _sendCode,
               ),
