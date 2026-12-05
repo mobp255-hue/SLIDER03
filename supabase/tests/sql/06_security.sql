@@ -124,7 +124,7 @@ select id as digital_quote_id
 from public.quote_fare(
   (select id from public.services where code = 'solo_local'),
   -22.2167, 30.0000, -22.2100, 30.0100
-) \\gset
+) \gset
 select tests.assert_raises(
   format('select public.create_booking(%L, ''ecocash'')', :'digital_quote_id'),
   '23514',
