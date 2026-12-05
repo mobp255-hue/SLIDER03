@@ -162,10 +162,11 @@ PostgREST and Edge Functions sit behind the platform gateway.
 ## 8. Security checklist before launch
 
 - [ ] Supabase Auth email/phone templates configured with the SLIDE domain
-- [ ] Auth rate limits and CAPTCHA enabled
+- [ ] Supabase Auth rate limits and CAPTCHA enabled in the dashboard
 - [ ] MFA required for administrator accounts
 - [ ] Production service-role key stored only in Supabase secrets
-- [ ] Edge Functions deployed and webhook secrets set
+- [x] Digital payment initiation disabled for the cash-only pilot
+- [ ] Edge Functions deployed with only the secrets required by enabled services
 - [ ] Provider IP allowlists and signature schemes confirmed against official docs
 - [ ] RLS tests run against the production schema
 - [ ] Penetration test of booking, dispatch and payment flows
