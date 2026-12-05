@@ -51,8 +51,8 @@ now routes signed-in users to Account until their phone is verified.
 Set the provider API key as a Supabase Edge Function secret:
 
 ```bash
-supabase secrets set TEXTBEE_API_KEY=YOUR_TEXTBEE_API_KEY
-supabase functions deploy send-sms --no-verify-jwt
+npx supabase secrets set --project-ref uhqjqtgqtbmvklcmnfeo TEXTBEE_API_KEY='YOUR_TEXTBEE_API_KEY'
+npx supabase functions deploy send-sms --project-ref uhqjqtgqtbmvklcmnfeo --no-verify-jwt
 ```
 
 Do not paste the real key into source files, GitHub Actions variables exposed to
@@ -70,7 +70,7 @@ build logs, or this README.
 5. Copy that exact secret into the Edge Function secrets:
 
    ```bash
-   supabase secrets set SEND_SMS_HOOK_SECRET='v1,whsec_YOUR_GENERATED_SECRET'
+   npx supabase secrets set --project-ref uhqjqtgqtbmvklcmnfeo SEND_SMS_HOOK_SECRET='v1,whsec_YOUR_GENERATED_SECRET'
    ```
 
 6. Save/enable the hook. The function is deployed with JWT verification disabled
