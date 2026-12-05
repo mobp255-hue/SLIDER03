@@ -38,8 +38,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       final authUser = Supabase.instance.client.auth.currentUser;
       final signedIn = authUser != null &&
           Supabase.instance.client.auth.currentSession != null;
-      final phoneVerified = authUser?.phone != null &&
-          authUser?.phoneConfirmedAt != null;
+      final phoneVerified =
+          authUser?.phone != null && authUser?.phoneConfirmedAt != null;
       const authRoutes = {
         '/welcome',
         '/login',
