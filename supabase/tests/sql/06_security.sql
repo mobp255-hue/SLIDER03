@@ -178,3 +178,45 @@ select tests.assert_true(
 select tests.assert_true(
   (select count(*) from public.payments where booking_id = :'b6' and status = 'paid') = 1,
   'exactly one settled payment exists for the booking');
+
+
+-- ---------------------------------------------------------------------------
+-- Audited administrator mutation paths
+-- ---------------------------------------------------------------------------
+set role authenticated;
+select set_config('test.uid', '33333333-3333-3333-3333-333333333331', false);
+
+select public.admin_suspend_rider(
+  '11111111-1111-1111-1111-111111111112',
+  true,
+  'Security test suspension'
+);
+select tests.assert_true(
+  (select is_suspended from public.profiles
+   where id = '11111111-1111-1111-1111-111111111112'),
+  'administrator can suspend a rider through the RPC'
+);
+
+select public.admin_suspend_rider(
+  '11111111-1111-1111-1111-111111111112',
+  false,
+  null
+);
+select tests.assert_true(
+  not (select is_suspended from public.profiles
+       where id = '11111111-1111-1111-1111-111111111112'),
+  'administrator can reactivate a suspended rider through the RPC'
+);
+reset role;
+
+select tests.assert_true(
+  (select count(*) from public.administrator_audit_logs
+   where entity_type = 'profiles'
+     and entity_id = '11111111-1111-1111-1111-111111111112'
+     and action in ('rider.suspended', 'rider.reactivated')) = 2,
+  'rider suspension and reactivation are both audited'
+);
+select tests.assert_true(
+  public.verify_audit_chain() is null,
+  'audit chain remains valid after administrator mutations'
+);
