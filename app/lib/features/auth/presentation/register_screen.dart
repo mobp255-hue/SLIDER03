@@ -97,7 +97,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     Text('Create your account', style: text.headlineLarge),
                     const SizedBox(height: 6),
                     Text(
-                      'One account for riding. Add a driver profile later.',
+                      'Confirm your email, then verify your phone to start using SLIDER.',
                       style: text.bodyMedium,
                     ),
                     const SizedBox(height: 26),
