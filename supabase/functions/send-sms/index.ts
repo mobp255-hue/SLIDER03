@@ -9,9 +9,13 @@ function json(body: Record<string, unknown>, status: number): Response {
   });
 }
 
+function hookError(message: string, status: number): Response {
+  return json({ error: { http_code: status, message } }, status);
+}
+
 Deno.serve(async (req: Request): Promise<Response> => {
   if (req.method !== "POST") {
-    return json({ error: "Method not allowed" }, 405);
+    return hookError("Method not allowed", 405);
   }
 
   const hookSecret = Deno.env.get("SEND_SMS_HOOK_SECRET");
@@ -19,12 +23,12 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
   if (!hookSecret || !textbeeApiKey) {
     console.error("SMS hook is missing required server secrets");
-    return json({ error: "SMS service is not configured" }, 503);
+    return hookError("SMS service is not configured", 503);
   }
 
   const payload = await req.text();
   if (payload.length > 20_000) {
-    return json({ error: "Payload too large" }, 413);
+    return hookError("Payload too large", 413);
   }
 
   let event: {
@@ -38,7 +42,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     event = webhook.verify(payload, Object.fromEntries(req.headers)) as typeof event;
   } catch (_error) {
     console.warn("Rejected SMS hook with an invalid signature");
-    return json({ error: "Invalid webhook signature" }, 401);
+    return hookError("Invalid webhook signature", 401);
   }
 
   const phone = event.user?.phone?.trim();
@@ -47,11 +51,11 @@ Deno.serve(async (req: Request): Promise<Response> => {
   // Textbee requires international E.164 phone numbers. Zimbabwe numbers
   // should arrive from Supabase in +263... format.
   if (!phone || !/^\+[1-9]\d{7,14}$/.test(phone)) {
-    return json({ error: "A valid E.164 phone number is required" }, 400);
+    return hookError("A valid E.164 phone number is required", 400);
   }
 
   if (!otp || !/^\d{4,10}$/.test(otp)) {
-    return json({ error: "A valid one-time code is required" }, 400);
+    return hookError("A valid one-time code is required", 400);
   }
 
   const message =
@@ -68,7 +72,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
         recipients: [phone],
         message,
       }),
-      signal: AbortSignal.timeout(12_000),
+      signal: AbortSignal.timeout(4_000),
     });
 
     if (!response.ok) {
@@ -76,7 +80,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
       console.error("Textbee rejected an SMS request", {
         status: response.status,
       });
-      return json({ error: "SMS delivery provider rejected the request" }, 502);
+      return hookError("SMS delivery provider rejected the request", 502);
     }
 
     // Supabase Auth treats an empty HTTP 200 response as successful delivery.
@@ -85,6 +89,6 @@ Deno.serve(async (req: Request): Promise<Response> => {
     console.error("Textbee request failed", {
       reason: error instanceof Error ? error.name : "unknown",
     });
-    return json({ error: "SMS delivery is temporarily unavailable" }, 503);
+    return hookError("SMS delivery is temporarily unavailable", 503);
   }
 });
