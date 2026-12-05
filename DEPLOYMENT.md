@@ -159,6 +159,28 @@ keytool -genkey -v -keystore slide-release.jks -alias slide \
   -keyalg RSA -keysize 2048 -validity 10000
 ```
 
+On Windows PowerShell, generate the keystore in a private folder (not inside
+the repository):
+
+```powershell
+keytool -genkeypair -v -keystore "$PWD\slider-release.jks" -alias slider `
+  -keyalg RSA -keysize 2048 -validity 10000
+$bytes = [IO.File]::ReadAllBytes("$PWD\slider-release.jks")
+[Convert]::ToBase64String($bytes) | Set-Clipboard
+```
+
+In GitHub → Settings → Secrets and variables → Actions, create these repository
+secrets. Paste the Base64 value from the clipboard into the first one; enter the
+passwords directly in GitHub and never send them in chat:
+
+- `ANDROID_KEYSTORE_BASE64`
+- `ANDROID_KEYSTORE_PASSWORD`
+- `ANDROID_KEY_ALIAS` (value: `slider`)
+- `ANDROID_KEY_PASSWORD`
+
+Also confirm `SUPABASE_URL` and `SUPABASE_ANON_KEY` exist as Actions secrets.
+Do not create a service-role secret in GitHub Actions or include it in the app.
+
 Create `app/android/key.properties` locally (git-ignored):
 
 ```properties
