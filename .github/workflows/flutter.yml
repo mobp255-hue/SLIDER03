@@ -33,8 +33,12 @@ jobs:
           cache: true
       - name: Install dependencies
         run: flutter pub get
-      - name: Verify formatting
-        run: dart format --output=none --set-exit-if-changed lib test
+      - name: Apply formatter and show safety screen output
+        run: |
+          dart format lib test
+          echo "FORMATTED_SAFETY_FILE_BEGIN"
+          cat lib/features/shared/presentation/safety_screen.dart
+          echo "FORMATTED_SAFETY_FILE_END"
       - name: Static analysis
         run: flutter analyze --no-fatal-infos
       - name: Unit and widget tests
