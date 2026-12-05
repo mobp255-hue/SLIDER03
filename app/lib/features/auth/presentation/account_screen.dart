@@ -318,4 +318,3 @@ class _RoleChip extends StatelessWidget {
     );
   }
 }
-
