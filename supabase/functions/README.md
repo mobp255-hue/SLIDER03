@@ -33,7 +33,8 @@ is ever marked paid from a client response; only the signed webhook can do that.
 The `send-sms` Edge Function delivers Supabase-generated phone OTPs through a
 registered Android phone and its SIM. Supabase Auth remains responsible for
 generating, expiring, and verifying every OTP. Email/password authentication
-and the existing Gmail SMTP confirmation flow remain unchanged.
+and the existing Gmail SMTP confirmation flow remain unchanged. The Flutter app
+now routes signed-in users to Account until their phone is verified.
 
 ### 1. Prepare the Textbee gateway
 
@@ -104,4 +105,5 @@ if delivery fails.
 - Do not log OTP values, full phone numbers, API keys, or webhook secrets.
 - The app's existing email confirmation and email/password sign-in are not
   replaced by this SMS hook. Phone OTP can be added as a separate verified
-  phone step for signed-in users.
+  phone verification step for signed-in users. The account screen requests a
+phone-change OTP with `updateUser(phone)` and verifies it using `OtpType.phoneChange`.
