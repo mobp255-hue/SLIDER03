@@ -33,7 +33,8 @@ class SafetyScreen extends ConsumerWidget {
       } catch (_) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Could not start the emergency call.')),
+            const SnackBar(
+                content: Text('Could not start the emergency call.')),
           );
         }
       }
