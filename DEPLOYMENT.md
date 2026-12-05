@@ -186,7 +186,7 @@ Create `app/android/key.properties` locally (git-ignored):
 ```properties
 storeFile=/absolute/path/slide-release.jks
 storePassword=...
-keyAlias=slide
+keyAlias=slider
 keyPassword=...
 ```
 
@@ -197,9 +197,9 @@ GitHub secrets for the release workflow:
 
 | Secret | Value |
 |---|---|
-| `ANDROID_KEYSTORE_BASE64` | `base64 -w 0 slide-release.jks` |
+| `ANDROID_KEYSTORE_BASE64` | Base64 contents of `slider-release.jks` |
 | `ANDROID_KEYSTORE_PASSWORD` | keystore password |
-| `ANDROID_KEY_ALIAS` | `slide` |
+| `ANDROID_KEY_ALIAS` | `slider` |
 | `ANDROID_KEY_PASSWORD` | key password |
 | `SUPABASE_URL` | project URL |
 | `SUPABASE_ANON_KEY` | anon key |
