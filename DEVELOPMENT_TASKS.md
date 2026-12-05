@@ -15,7 +15,7 @@ Status legend: `[x]` done, `[~]` implemented but awaiting external credentials,
 
 ## Phase 2 — Authentication and roles
 
-- [x] Rider registration, login, logout, password reset
+- [x] Rider registration, login, logout, password reset request and new-password completion
 - [x] Profile management and account deletion request
 - [x] Driver registration through onboarding
 - [x] Admin role bootstrap and role-based routing
@@ -75,9 +75,9 @@ Status legend: `[x]` done, `[~]` implemented but awaiting external credentials,
 - [x] Amount verification and duplicate protection
 - [x] Payment intent Edge Function (provider adapter)
 - [x] Signed webhook Edge Function
-- [~] EcoCash live integration (credentials)
-- [~] InnBucks live integration (credentials)
-- [~] Card acquirer live integration (credentials)
+- [ ] Digital payments excluded from cash-only pilot; future provider integration requires onboarding
+- [ ] InnBucks excluded from cash-only pilot
+- [ ] Card payments excluded from cash-only pilot
 - [ ] Refund and reconciliation UI (records exist; provider APIs needed)
 
 ## Phase 7 — Admin dashboard
@@ -111,7 +111,7 @@ Status legend: `[x]` done, `[~]` implemented but awaiting external credentials,
 - [x] Audit hash chain
 - [x] 23 Dart tests
 - [x] 99 SQL assertions
-- [ ] App-level rate limiting
+- [x] Server-side per-user rate limiting for fare quotes and booking creation
 - [ ] External penetration test
 - [ ] Load test with 20+ drivers
 
@@ -119,9 +119,9 @@ Status legend: `[x]` done, `[~]` implemented but awaiting external credentials,
 
 - [x] Debug APK build
 - [x] CI artifact upload
-- [x] Release signing configuration in Gradle
+- [x] Release signing configuration in Gradle (fails closed without a real keystore)
 - [x] Signing and secrets documentation
-- [ ] Android keystore generation (operator task)
+- [ ] Android keystore generation and GitHub signing secrets (operator task)
 - [ ] Play Console listing and testing track
 - [ ] Release AAB build with production signing
 - [ ] iOS build on macOS
