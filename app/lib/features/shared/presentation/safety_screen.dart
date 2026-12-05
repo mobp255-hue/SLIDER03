@@ -158,7 +158,9 @@ class _Tip extends StatelessWidget {
                   Text(
                     title,
                     style: const TextStyle(
-                        fontWeight: FontWeight.w700, fontSize: 14),
+                      fontWeight: FontWeight.w700,
+                      fontSize: 14,
+                    ),
                   ),
                   const SizedBox(height: 3),
                   Text(body, style: const TextStyle(fontSize: 12)),
