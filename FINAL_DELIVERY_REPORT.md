@@ -3,9 +3,7 @@
 **Date:** 2026-12-03
 **Version:** 1.0.0+1
 **Market:** Beitbridge, Zimbabwe
-**Verdict:** pilot-ready for cash trips after a staging deployment and manual
-device testing. **Not production-ready** until the blocked items below are
-resolved.
+**Verdict:** cash-only pilot candidate after the new migrations pass CI, staging deployment and manual device testing. **Not production-ready** until the remaining external and operational blockers below are resolved.
 
 ---
 
@@ -46,7 +44,7 @@ artifacts.
 
 | Feature | Evidence |
 |---|---|
-| Rider registration, login, logout, password reset | Auth screens, SQL identity tests |
+| Rider registration, login, logout, password reset request and password update | Auth screens, recovery event routing, SQL identity tests |
 | Profile management and account deletion request | `request_account_deletion`, account screen |
 | Driver registration and document upload | Onboarding, storage policies, SQL |
 | Administrator authentication and role routing | `user_roles`, `RoleHome`, RLS tests |
@@ -198,8 +196,7 @@ first pull request or push to `main`.
   this. No fake success is possible.
 - Push notifications do not reach the OS; the in-app bell works.
 - Google Maps tiles are untested without a key; OpenStreetMap is the default.
-- Release Android builds are debug-signed until a keystore is configured; such
-  artifacts must not be distributed.
+- Release builds now fail closed unless a real Android keystore is configured; keystore and GitHub secrets remain operator tasks.
 - No in-app turn-by-turn navigation.
 - No financial export button.
 - No UI to create a new service area or currency.
@@ -209,7 +206,7 @@ first pull request or push to `main`.
 - No app-level rate limiting.
 - No load test beyond the SQL concurrency assertions.
 
-No known crash or data-corruption bug is open in the tested paths.
+No known crash or data-corruption bug is open in the previously tested paths. The latest cash-only and password-recovery changes still require CI and device validation.
 
 ---
 
