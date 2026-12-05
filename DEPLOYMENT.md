@@ -63,8 +63,10 @@ granted from the dashboard or with `admin_grant_role`.
 In Supabase → Authentication:
 
 - Enable the Email provider. Phone OTP is not part of the current SLIDER authentication flow.
-- Set the site URL to the admin web origin and add redirect URLs
-  (`io.supabase.slide://login-callback`, `https://<domain>/login-callback`).
+- Set the site URL to the admin web origin and add the Android/iOS callback
+  `com.slide.slide://login-callback/` plus the production web callback.
+- The same callback is used for email confirmation and password recovery.
+- Enable email confirmation, Auth rate limits and CAPTCHA; require MFA for admins.
 - Require email confirmation for production.
 - Enable rate limits and CAPTCHA.
 - Enforce MFA for administrator accounts.
@@ -99,11 +101,11 @@ supabase secrets set \
   PUBLIC_FUNCTIONS_URL=https://<ref>.supabase.co/functions/v1
 ```
 
-Until these exist, `payment-intent` returns `503 provider_not_configured` and
-the app keeps digital methods visibly pending. Cash works without any provider.
-
-**Blocked:** official EcoCash, InnBucks and card acquirer onboarding, merchant
-IDs, API contracts and webhook signature specifications.
+The Beitbridge pilot is cash-only. Digital payment methods are hidden in the
+app, the database rejects non-cash bookings, and `payment-intent` returns
+HTTP 410. Do not deploy or enable digital payment methods during this pilot.
+Digital providers can be reintroduced after official onboarding and end-to-end
+verification.
 
 ## 6. Realtime
 
@@ -166,8 +168,8 @@ keyAlias=slide
 keyPassword=...
 ```
 
-`build.gradle.kts` uses this file when present; otherwise release builds fall
-back to debug signing and must not be published.
+`build.gradle.kts` now fails release tasks if this file or its keystore is
+missing. Debug signing is never accepted for a release build.
 
 GitHub secrets for the release workflow:
 
