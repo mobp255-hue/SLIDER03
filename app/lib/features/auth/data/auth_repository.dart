@@ -48,6 +48,20 @@ class AuthRepository {
     }
   }
 
+  /// Requests another signup confirmation email for an unconfirmed account.
+  /// Supabase still enforces its configured email rate limits and SMTP sender.
+  Future<void> resendSignupConfirmation(String email) async {
+    try {
+      await _client.auth.resend(
+        type: OtpType.signup,
+        email: email.trim(),
+        emailRedirectTo: 'com.slide.slide://login-callback/',
+      );
+    } catch (e) {
+      throw AppFailure.from(e);
+    }
+  }
+
   Future<void> updatePassword(String password) async {
     try {
       await _client.auth.updateUser(UserAttributes(password: password));
