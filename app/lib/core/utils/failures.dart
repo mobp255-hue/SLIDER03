@@ -1,0 +1,96 @@
+/// A user-facing failure with a stable code and a readable message.
+class AppFailure implements Exception {
+  const AppFailure(this.message, {this.code, this.cause});
+
+  final String message;
+  final String? code;
+  final Object? cause;
+
+  @override
+  String toString() => 'AppFailure($code): $message';
+
+  /// Maps backend and network errors to messages a rider or driver can act on.
+  static AppFailure from(Object error) {
+    final raw = error.toString();
+    const map = <String, String>{
+      'AUTH_REQUIRED': 'Please sign in to continue.',
+      'INVALID_PHONE': 'Enter a valid phone number, e.g. +263771234567.',
+      'PHONE_VERIFICATION_FAILED':
+          'The phone number could not be verified. Please try again.',
+      'QUOTE_EXPIRED': 'This fare quote expired. Please request a new fare.',
+      'QUOTE_ALREADY_USED': 'That fare was already used for a booking.',
+      'QUOTE_NOT_OWNED': 'This fare quote belongs to another account.',
+      'SERVICE_UNAVAILABLE': 'This service is not available right now.',
+      'SERVICE_AREA_INACTIVE': 'SLIDE is not operating in this area yet.',
+      'NO_ACTIVE_PRICING_RULE': 'Pricing is not configured for this service.',
+      'DISTANCE_EXCEEDS_LIMIT': 'That trip is longer than this service allows.',
+      'BOOKING_ALREADY_ASSIGNED': 'Another driver just accepted this ride.',
+      'NO_OFFER_FOR_DRIVER': 'This request is no longer offered to you.',
+      'NOT_ASSIGNED_DRIVER': 'You are not assigned to this trip.',
+      'DRIVER_NOT_APPROVED': 'Your driver account is not approved yet.',
+      'DRIVER_PROFILE_REQUIRED': 'Complete driver onboarding first.',
+      'DRIVER_BUSY': 'That driver is already on another trip.',
+      'INVALID_BOOKING_STATE': 'This trip has already moved on.',
+      'CANNOT_CANCEL_IN_PROGRESS':
+          'A trip in progress cannot be cancelled here.',
+      'CASH_AMOUNT_MISMATCH': 'The amount does not match the confirmed fare.',
+      'PAYMENT_ALREADY_SETTLED': 'This trip has already been paid.',
+      'PAYMENT_AMOUNT_MISMATCH': 'The provider amount does not match the fare.',
+      'SERVICE_ROLE_REQUIRED': 'This action is restricted to the server.',
+      'ADMIN_REQUIRED': 'Administrator access is required.',
+      'SUPER_ADMIN_REQUIRED': 'Super administrator access is required.',
+      'DOCUMENTS_NOT_VERIFIED':
+          'Identity, licence and vehicle documents must be approved first.',
+      'VEHICLE_NOT_VERIFIED': 'A verified vehicle is required first.',
+      'SHARED_CAPACITY_EXCEEDED': 'This shared ride is full.',
+      'INVALID_PASSENGER_COUNT':
+          'That many passengers is not allowed for this service.',
+      'RATING_REQUIRES_COMPLETED_TRIP':
+          'You can rate after the trip is complete.',
+      'INVALID_RATING': 'Choose a rating from 1 to 5 stars.',
+      'INVALID_BOOKING_REFERENCE': 'That booking reference was not found.',
+    };
+
+    for (final entry in map.entries) {
+      if (raw.contains(entry.key)) {
+        return AppFailure(entry.value, code: entry.key, cause: error);
+      }
+    }
+
+    if (raw.contains('SocketException') ||
+        raw.contains('ClientException') ||
+        raw.contains('Failed host lookup') ||
+        raw.contains('Connection refused')) {
+      return const AppFailure(
+        'No connection. Check your network and try again.',
+        code: 'NETWORK',
+      );
+    }
+    if (raw.contains('Invalid login credentials')) {
+      return const AppFailure('Email or password is incorrect.', code: 'AUTH');
+    }
+    if (raw.contains('Email not confirmed')) {
+      return const AppFailure(
+        'Confirm your email address before signing in.',
+        code: 'AUTH',
+      );
+    }
+    if (raw.contains('User already registered')) {
+      return const AppFailure(
+        'An account with this email already exists.',
+        code: 'AUTH',
+      );
+    }
+    if (raw.contains('JWT expired') || raw.contains('invalid JWT')) {
+      return const AppFailure(
+        'Your session expired. Please sign in again.',
+        code: 'AUTH',
+      );
+    }
+    return AppFailure(
+      'Something went wrong. Please try again.',
+      code: 'UNKNOWN',
+      cause: error,
+    );
+  }
+}
