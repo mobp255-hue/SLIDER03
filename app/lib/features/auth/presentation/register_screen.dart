@@ -117,7 +117,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     Text('Create your account', style: text.headlineLarge),
                     const SizedBox(height: 6),
                     Text(
-                      'Confirm your email, then verify your phone to start using SLIDER.',
+                      'Confirm your email to activate your SLIDER account.',
                       style: text.bodyMedium,
                     ),
                     const SizedBox(height: 26),
