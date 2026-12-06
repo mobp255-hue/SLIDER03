@@ -140,37 +140,104 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 }
 
 /// Shown after sign-up when email confirmation is enabled on the project.
-class CheckEmailScreen extends StatelessWidget {
+class CheckEmailScreen extends ConsumerStatefulWidget {
   const CheckEmailScreen({super.key, required this.email});
 
   final String email;
+
+  @override
+  ConsumerState<CheckEmailScreen> createState() => _CheckEmailScreenState();
+}
+
+class _CheckEmailScreenState extends ConsumerState<CheckEmailScreen> {
+  bool _sending = false;
+  bool _resent = false;
+  String? _error;
+
+  Future<void> _resend() async {
+    setState(() {
+      _sending = true;
+      _error = null;
+      _resent = false;
+    });
+    try {
+      await ref
+          .read(authRepositoryProvider)
+          .resendSignupConfirmation(widget.email);
+      if (mounted) setState(() => _resent = true);
+    } on AppFailure catch (e) {
+      if (mounted) setState(() => _error = e.message);
+    } catch (e) {
+      if (mounted) setState(() => _error = AppFailure.from(e).message);
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     return Scaffold(
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(Icons.mark_email_read_outlined,
-                  size: 56, color: AppColors.lime),
-              const SizedBox(height: 22),
-              Text('Check your email', style: text.headlineMedium),
-              const SizedBox(height: 10),
-              Text(
-                'We sent a confirmation link to $email. Open it, then sign in.',
-                textAlign: TextAlign.center,
-                style: text.bodyMedium,
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 460),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.mark_email_read_outlined,
+                      size: 56, color: AppColors.lime),
+                  const SizedBox(height: 22),
+                  Text('Check your email', style: text.headlineMedium),
+                  const SizedBox(height: 10),
+                  Text(
+                    'We sent a confirmation link to ${widget.email}. '
+                    'Open it, then return here to sign in.',
+                    textAlign: TextAlign.center,
+                    style: text.bodyMedium,
+                  ),
+                  const SizedBox(height: 12),
+                  if (_resent)
+                    const Text(
+                      'A new confirmation email has been requested. '
+                      'Check your inbox and spam folder.',
+                      textAlign: TextAlign.center,
+                    ),
+                  if (_error != null) ...[
+                    const SizedBox(height: 8),
+                    InlineError(_error!),
+                  ],
+                  const SizedBox(height: 22),
+                  OutlinedButton.icon(
+                    onPressed: _sending ? null : _resend,
+                    icon: _sending
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.mark_email_unread_outlined),
+                    label: Text(
+                      _sending ? 'Sending…' : 'Resend confirmation email',
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  SlideButton(
+                    label: 'Back to sign in',
+                    onPressed: () => context.go('/login'),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    'If no email arrives, check the Supabase email provider, '
+                    'SMTP configuration and allowed redirect URLs.',
+                    textAlign: TextAlign.center,
+                    style: text.bodySmall,
+                  ),
+                ],
               ),
-              const SizedBox(height: 26),
-              SlideButton(
-                label: 'Back to sign in',
-                onPressed: () => context.go('/login'),
-              ),
-            ],
+            ),
           ),
         ),
       ),
