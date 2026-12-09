@@ -210,7 +210,7 @@ function App() {
     if (['dispatch_radius_km', 'dispatch_accept_timeout_seconds', 'fare_quote_ttl_seconds'].includes(key)) value = Number(raw);
     void mutate('Setting saved.', async () => db!.rpc('admin_update_setting', { p_key: key, p_value: value }));
   };
-  const addZone = async (event: React.FormEvent) => {
+  const addZone = async (event: FormEvent) => {
     event.preventDefault();
     const area = data.find(a => a.code === 'beitbridge');
     if (!area) { toast('error', 'Beitbridge service area was not found.'); return; }
@@ -220,7 +220,7 @@ function App() {
     }));
     setZoneForm({ name: '', code: '', lat: '-22.2167', lng: '30.0000', radius: '5' });
   };
-  const addService = async (event: React.FormEvent) => {
+  const addService = async (event: FormEvent) => {
     event.preventDefault();
     const area = third.find(a => a.code === 'beitbridge') ?? third[0];
     if (!area) { toast('error', 'Create or seed the Beitbridge service area first.'); return; }
