@@ -13,6 +13,32 @@ alter table public.administrator_audit_logs
 -- SECURITY DEFINER role-management RPCs continue to work as the table owner.
 drop policy if exists user_roles_super_write on public.user_roles;
 
+-- Administrators must mutate operational configuration through audited RPCs,
+-- not direct table writes. Unmanaged reference tables remain SQL/service-only.
+do $
+declare
+  t text;
+begin
+  foreach t in array array[
+    'currencies', 'exchange_rates', 'service_areas', 'service_zones',
+    'services', 'pricing_rules', 'platform_settings', 'commission_settings'
+  ] loop
+    execute format('drop policy if exists %I_admin_write on public.%I', t, t);
+  end loop;
+end;
+$;
+
+-- Document reviews are audited by admin_review_document(); block direct edits.
+drop policy if exists driver_documents_admin_update on public.driver_documents;
+
+-- Emergency contacts are private to the rider; administrators do not need
+-- blanket access to this personal contact information.
+drop policy if exists emergency_contacts_rider on public.emergency_contacts;
+create policy emergency_contacts_rider on public.emergency_contacts
+  for all to authenticated
+  using (rider_id = auth.uid())
+  with check (rider_id = auth.uid());
+
 -- Restrict private driver-document uploads at the Storage boundary, not only
 -- in the Flutter picker. The app writes to <driver_id>/<document_type>.jpg.
 do $
