@@ -240,7 +240,7 @@ function App() {
       if (priceError) throw priceError;
       const { error: activateError } = await db!.from('services').update({ is_active: true }).eq('id', created.id);
       if (activateError) throw activateError;
-      toast('Passenger trip service created, priced and activated.'); setServiceForm({ name: '', code: '', category: 'solo', base: '25', perKm: '0', minimum: '25' }); await load();
+      toast('success', 'Passenger trip service created, priced and activated.'); setServiceForm({ name: '', code: '', category: 'solo', base: '25', perKm: '0', minimum: '25' }); await load();
     } catch (error) { toast('error', error instanceof Error ? error.message : 'Could not create trip service.'); }
     finally { setBusy(false); }
   };
