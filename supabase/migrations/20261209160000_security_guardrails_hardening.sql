@@ -4,6 +4,11 @@
 -- through the audited SECURITY DEFINER RPC.
 -- =============================================================================
 
+-- Version audit hashes so legacy rows remain verifiable while new rows cover
+-- the complete actor and before/after payload.
+alter table public.administrator_audit_logs
+  add column if not exists hash_version smallint not null default 1;
+
 -- Direct writes to user_roles bypass admin_grant_role() and its audit event.
 -- SECURITY DEFINER role-management RPCs continue to work as the table owner.
 drop policy if exists user_roles_super_write on public.user_roles;
@@ -33,6 +38,7 @@ declare
   v_prev text;
   v_email text;
   v_hash text;
+  v_actor uuid := coalesce(p_actor_id, auth.uid());
   v_ts timestamptz := clock_timestamp();
 begin
   perform pg_advisory_xact_lock(615, 2026);
@@ -44,21 +50,25 @@ begin
 
   select email into v_email
     from public.profiles
-   where id = coalesce(p_actor_id, auth.uid());
+   where id = v_actor;
 
+  -- Version 2 covers every material audit field, including the actor and
+  -- before-state, using canonical JSONB serialization and a UTC timestamp.
   v_hash := encode(extensions.digest(
-    coalesce(v_prev, 'genesis') || '|' || p_action || '|' || p_entity_type || '|' ||
-    coalesce(p_entity_id, '') || '|' || coalesce(p_after, '{}'::jsonb)::text || '|' ||
-    v_ts::text,
+    jsonb_build_array(
+      coalesce(v_prev, 'genesis'), v_actor, v_email, p_action, p_entity_type,
+      p_entity_id, p_before, p_after,
+      to_char(v_ts at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')
+    )::text,
     'sha256'
   ), 'hex');
 
   insert into public.administrator_audit_logs
     (actor_id, actor_email, action, entity_type, entity_id, before_data, after_data,
-     prev_hash, row_hash, created_at)
+     prev_hash, row_hash, created_at, hash_version)
   values
-    (coalesce(p_actor_id, auth.uid()), v_email, p_action, p_entity_type, p_entity_id,
-     p_before, p_after, coalesce(v_prev, 'genesis'), v_hash, v_ts);
+    (v_actor, v_email, p_action, p_entity_type, p_entity_id,
+     p_before, p_after, coalesce(v_prev, 'genesis'), v_hash, v_ts, 2);
 end;
 $$;
 
@@ -85,17 +95,31 @@ begin
   end if;
 
   for r in
-    select id, action, entity_type, entity_id, after_data, created_at,
-           prev_hash, row_hash
+    select id, actor_id, actor_email, action, entity_type, entity_id,
+           before_data, after_data, created_at, hash_version, prev_hash, row_hash
       from public.administrator_audit_logs
      order by id
   loop
-    v_hash := encode(extensions.digest(
-      v_prev || '|' || r.action || '|' || r.entity_type || '|' ||
-      coalesce(r.entity_id, '') || '|' || coalesce(r.after_data, '{}'::jsonb)::text || '|' ||
-      r.created_at::text,
-      'sha256'
-    ), 'hex');
+    if r.hash_version = 1 then
+      -- Legacy algorithm used before complete-row hashing was introduced.
+      v_hash := encode(extensions.digest(
+        v_prev || '|' || r.action || '|' || r.entity_type || '|' ||
+        coalesce(r.entity_id, '') || '|' || coalesce(r.after_data, '{}'::jsonb)::text || '|' ||
+        r.created_at::text,
+        'sha256'
+      ), 'hex');
+    elsif r.hash_version = 2 then
+      v_hash := encode(extensions.digest(
+        jsonb_build_array(
+          v_prev, r.actor_id, r.actor_email, r.action, r.entity_type,
+          r.entity_id, r.before_data, r.after_data,
+          to_char(r.created_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')
+        )::text,
+        'sha256'
+      ), 'hex');
+    else
+      return r.id;
+    end if;
 
     if r.prev_hash is distinct from v_prev
        or r.row_hash is distinct from v_hash then
