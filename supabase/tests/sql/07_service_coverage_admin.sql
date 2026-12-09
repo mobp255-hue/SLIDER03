@@ -69,7 +69,7 @@ set role authenticated;
 select set_config('test.uid', '11111111-1111-1111-1111-111111111111', false);
 select tests.assert_raises(
   'select public.quote_fare((select id from public.services where code = ''solo_local''), -22.2167, 30.0000, -22.2085, 30.0169)',
-  '02000',
+  'P0002',
   'deactivated Beitbridge market rejects new fare quotes');
 
 reset role;
