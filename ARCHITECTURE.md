@@ -4,8 +4,8 @@
 
 ```
 ┌──────────────────────────┐        ┌──────────────────────────┐
-│  Flutter app (Android,   │        │  Flutter Web admin       │
-│  iOS, Web)               │        │  (same codebase)         │
+│  Flutter app (Android,   │        │  React Admin Web         │
+│  iOS, Web)               │        │  (admin-web/)            │
 │  rider · driver · admin  │        │                          │
 └───────────┬──────────────┘        └───────────┬──────────────┘
             │ HTTPS / Realtime                  │
@@ -31,7 +31,13 @@ The mobile/browser client never holds the service-role key. Every privileged
 operation is a `SECURITY DEFINER` database function that checks `auth.uid()`,
 roles and state before writing.
 
-## 2. Flutter application
+## 2. Browser administration
+
+`admin-web/` is a separate React + Vite operations dashboard for desktop and mobile browsers. It shares the existing Supabase project with the Flutter app; it does not create a second backend. The browser uses only the Supabase anon/publishable key, checks the signed-in user's `admin` or `super_admin` role, and performs privileged changes through audited `admin_*` RPCs. It can initialize missing Beitbridge launch reference data, manage active service areas and geofenced zones, configure passenger services and fares, review drivers/documents/vehicles, monitor rides, and manage platform settings.
+
+The public GitHub Pages deployment keeps the existing root site and publishes the dashboard at `/SLIDER03/admin/`. Never put the Supabase service-role key in the Vite build or browser.
+
+## 3. Flutter application
 
 Clean-ish architecture per feature:
 
@@ -60,7 +66,7 @@ core/
   reads retry. Critical state lives in PostgreSQL, so an app restart restores
   the active booking from `v_booking_detail`.
 
-## 3. Identity and roles
+## 4. Identity and roles
 
 - Supabase Auth owns credentials. `handle_new_user()` creates `profiles` and a
   default `rider` role.
@@ -72,7 +78,7 @@ core/
 - `guard_driver_profile_update()` blocks self-approval, self-suspension and
   rating manipulation.
 
-## 4. Fare quoting
+## 5. Fare quoting
 
 ```
 rider picks pickup + destination
@@ -80,6 +86,7 @@ rider picks pickup + destination
         ▼
 quote_fare(service_id, pickup, dropoff)   [SECURITY DEFINER]
   · resolves service area and operating currency
+  · validates pickup and drop-off against active service-zone radii
   · picks the active pricing rule (effective_from <= now < effective_to)
   · fixed services: base fare
   · distance services: max(minimum, base + per_km × road distance)
@@ -100,7 +107,7 @@ Client-supplied amounts are never accepted. `protect_booking_financials()`
 rejects updates to fare fields on `bookings`; pricing changes only affect new
 quotes. `fare_quotes` keeps the calculation breakdown for audit.
 
-## 5. Dispatch
+## 6. Dispatch
 
 Two modes, selected in `platform_settings.dispatch_mode`:
 
@@ -130,7 +137,7 @@ concurrency test launches parallel accepts and asserts exactly one winner.
 `no_drivers`. Administrators can assign manually through `admin_assign_driver`,
 which uses the same locking rules.
 
-## 6. Trip lifecycle
+## 7. Trip lifecycle
 
 ```
 requested → searching → assigned → driver_arriving → driver_arrived
@@ -152,7 +159,7 @@ Each transition is an RPC that verifies actor and current state:
 
 Every transition writes `booking_events` and `notifications`.
 
-## 7. Payments and earnings
+## 8. Payments and earnings
 
 - **Cash**: `record_cash_payment` stores amount, currency, collector and trip,
   marks the payment `paid`, and inserts a `driver_earnings` row.
@@ -173,7 +180,7 @@ Every transition writes `booking_events` and `notifications`.
   `check_earning_currency`) reject mismatches with the booking. No conversion
   happens implicitly.
 
-## 8. Realtime
+## 9. Realtime
 
 The app subscribes to:
 
@@ -187,7 +194,7 @@ by refetching `v_booking_detail`. Duplicate realtime events are harmless:
 screens are driven by persisted status, not by event counts. Location writes are
 pruned (`prune_driver_locations`) and stale positions are ignored by dispatch.
 
-## 9. Maps
+## 10. Maps
 
 `SlideMap` is provider-agnostic. It renders OpenStreetMap raster tiles by
 default. With `MAP_PROVIDER=google` and `GOOGLE_MAPS_API_KEY` it uses Google's
