@@ -87,8 +87,8 @@ code.
 - Uploads go to a private bucket under the driver's own folder.
 - Storage policies allow insert only where `owner = auth.uid()` and read only
   for the owner or an admin.
-- File type and size limits are enforced in the app; production should also set
-  bucket-level limits (see gaps).
+- Storage enforces a 10 MB maximum and JPEG-only uploads; the insert policy
+  also requires the object path to begin with the authenticated driver's id.
 - Documents are reviewed by an administrator; rejection requires a reason.
 
 ### Audit tampering
