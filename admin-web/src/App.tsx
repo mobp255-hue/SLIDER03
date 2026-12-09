@@ -215,7 +215,7 @@ function App() {
   };
   const updateSetting = (key: string, raw: string) => {
     let value: unknown = raw;
-    if (['dispatch_radius_km', 'dispatch_accept_timeout_seconds', 'fare_quote_ttl_seconds'].includes(key)) value = Number(raw);
+    if (['dispatch_radius_km', 'dispatch_accept_timeout_seconds', 'dispatch_max_offers', 'fare_quote_ttl_seconds', 'commission_max_percent'].includes(key)) value = Number(raw);
     void mutate('Setting saved.', async () => db!.rpc('admin_update_setting', { p_key: key, p_value: value }));
   };
   const addZone = async (event: FormEvent) => {
