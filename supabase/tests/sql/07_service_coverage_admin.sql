@@ -9,6 +9,11 @@ set client_min_messages to notice;
 set role authenticated;
 select set_config('test.uid', '33333333-3333-3333-3333-333333333331', false);
 
+select public.admin_initialize_beitbridge_launch();
+select tests.assert_true(
+  (select count(*) from public.services s join public.service_areas a on a.id = s.service_area_id where a.code = 'beitbridge' and s.is_active) >= 5,
+  'initializer ensures the five passenger launch services exist');
+
 select tests.assert_true(
   (select is_active from public.service_areas where code = 'beitbridge'),
   'Beitbridge is initially active');
