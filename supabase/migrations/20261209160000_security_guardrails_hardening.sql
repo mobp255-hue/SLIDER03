@@ -13,6 +13,35 @@ alter table public.administrator_audit_logs
 -- SECURITY DEFINER role-management RPCs continue to work as the table owner.
 drop policy if exists user_roles_super_write on public.user_roles;
 
+-- Restrict private driver-document uploads at the Storage boundary, not only
+-- in the Flutter picker. The app writes to <driver_id>/<document_type>.jpg.
+do $
+begin
+  if exists (select 1 from information_schema.schemata where schema_name = 'storage')
+     and to_regclass('storage.buckets') is not null
+     and to_regclass('storage.objects') is not null then
+    execute $sql$
+      update storage.buckets
+         set file_size_limit = 10485760,
+             allowed_mime_types = array['image/jpeg']::text[]
+       where id = 'driver-documents'
+    $sql$;
+
+    execute 'drop policy if exists driver_docs_owner_write on storage.objects';
+    execute $policy$
+      create policy driver_docs_owner_write
+      on storage.objects
+      for insert to authenticated
+      with check (
+        bucket_id = 'driver-documents'
+        and owner = auth.uid()
+        and (storage.foldername(name))[1] = public.current_driver_id()::text
+      )
+    $policy$;
+  end if;
+end;
+$;
+
 -- Supabase installs pgcrypto in the `extensions` schema. create_booking()
 -- uses gen_random_bytes() for its booking reference, so include that trusted
 -- schema in its pinned SECURITY DEFINER search_path.
