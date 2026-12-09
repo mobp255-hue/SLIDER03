@@ -274,7 +274,7 @@ as $$
       from public.service_zones z
      where z.service_area_id = p_service_area_id
        and z.is_active
-       and 6371.0 * 2.0 * asin(least(1.0, sqrt(
+       and 6371.0 * 2.0 * asin(least(1.0::double precision, sqrt(
          power(sin(radians(z.centre_lat - p_lat) / 2.0), 2)
          + cos(radians(p_lat)) * cos(radians(z.centre_lat))
          * power(sin(radians(z.centre_lng - p_lng) / 2.0), 2)
@@ -442,7 +442,7 @@ grant execute on function public.admin_create_passenger_service(uuid, text, text
     service_id, currency_code, base_fare, per_km_rate, per_minute_rate,
     minimum_fare, maximum_distance_km, effective_from, notes
   )
-  select s.id, 'ZAR', p.base_fare, p.per_km_rate, 0,
+  select s.id, v_area.currency_code, p.base_fare, p.per_km_rate, 0,
          p.minimum_fare, p.maximum_distance_km, now() - interval '1 day', p.notes
   from public.services s
   join (values
@@ -502,6 +502,7 @@ grant execute on function public.admin_create_passenger_service(uuid, text, text
 end;
 $;
 
+revoke all on function public.admin_initialize_beitbridge_launch() from public;
 revoke all on function public.admin_set_service_area_active(uuid, boolean) from public;
 revoke all on function public.admin_upsert_service_zone(uuid, uuid, text, text, double precision, double precision, numeric, boolean) from public;
 revoke all on function public.admin_set_service_active(uuid, boolean) from public;
