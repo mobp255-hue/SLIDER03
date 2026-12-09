@@ -11,10 +11,10 @@ Read `ARCHITECTURE.md`, `DATABASE_SCHEMA.md`, `SECURITY.md` and
 
 ```
 app/                        Flutter app (package name: slide)
-admin-web/                  React + Vite browser-based admin dashboard
   lib/core/                 config, theme, router, models, services, widgets
   lib/features/auth|rider|driver|admin|shared|setup/
   test/                     Dart tests
+admin-web/                  React + Vite browser-based admin dashboard
 supabase/migrations/        forward-only SQL migrations
 supabase/seed.sql           Beitbridge, services, fares, settings
 supabase/functions/         Deno edge functions (payments)
