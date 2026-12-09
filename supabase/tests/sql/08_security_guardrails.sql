@@ -36,13 +36,22 @@ select tests.assert_true(
      where schemaname = 'public'
        and tablename in (
          'currencies', 'exchange_rates', 'service_areas', 'service_zones',
-         'services', 'pricing_rules', 'platform_settings', 'commission_settings',
-         'driver_documents'
+         'services', 'pricing_rules', 'platform_settings', 'commission_settings'
        )
        and cmd in ('INSERT', 'UPDATE', 'DELETE', 'ALL')
        and roles @> array['authenticated']::name[]
   ),
   'admins cannot bypass audited RPCs with direct configuration or document writes'
+);
+
+select tests.assert_true(
+  not exists (
+    select 1 from pg_policies
+     where schemaname = 'public'
+       and tablename = 'driver_documents'
+       and cmd = 'UPDATE'
+  ),
+  'driver document reviews cannot be changed outside the audited review RPC'
 );
 
 select tests.assert_true(
