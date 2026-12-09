@@ -229,7 +229,7 @@ function App() {
       const code = serviceForm.code.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_');
       const { data: created, error } = await db!.from('services').insert({
         service_area_id: area.id, code, name: serviceForm.name.trim(), description: 'Passenger ride service',
-        category: serviceForm.category, max_passengers: 4, is_shared: serviceForm.category === 'shared', is_active: true,
+        category: serviceForm.category, max_passengers: 4, is_shared: serviceForm.category === 'shared', is_active: false,
         sort_order: data.length + 1,
       }).select().single();
       if (error) throw error;
@@ -238,7 +238,9 @@ function App() {
         p_minimum_fare: Number(serviceForm.minimum), p_notes: 'Created from SLIDE Admin web',
       });
       if (priceError) throw priceError;
-      toast('Passenger trip service created and priced.'); setServiceForm({ name: '', code: '', category: 'solo', base: '25', perKm: '0', minimum: '25' }); await load();
+      const { error: activateError } = await db!.from('services').update({ is_active: true }).eq('id', created.id);
+      if (activateError) throw activateError;
+      toast('Passenger trip service created, priced and activated.'); setServiceForm({ name: '', code: '', category: 'solo', base: '25', perKm: '0', minimum: '25' }); await load();
     } catch (error) { toast('error', error instanceof Error ? error.message : 'Could not create trip service.'); }
     finally { setBusy(false); }
   };
