@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import type { FormEvent, ReactNode } from 'react';
 import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js';
 import {
-  Activity, AlertCircle, ArrowDownRight, ArrowUpRight, BadgeCheck, Ban,
-  Bell, CarFront, Check, CheckCircle2, ChevronDown, CircleDollarSign,
-  ClipboardList, Clock3, Command, CreditCard, FileCheck2, Gauge, Globe2,
+  Activity, AlertCircle, ArrowUpRight, BadgeCheck, Ban,
+  CarFront, CheckCircle2, ChevronDown, CircleDollarSign,
+  ClipboardList, Clock3, FileCheck2, Globe2,
   LayoutDashboard, LifeBuoy, LogOut, MapPinned, Menu, Plus, RefreshCw,
   Search, Settings, ShieldCheck, SlidersHorizontal, Users, X, Zap,
 } from 'lucide-react';
@@ -157,7 +158,7 @@ function App() {
     return () => { void db.removeChannel(channel); };
   }, [user, adminAllowed, page, load]);
 
-  const signIn = async (event: React.FormEvent) => {
+  const signIn = async (event: FormEvent) => {
     event.preventDefault(); setLoginError('');
     if (!db) return;
     setBusy(true);
@@ -248,7 +249,7 @@ function App() {
     <aside className={'sidebar ' + (mobileNav ? 'mobile-open' : '')}>
       <div className="side-brand"><div className="brand-mark">S</div><div><b>SLIDE</b><span>OPERATIONS</span></div><button className="icon-button mobile-close" onClick={() => setMobileNav(false)} aria-label="Close menu"><X/></button></div>
       <div className="workspace-chip"><span className="pulse-dot"/><span>BEITBRIDGE</span><ChevronDown size={14}/></div>
-      {['WORKSPACE','CONFIGURATION','SYSTEM'].map(group => <div className="nav-group" key={group}><div className="nav-label">{group}</div>{nav.filter(item => item.group === group).map(item => <button key={item.id} className={'nav-item ' + (page === item.id ? 'active' : '')} onClick={() => { setPage(item.id); setMobileNav(false); setQuery(''); }}><item.icon size={18}/><span>{item.label}</span>{item.id === 'drivers' && third.filter(d => d.status === 'pending').length > 0 && <i className="nav-count">{third.filter(d => d.status === 'pending').length}</i>}</button>)}</div>)}
+      {['WORKSPACE','CONFIGURATION','SYSTEM'].map(group => <div className="nav-group" key={group}><div className="nav-label">{group}</div>{nav.filter(item => item.group === group).map(item => <button key={item.id} className={'nav-item ' + (page === item.id ? 'active' : '')} onClick={() => { setPage(item.id); setMobileNav(false); setQuery(''); }}><item.icon size={18}/><span>{item.label}</span></button>)}</div>)}
       <div className="sidebar-bottom"><div className="help-card"><div className="help-icon"><LifeBuoy size={17}/></div><b>Need a hand?</b><span>Operations support</span><a href="mailto:support@slide.co.zw">Contact support ↗</a></div><div className="user-card"><div className="avatar">{initials(user.email ?? 'Admin')}</div><div className="user-meta"><b>{user.email?.split('@')[0]}</b><span>Administrator</span></div><button className="icon-button" onClick={signOut} title="Sign out"><LogOut size={17}/></button></div></div>
     </aside>
     {mobileNav && <button className="scrim" onClick={() => setMobileNav(false)} aria-label="Close navigation"/>}
@@ -281,7 +282,7 @@ function App() {
 function Stat({ icon: Icon, label, value, note, accent = false }: { icon: any; label: string; value: unknown; note: string; accent?: boolean }) {
   return <div className={'stat-card ' + (accent ? 'stat-accent' : '')}><div className="stat-top"><span>{label}</span><div className="stat-icon"><Icon size={18}/></div></div><strong>{Number(value ?? 0).toLocaleString()}</strong><small>{note}</small></div>;
 }
-function Field({ label, children }: { label: string; children: React.ReactNode }) { return <label className="field"><span>{label}</span>{children}</label>; }
+function Field({ label, children }: { label: string; children: ReactNode }) { return <label className="field"><span>{label}</span>{children}</label>; }
 function Empty({ icon: Icon, title, text }: { icon: any; title: string; text: string }) { return <div className="empty-state"><div><Icon size={22}/></div><b>{title}</b><span>{text}</span></div>; }
 function RideTable({ rows, detailed = false, drivers = [], onAssign, onCancel }: { rows: Row[]; detailed?: boolean; drivers?: Row[]; onAssign?: (row: Row) => void; onCancel?: (row: Row) => void }) {
   return <div className="table-wrap"><table><thead><tr><th>RIDE</th><th>RIDER</th><th>ROUTE</th><th>FARE</th><th>STATUS</th>{detailed && <th>ACTIONS</th>}</tr></thead><tbody>{rows.map(ride => <tr key={ride.id}><td><b>{ride.reference}</b><small>{dateTime(ride.requested_at)}</small></td><td>{ride.rider_name || '—'}<small>{ride.rider_phone || ''}</small></td><td><div className="route-cell"><span>{ride.pickup_address || 'Pickup location'}</span><i/><span>{ride.dropoff_address || 'Destination'}</span></div></td><td><b>{money(ride.fare_total,ride.currency_code || 'ZAR')}</b></td><td><span className={'status ' + ride.status}>{ride.status?.replaceAll('_',' ')}</span>{ride.driver_name && <small>{ride.driver_name}</small>}</td>{detailed && <td><div className="action-row">{['requested','searching','no_drivers'].includes(ride.status) && onAssign && <button className="button tiny primary" disabled={!drivers.some(d => d.service_area_id === ride.service_area_id)} onClick={() => onAssign(ride)}>Assign</button>}{!['completed','cancelled','expired'].includes(ride.status) && onCancel && <button className="button tiny danger-outline" onClick={() => onCancel(ride)}>Cancel</button>}</div></td>}</tr>)}</tbody></table>{!rows.length && <Empty icon={Activity} title="No rides to display" text="New passenger bookings will appear here."/>}</div>;
