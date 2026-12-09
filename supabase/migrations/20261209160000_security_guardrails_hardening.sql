@@ -15,7 +15,7 @@ drop policy if exists user_roles_super_write on public.user_roles;
 
 -- Administrators must mutate operational configuration through audited RPCs,
 -- not direct table writes. Unmanaged reference tables remain SQL/service-only.
-do $
+do $policies$
 declare
   t text;
 begin
@@ -26,7 +26,7 @@ begin
     execute format('drop policy if exists %I_admin_write on public.%I', t, t);
   end loop;
 end;
-$;
+$policies$;
 
 -- Document reviews are audited by admin_review_document(); block direct edits.
 drop policy if exists driver_documents_admin_update on public.driver_documents;
@@ -41,7 +41,8 @@ create policy emergency_contacts_rider on public.emergency_contacts
 
 -- Restrict private driver-document uploads at the Storage boundary, not only
 -- in the Flutter picker. The app writes to <driver_id>/<document_type>.jpg.
-do $
+
+do $storage$
 begin
   if exists (select 1 from information_schema.schemata where schema_name = 'storage')
      and to_regclass('storage.buckets') is not null
@@ -66,7 +67,7 @@ begin
     $policy$;
   end if;
 end;
-$;
+$storage$;
 
 -- Supabase installs pgcrypto in the `extensions` schema. create_booking()
 -- uses gen_random_bytes() for its booking reference, so include that trusted
@@ -75,7 +76,7 @@ alter function public.create_booking(uuid, text, integer)
   set search_path = public, extensions, pg_temp;
 
 -- Serialize writers so concurrent administrator actions cannot fork the chain.
--- Preserve the existing hash format so all historical rows remain verifiable.
+-- Keep legacy v1 rows verifiable while writing complete v2 audit hashes.
 create or replace function public.write_audit_log(
   p_action text,
   p_entity_type text,
