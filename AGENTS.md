@@ -11,6 +11,7 @@ Read `ARCHITECTURE.md`, `DATABASE_SCHEMA.md`, `SECURITY.md` and
 
 ```
 app/                        Flutter app (package name: slide)
+admin-web/                  React + Vite browser-based admin dashboard
   lib/core/                 config, theme, router, models, services, widgets
   lib/features/auth|rider|driver|admin|shared|setup/
   test/                     Dart tests
@@ -36,6 +37,10 @@ flutter test
 export ANDROID_HOME=/workspace/.toolchain/android-sdk
 export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
 flutter build apk --debug
+
+# Browser admin dashboard (Codespaces or local Node.js 22+)
+cd admin-web && npm install && npm run dev
+npm run build
 
 # Database
 ./supabase/tests/run.sh          # rebuilds slide_test from migrations + seed
@@ -76,6 +81,8 @@ killed when the shell command returns.
   `protect_booking_financials` forbids later edits.
 - Dispatch and acceptance use row locks. Do not bypass `accept_booking`.
 - Admin mutations must call `write_audit_log`.
+- Service-area, service-zone and passenger-service changes use the audited `admin_*` RPCs; do not write these tables directly from clients.
+- Active service zones are booking boundaries. `fare_quotes` and `bookings` inserts are checked against both pickup and drop-off coverage.
 
 ## Testing expectations
 
