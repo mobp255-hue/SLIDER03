@@ -110,7 +110,7 @@ function App() {
         const [services, rules, areas] = await Promise.all([
           db.from('services').select('*').order('sort_order'),
           db.from('pricing_rules').select('*').is('effective_to', null).order('effective_from', { ascending: false }),
-          db.from('service_areas').select('id,name,currency_code,is_active').order('name'),
+          db.from('service_areas').select('id,name,code,currency_code,is_active').order('name'),
         ]);
         if (services.error) throw services.error; if (rules.error) throw rules.error; if (areas.error) throw areas.error;
         setData((services.data ?? []) as Row[]); setExtra((rules.data ?? []) as Row[]); setThird((areas.data ?? []) as Row[]);
