@@ -1,0 +1,63 @@
+name: SLIDE Admin CI and Database Tests
+
+on:
+  push:
+    branches:
+      - build/slide-platform
+    paths:
+      - "admin-web/**"
+      - "supabase/migrations/**"
+      - "supabase/tests/**"
+      - ".github/workflows/slide-admin-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-admin:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Admin dependencies
+        working-directory: admin-web
+        run: npm install
+      - name: Type-check and build Admin dashboard
+        working-directory: admin-web
+        run: npm run build
+        env:
+          VITE_BASE_PATH: /
+
+  sql-tests:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Run complete migration and SQL test suite
+        run: bash ./supabase/tests/run.sh
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: 5432
+          PGUSER: postgres
+          PGPASSWORD: postgres
