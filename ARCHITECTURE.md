@@ -203,7 +203,7 @@ calculation do not depend on the tile provider; road distance is computed
 server-side with a haversine + road-factor function and can be swapped for a
 Directions API adapter later.
 
-## 10. Admin dashboard
+## 11. Flutter admin module
 
 The same Flutter app, built for web, renders `AdminShell` when the session has
 an admin role. Layout adapts: navigation rail on desktop, drawer on small
@@ -211,7 +211,7 @@ screens. Every mutation goes through an admin RPC that writes
 `administrator_audit_logs` with a hash chain (`prev_hash` → `row_hash`);
 `verify_audit_chain()` reports tampering.
 
-## 11. Failure handling
+## 12. Failure handling
 
 | Failure | Handling |
 |---|---|
@@ -224,7 +224,7 @@ screens. Every mutation goes through an admin RPC that writes
 | Expired fare quote | `create_booking` rejects it and asks for a new quote |
 | Admin mistake | Audit log is append-only and hash-chained |
 
-## 12. Key decisions
+## 13. Key decisions
 
 - **Server-authoritative fares** — the client may display but never compute the
   charged amount.
