@@ -35,7 +35,7 @@ roles and state before writing.
 
 `admin-web/` is a separate React + Vite operations dashboard for desktop and mobile browsers. It shares the existing Supabase project with the Flutter app; it does not create a second backend. The browser uses only the Supabase anon/publishable key, checks the signed-in user's `admin` or `super_admin` role, and performs privileged changes through audited `admin_*` RPCs. It can initialize missing Beitbridge launch reference data, manage active service areas and geofenced zones, configure passenger services and fares, review drivers/documents/vehicles, monitor rides, and manage platform settings.
 
-The public GitHub Pages deployment keeps the existing root site and publishes the dashboard at `/SLIDER03/admin/`. Never put the Supabase service-role key in the Vite build or browser.
+Host the Admin portal as a separate Cloudflare Pages project connected to the `build/slide-platform` branch, with `admin-web` as its root directory. This keeps the existing GitHub Pages root site unchanged. Never put the Supabase service-role key in the Vite build or browser.
 
 ## 3. Flutter application
 
