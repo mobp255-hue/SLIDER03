@@ -8,6 +8,12 @@
 -- SECURITY DEFINER role-management RPCs continue to work as the table owner.
 drop policy if exists user_roles_super_write on public.user_roles;
 
+-- Supabase installs pgcrypto in the `extensions` schema. create_booking()
+-- uses gen_random_bytes() for its booking reference, so include that trusted
+-- schema in its pinned SECURITY DEFINER search_path.
+alter function public.create_booking(uuid, text, integer)
+  set search_path = public, extensions, pg_temp;
+
 -- Serialize writers so concurrent administrator actions cannot fork the chain.
 -- Preserve the existing hash format so all historical rows remain verifiable.
 create or replace function public.write_audit_log(
