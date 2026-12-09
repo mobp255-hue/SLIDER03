@@ -36,15 +36,16 @@ select tests.assert_true(
   'API roles cannot read rate-limit counters'
 );
 
--- Prove that verify_audit_chain() detects a modified stored hash, not merely
--- a broken prev_hash link. Restore the row before leaving the test.
+-- Prove that verification detects tampering with the before-state payload
+-- and with the stored hash itself. Restore every value before leaving the test.
 do $$
 declare
   v_id bigint;
   v_original_hash text;
+  v_original_before jsonb;
 begin
-  select id, row_hash
-    into v_id, v_original_hash
+  select id, row_hash, before_data
+    into v_id, v_original_hash, v_original_before
     from public.administrator_audit_logs
    order by id
    limit 1;
@@ -57,7 +58,8 @@ begin
     disable trigger trg_audit_append_only;
 
   update public.administrator_audit_logs
-     set row_hash = repeat('0', 64)
+     set before_data = coalesce(v_original_before, '{}'::jsonb)
+                       || jsonb_build_object('security_test_tamper', true)
    where id = v_id;
 
   alter table public.administrator_audit_logs
@@ -65,7 +67,23 @@ begin
 
   perform tests.assert_true(
     public.verify_audit_chain() = v_id,
-    'audit verifier detects a tampered row hash'
+    'audit verifier detects tampering with before-state data'
+  );
+
+  alter table public.administrator_audit_logs
+    disable trigger trg_audit_append_only;
+
+  update public.administrator_audit_logs
+     set before_data = v_original_before,
+         row_hash = repeat('0', 64)
+   where id = v_id;
+
+  alter table public.administrator_audit_logs
+    enable trigger trg_audit_append_only;
+
+  perform tests.assert_true(
+    public.verify_audit_chain() = v_id,
+    'audit verifier detects a tampered stored row hash'
   );
 
   alter table public.administrator_audit_logs
@@ -80,7 +98,7 @@ begin
 
   perform tests.assert_true(
     public.verify_audit_chain() is null,
-    'audit chain verifies after the test restores the original hash'
+    'audit chain verifies after test data is restored'
   );
 exception when others then
   alter table public.administrator_audit_logs
