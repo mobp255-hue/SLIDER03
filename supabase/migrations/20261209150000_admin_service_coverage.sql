@@ -348,7 +348,7 @@ returns jsonb
 language plpgsql
 security definer
 set search_path = public, pg_temp
-as $
+as $fn$
 declare
   v_area public.service_areas;
   v_old_area public.service_areas;
@@ -363,19 +363,7 @@ begin
   insert into public.currencies (code, name, symbol, decimal_places)
   values
     ('ZAR', 'South African Rand', 'R', 2),
-    ('USD', 'United States Dollar', '
-revoke all on function public.admin_upsert_service_zone(uuid, uuid, text, text, double precision, double precision, numeric, boolean) from public;
-revoke all on function public.admin_set_service_active(uuid, boolean) from public;
-revoke all on function public.admin_create_passenger_service(uuid, text, text, text, numeric, numeric, numeric, numeric) from public;
-revoke all on function public.is_service_area_point_covered(uuid, double precision, double precision) from public;
-revoke all on function public.enforce_active_service_coverage() from public;
-
-grant execute on function public.admin_set_service_area_active(uuid, boolean) to authenticated, service_role;
-grant execute on function public.admin_initialize_beitbridge_launch() to authenticated, service_role;
-grant execute on function public.admin_upsert_service_zone(uuid, uuid, text, text, double precision, double precision, numeric, boolean) to authenticated, service_role;
-grant execute on function public.admin_set_service_active(uuid, boolean) to authenticated, service_role;
-grant execute on function public.admin_create_passenger_service(uuid, text, text, text, numeric, numeric, numeric, numeric) to authenticated, service_role;
-, 2),
+    ('USD', 'United States Dollar', 'USD', 2),
     ('ZWG', 'Zimbabwe Gold', 'ZiG', 2)
   on conflict (code) do nothing;
 
@@ -430,7 +418,7 @@ grant execute on function public.admin_create_passenger_service(uuid, text, text
          s.is_shared, true, s.sort_order, s.icon
   from (values
     ('chipi_shared', 'CHIPI shared local', 'Shared local ride. Fixed price per seat.', 'shared', 4::smallint, true, 1::smallint, 'groups'),
-    ('solo_town_border', 'SOLO Town–Border', 'Private ride between town and the border post.', 'solo', 4::smallint, false, 2::smallint, 'flag'),
+    ('solo_town_border', 'SOLO Town-Border', 'Private ride between town and the border post.', 'solo', 4::smallint, false, 2::smallint, 'flag'),
     ('solo_local', 'SOLO local', 'Private ride within town.', 'solo', 4::smallint, false, 3::smallint, 'directions_car'),
     ('solo_lutumba', 'SOLO Lutumba', 'Private ride to or from Lutumba.', 'solo', 4::smallint, false, 4::smallint, 'place'),
     ('far', 'FAR', 'Distance-based passenger fare: R15 base + R10/km.', 'distance', 4::smallint, false, 5::smallint, 'route')
@@ -500,7 +488,7 @@ grant execute on function public.admin_create_passenger_service(uuid, text, text
     )
   );
 end;
-$;
+$fn$;
 
 revoke all on function public.admin_initialize_beitbridge_launch() from public;
 revoke all on function public.admin_set_service_area_active(uuid, boolean) from public;
