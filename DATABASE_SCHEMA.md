@@ -45,12 +45,13 @@ personal fields while retaining financial records for reconciliation.
 | `service_areas` | operating cities | `name`, `country`, `currency_code`, `timezone`, `is_active` |
 | `service_zones` | named circular coverage zones | `service_area_id`, `code`, `name`, `centre_lat`, `centre_lng`, `radius_km`, `is_active` |
 
-Active zones are enforced at both fare-quote creation and booking insertion: pickup and drop-off must each fall inside at least one active zone. If no active zones remain, new quotes are rejected.
 | `currencies` | supported currencies | `code`, `symbol`, `decimal_places`, `is_active` |
 | `exchange_rates` | auditable conversions | `from_code`, `to_code`, `rate`, `effective_from`; never used implicitly |
 | `services` | CHIPI, SOLO variants, FAR | `service_area_id`, `code`, `category`, `max_passengers`, `is_shared`, `is_active` |
 | `pricing_rules` | versioned fares | `service_id`, `currency_code`, `base_fare`, `per_km_rate`, `per_minute_rate`, `minimum_fare`, `maximum_distance_km`, `effective_from`, `effective_to` |
 | `fare_quotes` | priced quotes | `rider_id`, `service_id`, `pickup/dropoff`, `distance_km`, `breakdown`, `total`, `currency_code`, `expires_at`, `consumed_at` |
+
+Active zones are enforced at both fare-quote creation and booking insertion: pickup and drop-off must each fall inside at least one active zone. If no active zones remain, new quotes are rejected.
 
 Only one pricing rule per service is open (`effective_to is null`) at a time;
 `admin_upsert_pricing_rule` closes the previous rule and inserts a new one in
