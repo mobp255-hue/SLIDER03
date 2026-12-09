@@ -117,5 +117,8 @@ revoke all on function public.write_audit_log(text, text, text, jsonb, jsonb, uu
 revoke all on function public.verify_audit_chain() from public, anon;
 grant execute on function public.verify_audit_chain() to authenticated, service_role;
 
+-- The initializer is admin-checked internally and must be callable by the admin UI.
+grant execute on function public.admin_initialize_beitbridge_launch() to authenticated, service_role;
+
 comment on function public.verify_audit_chain() is
   'Returns the first audit row with a broken previous-hash link or invalid row hash; null means valid.';
