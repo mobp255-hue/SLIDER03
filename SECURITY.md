@@ -94,8 +94,11 @@ code.
 ### Audit tampering
 
 - `administrator_audit_logs` has no update or delete policy.
-- Each row stores `prev_hash` and `row_hash`; `verify_audit_chain()` detects a
-  broken chain.
+- Each row stores `prev_hash` and `row_hash`; `verify_audit_chain()` checks both
+  the previous-row link and the recomputed row hash. Writes are serialized to
+  prevent concurrent administrator actions from forking the chain.
+- The audit writer is not executable by API roles; role changes must use the
+  audited `admin_grant_role()` workflow.
 - Admin RPCs call `write_audit_log()` in the same transaction as the change.
 
 ### Secret exposure
@@ -180,7 +183,7 @@ PostgREST and Edge Functions sit behind the platform gateway.
 
 | Gap | Risk | Mitigation |
 |---|---|---|
-| No app-level rate limiting | Quote/booking spam | Platform limits; add counters before launch |
+| No IP-level/anonymous abuse throttling in database RPCs | Distributed abuse across accounts | Enable Supabase Auth CAPTCHA and gateway rate limits; monitor abuse |
 | FCM not wired | Notifications only in-app | Configure Firebase and a send function |
 | Google Maps key absent | OSM tiles used | Acceptable; configure for production |
 | Digital providers not live | Only cash works | Provider onboarding required |
