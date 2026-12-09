@@ -343,6 +343,165 @@ create trigger trg_bookings_service_coverage
   before insert on public.bookings
   for each row execute function public.enforce_active_service_coverage();
 
+create or replace function public.admin_initialize_beitbridge_launch()
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $
+declare
+  v_area public.service_areas;
+  v_old_area public.service_areas;
+  v_zones_created integer := 0;
+  v_services_created integer := 0;
+  v_rules_created integer := 0;
+begin
+  if not public.is_admin() then
+    raise exception 'ADMIN_REQUIRED' using errcode = 'insufficient_privilege';
+  end if;
+
+  insert into public.currencies (code, name, symbol, decimal_places)
+  values
+    ('ZAR', 'South African Rand', 'R', 2),
+    ('USD', 'United States Dollar', '
+revoke all on function public.admin_upsert_service_zone(uuid, uuid, text, text, double precision, double precision, numeric, boolean) from public;
+revoke all on function public.admin_set_service_active(uuid, boolean) from public;
+revoke all on function public.admin_create_passenger_service(uuid, text, text, text, numeric, numeric, numeric, numeric) from public;
+revoke all on function public.is_service_area_point_covered(uuid, double precision, double precision) from public;
+revoke all on function public.enforce_active_service_coverage() from public;
+
+grant execute on function public.admin_set_service_area_active(uuid, boolean) to authenticated, service_role;
+grant execute on function public.admin_initialize_beitbridge_launch() to authenticated, service_role;
+grant execute on function public.admin_upsert_service_zone(uuid, uuid, text, text, double precision, double precision, numeric, boolean) to authenticated, service_role;
+grant execute on function public.admin_set_service_active(uuid, boolean) to authenticated, service_role;
+grant execute on function public.admin_create_passenger_service(uuid, text, text, text, numeric, numeric, numeric, numeric) to authenticated, service_role;
+, 2),
+    ('ZWG', 'Zimbabwe Gold', 'ZiG', 2)
+  on conflict (code) do nothing;
+
+  select * into v_old_area
+    from public.service_areas
+   where code = 'beitbridge'
+   for update;
+
+  if not found then
+    insert into public.service_areas (
+      code, name, city, country_code, currency_code, timezone,
+      centre_lat, centre_lng, is_active, launch_date
+    ) values (
+      'beitbridge', 'Beitbridge', 'Beitbridge', 'ZW', 'ZAR', 'Africa/Harare',
+      -22.2167, 30.0000, true, date '2026-12-01'
+    )
+    returning * into v_area;
+    perform public.write_audit_log(
+      'service_area.created', 'service_areas', v_area.id::text, null, to_jsonb(v_area)
+    );
+  else
+    update public.service_areas
+       set is_active = true
+     where id = v_old_area.id
+     returning * into v_area;
+    if not v_old_area.is_active then
+      perform public.write_audit_log(
+        'service_area.activated', 'service_areas', v_area.id::text,
+        to_jsonb(v_old_area), to_jsonb(v_area)
+      );
+    end if;
+  end if;
+
+  insert into public.service_zones (
+    service_area_id, code, name, centre_lat, centre_lng, radius_km, is_active
+  )
+  select v_area.id, z.code, z.name, z.lat, z.lng, z.radius, true
+  from (values
+    ('central', 'Beitbridge Central', -22.2167::double precision, 30.0000::double precision, 5.0::numeric),
+    ('border', 'Border Post', -22.2085::double precision, 30.0169::double precision, 3.0::numeric),
+    ('lutumba', 'Lutumba', -22.1960::double precision, 29.9380::double precision, 8.0::numeric)
+  ) as z(code, name, lat, lng, radius)
+  on conflict (service_area_id, code) do nothing;
+  get diagnostics v_zones_created = row_count;
+
+  insert into public.services (
+    service_area_id, code, name, description, category,
+    max_passengers, is_shared, is_active, sort_order, icon
+  )
+  select v_area.id, s.code, s.name, s.description,
+         s.category::public.service_category, s.max_passengers,
+         s.is_shared, true, s.sort_order, s.icon
+  from (values
+    ('chipi_shared', 'CHIPI shared local', 'Shared local ride. Fixed price per seat.', 'shared', 4::smallint, true, 1::smallint, 'groups'),
+    ('solo_town_border', 'SOLO Town–Border', 'Private ride between town and the border post.', 'solo', 4::smallint, false, 2::smallint, 'flag'),
+    ('solo_local', 'SOLO local', 'Private ride within town.', 'solo', 4::smallint, false, 3::smallint, 'directions_car'),
+    ('solo_lutumba', 'SOLO Lutumba', 'Private ride to or from Lutumba.', 'solo', 4::smallint, false, 4::smallint, 'place'),
+    ('far', 'FAR', 'Distance-based passenger fare: R15 base + R10/km.', 'distance', 4::smallint, false, 5::smallint, 'route')
+  ) as s(code, name, description, category, max_passengers, is_shared, sort_order, icon)
+  on conflict (service_area_id, code) do nothing;
+  get diagnostics v_services_created = row_count;
+
+  insert into public.pricing_rules (
+    service_id, currency_code, base_fare, per_km_rate, per_minute_rate,
+    minimum_fare, maximum_distance_km, effective_from, notes
+  )
+  select s.id, 'ZAR', p.base_fare, p.per_km_rate, 0,
+         p.minimum_fare, p.maximum_distance_km, now() - interval '1 day', p.notes
+  from public.services s
+  join (values
+    ('chipi_shared', 15::numeric, 0::numeric, 15::numeric, null::numeric, 'Initial fixed fare'),
+    ('solo_town_border', 25::numeric, 0::numeric, 25::numeric, null::numeric, 'Initial fixed fare'),
+    ('solo_local', 40::numeric, 0::numeric, 40::numeric, null::numeric, 'Initial fixed fare'),
+    ('solo_lutumba', 120::numeric, 0::numeric, 120::numeric, null::numeric, 'Initial fixed fare'),
+    ('far', 15::numeric, 10::numeric, 15::numeric, 100::numeric, 'R15 base + R10/km')
+  ) as p(code, base_fare, per_km_rate, minimum_fare, maximum_distance_km, notes)
+    on p.code = s.code
+  where s.service_area_id = v_area.id
+    and not exists (
+      select 1 from public.pricing_rules pr
+      where pr.service_id = s.id and pr.effective_to is null
+    );
+  get diagnostics v_rules_created = row_count;
+
+  insert into public.commission_settings (
+    service_area_id, percentage, driver_full_share_until, effective_from, notes
+  )
+  select v_area.id, 0.00, date '2027-06-01', timestamptz '2026-12-01 00:00:00+02',
+         'Initial policy: 0% commission, drivers keep 100% for six months.'
+  where not exists (
+    select 1 from public.commission_settings where service_area_id = v_area.id
+  );
+
+  insert into public.platform_settings (key, value, description) values
+    ('dispatch_mode', '"auto_nearest"'::jsonb, 'auto_nearest or broadcast'),
+    ('dispatch_radius_km', '10'::jsonb, 'Maximum pickup distance for dispatch'),
+    ('dispatch_accept_timeout_seconds', '30'::jsonb, 'Offer acceptance window'),
+    ('dispatch_max_offers', '5'::jsonb, 'Offers sent per broadcast'),
+    ('fare_quote_ttl_seconds', '300'::jsonb, 'Fare quote lifetime'),
+    ('commission_max_percent', '5'::jsonb, 'Hard cap on platform commission'),
+    ('platform_launch_date', '"2026-12-01"'::jsonb, 'Official launch date')
+  on conflict (key) do nothing;
+
+  perform public.write_audit_log(
+    'beitbridge.launch_initialized', 'service_areas', v_area.id::text, null,
+    jsonb_build_object(
+      'area', v_area.code,
+      'zones_created', v_zones_created,
+      'services_created', v_services_created,
+      'pricing_rules_created', v_rules_created
+    )
+  );
+
+  return jsonb_build_object(
+    'service_area', v_area.name,
+    'zones_created', v_zones_created,
+    'services_created', v_services_created,
+    'pricing_rules_created', v_rules_created,
+    'active_services', (
+      select count(*) from public.services
+      where service_area_id = v_area.id and is_active
+    )
+  );
+end;
+$;
+
 revoke all on function public.admin_set_service_area_active(uuid, boolean) from public;
 revoke all on function public.admin_upsert_service_zone(uuid, uuid, text, text, double precision, double precision, numeric, boolean) from public;
 revoke all on function public.admin_set_service_active(uuid, boolean) from public;
