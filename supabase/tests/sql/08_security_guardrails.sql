@@ -29,6 +29,32 @@ select tests.assert_true(
   'API roles have no direct user_roles mutation policy'
 );
 
+-- Administrator mutations must use audited RPCs, not direct table policies.
+select tests.assert_true(
+  not exists (
+    select 1 from pg_policies
+     where schemaname = 'public'
+       and tablename in (
+         'currencies', 'exchange_rates', 'service_areas', 'service_zones',
+         'services', 'pricing_rules', 'platform_settings', 'commission_settings',
+         'driver_documents'
+       )
+       and cmd in ('INSERT', 'UPDATE', 'DELETE', 'ALL')
+       and roles @> array['authenticated']::name[]
+  ),
+  'admins cannot bypass audited RPCs with direct configuration or document writes'
+);
+
+select tests.assert_true(
+  not exists (
+    select 1 from pg_policies
+     where schemaname = 'public'
+       and tablename = 'emergency_contacts'
+       and qual ilike '%is_admin%'
+  ),
+  'administrator policies do not expose riders emergency contacts'
+);
+
 -- Rate-limit counters are private to the database trigger functions.
 select tests.assert_true(
   not has_table_privilege('anon', 'public.api_rate_limit_events', 'SELECT')
