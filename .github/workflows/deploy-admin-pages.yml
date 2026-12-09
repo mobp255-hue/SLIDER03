@@ -24,25 +24,31 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install dependencies
+      - name: Install Admin dependencies
         working-directory: admin-web
         run: npm install
-      - name: Build dashboard
+      - name: Build Admin dashboard
         working-directory: admin-web
         run: npm run build
         env:
+          VITE_BASE_PATH: /SLIDER03/admin/
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
-      - name: Configure Pages
-        uses: actions/configure-pages@v5
-      - name: Upload site artifact
-        uses: actions/upload-pages-artifact@v3
+      - name: Build existing SLIDE root website
+        uses: actions/jekyll-build-pages@v1
         with:
-          path: admin-web/dist
+          source: ./
+          destination: ./_site
+      - name: Add Admin under /admin without replacing the root site
+        run: |
+          mkdir -p ./_site/admin
+          cp -R admin-web/dist/. ./_site/admin/
   deploy:
     environment:
       name: github-pages
@@ -50,6 +56,6 @@ jobs:
     runs-on: ubuntu-latest
     needs: build
     steps:
-      - name: Deploy to GitHub Pages
+      - name: Deploy combined site
         id: deployment
         uses: actions/deploy-pages@v4
