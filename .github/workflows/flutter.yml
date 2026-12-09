@@ -33,8 +33,6 @@ jobs:
           cache: true
       - name: Install dependencies
         run: flutter pub get
-      - name: Generate Android and iOS launcher icons
-        run: dart run flutter_launcher_icons
       - name: Verify formatting
         run: dart format --output=none --set-exit-if-changed lib test
       - name: Static analysis
@@ -87,6 +85,8 @@ jobs:
           cache: true
       - name: Install dependencies
         run: flutter pub get
+      - name: Generate Android and iOS launcher icons
+        run: dart run flutter_launcher_icons
       - name: Build debug APK
         run: |
           flutter build apk --debug \
