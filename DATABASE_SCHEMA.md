@@ -43,7 +43,9 @@ personal fields while retaining financial records for reconciliation.
 | Table | Purpose | Notes |
 |---|---|---|
 | `service_areas` | operating cities | `name`, `country`, `currency_code`, `timezone`, `is_active` |
-| `service_zones` | polygons / named zones | `service_area_id`, `name`, geometry |
+| `service_zones` | named circular coverage zones | `service_area_id`, `code`, `name`, `centre_lat`, `centre_lng`, `radius_km`, `is_active` |
+
+Active zones are enforced at both fare-quote creation and booking insertion: pickup and drop-off must each fall inside at least one active zone. If no active zones remain, new quotes are rejected.
 | `currencies` | supported currencies | `code`, `symbol`, `decimal_places`, `is_active` |
 | `exchange_rates` | auditable conversions | `from_code`, `to_code`, `rate`, `effective_from`; never used implicitly |
 | `services` | CHIPI, SOLO variants, FAR | `service_area_id`, `code`, `category`, `max_passengers`, `is_shared`, `is_active` |
