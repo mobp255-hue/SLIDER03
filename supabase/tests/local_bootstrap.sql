@@ -4,7 +4,8 @@
 -- and a tiny assertion helper. Not used in production.
 -- =============================================================================
 
-create extension if not exists pgcrypto;
+create schema if not exists extensions;
+create extension if not exists pgcrypto with schema extensions;
 create extension if not exists dblink;
 
 create schema if not exists auth;
