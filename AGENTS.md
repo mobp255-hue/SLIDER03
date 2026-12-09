@@ -39,7 +39,9 @@ export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
 flutter build apk --debug
 
 # Browser admin dashboard (Codespaces or local Node.js 22+)
-cd admin-web && npm install && npm run dev
+cd admin-web
+npm install
+npm run dev
 npm run build
 
 # Database
