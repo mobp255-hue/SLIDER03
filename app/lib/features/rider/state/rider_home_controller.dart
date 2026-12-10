@@ -93,9 +93,8 @@ class HomeState {
       quotes: quotes ?? this.quotes,
       quoting: quoting ?? this.quoting,
       quoteError: clearError ? null : (quoteError ?? this.quoteError),
-      selectedServiceId: clearSelection
-          ? null
-          : (selectedServiceId ?? this.selectedServiceId),
+      selectedServiceId:
+          clearSelection ? null : (selectedServiceId ?? this.selectedServiceId),
       paymentMethod: paymentMethod ?? this.paymentMethod,
       passengerCount: passengerCount ?? this.passengerCount,
       currencyCode: currencyCode ?? this.currencyCode,
@@ -111,11 +110,11 @@ final riderHomeProvider = StateNotifierProvider<RiderHomeController, HomeState>(
 
 class RiderHomeController extends StateNotifier<HomeState> {
   RiderHomeController(this.ref)
-    : super(
-        const HomeState(
-          pickup: LatLng(AppConfig.defaultLat, AppConfig.defaultLng),
-        ),
-      );
+      : super(
+          const HomeState(
+            pickup: LatLng(AppConfig.defaultLat, AppConfig.defaultLng),
+          ),
+        );
 
   final Ref ref;
   int _quoteRequestVersion = 0;
@@ -224,8 +223,7 @@ class RiderHomeController extends StateNotifier<HomeState> {
 
     if (!mounted || requestVersion != _quoteRequestVersion) return;
 
-    final selected =
-        snapshot.selectedServiceId != null &&
+    final selected = snapshot.selectedServiceId != null &&
             results.containsKey(snapshot.selectedServiceId)
         ? snapshot.selectedServiceId
         : results.keys.firstOrNull;
@@ -257,9 +255,9 @@ final activeBookingProvider = StreamProvider<BookingDetail?>((ref) async* {
 
   final controller = StreamController<void>();
   final subscription = repo.bookingChanges().listen(
-    (_) => controller.add(null),
-    onError: (_) {},
-  );
+        (_) => controller.add(null),
+        onError: (_) {},
+      );
   final timer = Timer.periodic(
     const Duration(seconds: 15),
     (_) => controller.add(null),

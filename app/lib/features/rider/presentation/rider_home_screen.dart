@@ -146,9 +146,8 @@ class _RiderHomeScreenState extends ConsumerState<RiderHomeScreen> {
                     child: _RoundButton(
                       icon: Icons.my_location,
                       onTap: () async {
-                        final fix = await ref
-                            .read(locationServiceProvider)
-                            .current();
+                        final fix =
+                            await ref.read(locationServiceProvider).current();
                         if (fix.isApproximate) {
                           if (context.mounted) {
                             ScaffoldMessenger.of(context).showSnackBar(
@@ -252,12 +251,11 @@ class _BookingPanel extends ConsumerWidget {
                     message: 'SLIDE is not operating in this area yet.',
                   );
                 }
-                final maxPassengers = list
-                    .map((service) => service.maxPassengers)
-                    .fold<int>(
-                      1,
-                      (current, value) => value > current ? value : current,
-                    );
+                final maxPassengers =
+                    list.map((service) => service.maxPassengers).fold<int>(
+                          1,
+                          (current, value) => value > current ? value : current,
+                        );
                 return Column(
                   children: [
                     const SectionLabel('Currency'),
@@ -296,8 +294,8 @@ class _BookingPanel extends ConsumerWidget {
                           tooltip: 'Remove passenger',
                           onPressed: state.passengerCount > 1
                               ? () => ref
-                                    .read(riderHomeProvider.notifier)
-                                    .setPassengerCount(state.passengerCount - 1)
+                                  .read(riderHomeProvider.notifier)
+                                  .setPassengerCount(state.passengerCount - 1)
                               : null,
                           icon: const Icon(Icons.remove_circle_outline),
                         ),
@@ -309,8 +307,8 @@ class _BookingPanel extends ConsumerWidget {
                           tooltip: 'Add passenger',
                           onPressed: state.passengerCount < maxPassengers
                               ? () => ref
-                                    .read(riderHomeProvider.notifier)
-                                    .setPassengerCount(state.passengerCount + 1)
+                                  .read(riderHomeProvider.notifier)
+                                  .setPassengerCount(state.passengerCount + 1)
                               : null,
                           icon: const Icon(Icons.add_circle_outline),
                         ),
@@ -337,8 +335,8 @@ class _BookingPanel extends ConsumerWidget {
                         selected: state.selectedServiceId == service.id,
                         onTap: state.quotes.containsKey(service.id)
                             ? () => ref
-                                  .read(riderHomeProvider.notifier)
-                                  .selectService(service.id)
+                                .read(riderHomeProvider.notifier)
+                                .selectService(service.id)
                             : null,
                       ),
                     const SizedBox(height: 6),
@@ -352,15 +350,15 @@ class _BookingPanel extends ConsumerWidget {
                       onPressed: state.selectedQuote == null
                           ? null
                           : () => showBookingConfirmSheet(
-                              context,
-                              ref,
-                              service: list.firstWhere(
-                                (s) => s.id == state.selectedServiceId,
+                                context,
+                                ref,
+                                service: list.firstWhere(
+                                  (s) => s.id == state.selectedServiceId,
+                                ),
+                                quote: state.selectedQuote!,
+                                pickupLabel: state.pickupLabel,
+                                dropoffLabel: state.dropoffLabel ?? 'Drop-off',
                               ),
-                              quote: state.selectedQuote!,
-                              pickupLabel: state.pickupLabel,
-                              dropoffLabel: state.dropoffLabel ?? 'Drop-off',
-                            ),
                     ),
                     const SizedBox(height: 10),
                     Center(
@@ -491,8 +489,8 @@ class _DestinationPicker extends ConsumerWidget {
                     place.isHome
                         ? Icons.home_outlined
                         : (place.isWork
-                              ? Icons.work_outline
-                              : Icons.bookmark_border),
+                            ? Icons.work_outline
+                            : Icons.bookmark_border),
                     size: 16,
                     color: AppColors.lime,
                   ),
@@ -685,8 +683,8 @@ class _PaymentRow extends ConsumerWidget {
                 ),
                 onSelected: enabled.contains(method)
                     ? (_) => ref
-                          .read(riderHomeProvider.notifier)
-                          .setPaymentMethod(method)
+                        .read(riderHomeProvider.notifier)
+                        .setPaymentMethod(method)
                     : null,
               ),
           ],
