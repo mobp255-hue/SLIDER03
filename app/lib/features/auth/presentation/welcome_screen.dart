@@ -28,8 +28,10 @@ class WelcomeScreen extends StatelessWidget {
                   ),
                   const Spacer(),
                   Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 5,
+                    ),
                     decoration: BoxDecoration(
                       border: Border.all(color: AppColors.borderStrong),
                       borderRadius: BorderRadius.circular(40),
@@ -65,7 +67,10 @@ class WelcomeScreen extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: _Stat(value: 'R13.08+', label: 'CHIPI shared / seat'),
+                    child: _Stat(
+                      value: 'R13.08+',
+                      label: 'CHIPI shared / seat',
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(

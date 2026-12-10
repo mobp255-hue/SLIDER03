@@ -93,8 +93,9 @@ class HomeState {
       quotes: quotes ?? this.quotes,
       quoting: quoting ?? this.quoting,
       quoteError: clearError ? null : (quoteError ?? this.quoteError),
-      selectedServiceId:
-          clearSelection ? null : (selectedServiceId ?? this.selectedServiceId),
+      selectedServiceId: clearSelection
+          ? null
+          : (selectedServiceId ?? this.selectedServiceId),
       paymentMethod: paymentMethod ?? this.paymentMethod,
       passengerCount: passengerCount ?? this.passengerCount,
       currencyCode: currencyCode ?? this.currencyCode,
@@ -102,16 +103,19 @@ class HomeState {
   }
 }
 
-final riderHomeProvider =
-    StateNotifierProvider<RiderHomeController, HomeState>((ref) {
-  return RiderHomeController(ref);
-});
+final riderHomeProvider = StateNotifierProvider<RiderHomeController, HomeState>(
+  (ref) {
+    return RiderHomeController(ref);
+  },
+);
 
 class RiderHomeController extends StateNotifier<HomeState> {
   RiderHomeController(this.ref)
-      : super(const HomeState(
+    : super(
+        const HomeState(
           pickup: LatLng(AppConfig.defaultLat, AppConfig.defaultLng),
-        ));
+        ),
+      );
 
   final Ref ref;
   int _quoteRequestVersion = 0;
@@ -174,8 +178,7 @@ class RiderHomeController extends StateNotifier<HomeState> {
 
   void setCurrencyCode(String currencyCode) {
     final next = currencyCode.toUpperCase();
-    if (!const {'USD', 'ZAR'}.contains(next) ||
-        next == state.currencyCode) {
+    if (!const {'USD', 'ZAR'}.contains(next) || next == state.currencyCode) {
       return;
     }
     state = state.copyWith(currencyCode: next, quotes: const {});
@@ -198,28 +201,31 @@ class RiderHomeController extends StateNotifier<HomeState> {
     final results = <String, FareQuote>{};
     String? firstError;
 
-    await Future.wait(services.map((service) async {
-      try {
-        final quote = await repo.quote(
-          serviceId: service.id,
-          pickup: snapshot.pickup,
-          dropoff: dropoff,
-          pickupAddress: snapshot.pickupLabel,
-          dropoffAddress: snapshot.dropoffLabel,
-          passengerCount: snapshot.passengerCount,
-          currencyCode: snapshot.currencyCode,
-        );
-        results[service.id] = quote;
-      } on AppFailure catch (e) {
-        firstError ??= e.message;
-      } catch (e) {
-        firstError ??= AppFailure.from(e).message;
-      }
-    }));
+    await Future.wait(
+      services.map((service) async {
+        try {
+          final quote = await repo.quote(
+            serviceId: service.id,
+            pickup: snapshot.pickup,
+            dropoff: dropoff,
+            pickupAddress: snapshot.pickupLabel,
+            dropoffAddress: snapshot.dropoffLabel,
+            passengerCount: snapshot.passengerCount,
+            currencyCode: snapshot.currencyCode,
+          );
+          results[service.id] = quote;
+        } on AppFailure catch (e) {
+          firstError ??= e.message;
+        } catch (e) {
+          firstError ??= AppFailure.from(e).message;
+        }
+      }),
+    );
 
     if (!mounted || requestVersion != _quoteRequestVersion) return;
 
-    final selected = snapshot.selectedServiceId != null &&
+    final selected =
+        snapshot.selectedServiceId != null &&
             results.containsKey(snapshot.selectedServiceId)
         ? snapshot.selectedServiceId
         : results.keys.firstOrNull;
@@ -251,9 +257,9 @@ final activeBookingProvider = StreamProvider<BookingDetail?>((ref) async* {
 
   final controller = StreamController<void>();
   final subscription = repo.bookingChanges().listen(
-        (_) => controller.add(null),
-        onError: (_) {},
-      );
+    (_) => controller.add(null),
+    onError: (_) {},
+  );
   final timer = Timer.periodic(
     const Duration(seconds: 15),
     (_) => controller.add(null),
@@ -278,24 +284,31 @@ final bookingHistoryProvider = FutureProvider<List<Booking>>((ref) {
   return ref.watch(riderRepositoryProvider).fetchHistory();
 });
 
-final bookingDetailProvider =
-    FutureProvider.family<BookingDetail?, String>((ref, id) {
+final bookingDetailProvider = FutureProvider.family<BookingDetail?, String>((
+  ref,
+  id,
+) {
   return ref.watch(riderRepositoryProvider).fetchBooking(id);
 });
 
-final bookingEventsProvider =
-    FutureProvider.family<List<BookingEvent>, String>((ref, id) {
-  return ref.watch(riderRepositoryProvider).fetchEvents(id);
-});
+final bookingEventsProvider = FutureProvider.family<List<BookingEvent>, String>(
+  (ref, id) {
+    return ref.watch(riderRepositoryProvider).fetchEvents(id);
+  },
+);
 
-final bookingPaymentProvider =
-    FutureProvider.family<Payment?, String>((ref, bookingId) {
+final bookingPaymentProvider = FutureProvider.family<Payment?, String>((
+  ref,
+  bookingId,
+) {
   return ref.watch(riderRepositoryProvider).fetchPayment(bookingId);
 });
 
 /// Live driver position for an active trip.
-final driverLocationProvider =
-    StreamProvider.family<LatLng?, String>((ref, driverId) {
+final driverLocationProvider = StreamProvider.family<LatLng?, String>((
+  ref,
+  driverId,
+) {
   return ref.watch(riderRepositoryProvider).driverLocation(driverId);
 });
 
@@ -307,5 +320,6 @@ final enabledPaymentMethodsProvider = Provider<List<PaymentMethod>>((ref) {
 
 /// Terminal trips stay on screen until the rider acknowledges them. Dismissal
 /// is per-session: the booking itself remains in history on the server.
-final dismissedBookingProvider =
-    StateProvider<Set<String>>((ref) => <String>{});
+final dismissedBookingProvider = StateProvider<Set<String>>(
+  (ref) => <String>{},
+);

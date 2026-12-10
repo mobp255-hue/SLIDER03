@@ -109,8 +109,11 @@ class _RiderHomeScreenState extends ConsumerState<RiderHomeScreen> {
                             ),
                             child: Row(
                               children: [
-                                const Icon(Icons.location_on,
-                                    color: AppColors.lime, size: 16),
+                                const Icon(
+                                  Icons.location_on,
+                                  color: AppColors.lime,
+                                  size: 16,
+                                ),
                                 const SizedBox(width: 8),
                                 Expanded(
                                   child: Text(
@@ -143,8 +146,9 @@ class _RiderHomeScreenState extends ConsumerState<RiderHomeScreen> {
                     child: _RoundButton(
                       icon: Icons.my_location,
                       onTap: () async {
-                        final fix =
-                            await ref.read(locationServiceProvider).current();
+                        final fix = await ref
+                            .read(locationServiceProvider)
+                            .current();
                         if (fix.isApproximate) {
                           if (context.mounted) {
                             ScaffoldMessenger.of(context).showSnackBar(
@@ -167,10 +171,7 @@ class _RiderHomeScreenState extends ConsumerState<RiderHomeScreen> {
                 ],
               ),
             ),
-            Expanded(
-              flex: 6,
-              child: _BookingPanel(firstName: firstName),
-            ),
+            Expanded(flex: 6, child: _BookingPanel(firstName: firstName)),
           ],
         ),
       ],
@@ -226,10 +227,7 @@ class _BookingPanel extends ConsumerWidget {
             firstName.isEmpty ? 'Where are you sliding to?' : 'Hi $firstName',
             style: text.bodySmall,
           ),
-          Text(
-            'Where are you\nsliding to?',
-            style: text.displayMedium,
-          ),
+          Text('Where are you\nsliding to?', style: text.displayMedium),
           const SizedBox(height: 16),
           _LocationFields(state: state),
           const SizedBox(height: 14),
@@ -298,8 +296,8 @@ class _BookingPanel extends ConsumerWidget {
                           tooltip: 'Remove passenger',
                           onPressed: state.passengerCount > 1
                               ? () => ref
-                                  .read(riderHomeProvider.notifier)
-                                  .setPassengerCount(state.passengerCount - 1)
+                                    .read(riderHomeProvider.notifier)
+                                    .setPassengerCount(state.passengerCount - 1)
                               : null,
                           icon: const Icon(Icons.remove_circle_outline),
                         ),
@@ -311,8 +309,8 @@ class _BookingPanel extends ConsumerWidget {
                           tooltip: 'Add passenger',
                           onPressed: state.passengerCount < maxPassengers
                               ? () => ref
-                                  .read(riderHomeProvider.notifier)
-                                  .setPassengerCount(state.passengerCount + 1)
+                                    .read(riderHomeProvider.notifier)
+                                    .setPassengerCount(state.passengerCount + 1)
                               : null,
                           icon: const Icon(Icons.add_circle_outline),
                         ),
@@ -339,8 +337,8 @@ class _BookingPanel extends ConsumerWidget {
                         selected: state.selectedServiceId == service.id,
                         onTap: state.quotes.containsKey(service.id)
                             ? () => ref
-                                .read(riderHomeProvider.notifier)
-                                .selectService(service.id)
+                                  .read(riderHomeProvider.notifier)
+                                  .selectService(service.id)
                             : null,
                       ),
                     const SizedBox(height: 6),
@@ -354,15 +352,15 @@ class _BookingPanel extends ConsumerWidget {
                       onPressed: state.selectedQuote == null
                           ? null
                           : () => showBookingConfirmSheet(
-                                context,
-                                ref,
-                                service: list.firstWhere(
-                                  (s) => s.id == state.selectedServiceId,
-                                ),
-                                quote: state.selectedQuote!,
-                                pickupLabel: state.pickupLabel,
-                                dropoffLabel: state.dropoffLabel ?? 'Drop-off',
+                              context,
+                              ref,
+                              service: list.firstWhere(
+                                (s) => s.id == state.selectedServiceId,
                               ),
+                              quote: state.selectedQuote!,
+                              pickupLabel: state.pickupLabel,
+                              dropoffLabel: state.dropoffLabel ?? 'Drop-off',
+                            ),
                     ),
                     const SizedBox(height: 10),
                     Center(
@@ -408,11 +406,7 @@ class _LocationFields extends ConsumerWidget {
                   shape: BoxShape.circle,
                 ),
               ),
-              Container(
-                width: 2,
-                height: 26,
-                color: AppColors.borderStrong,
-              ),
+              Container(width: 2, height: 26, color: AppColors.borderStrong),
               Container(
                 width: 10,
                 height: 10,
@@ -497,8 +491,8 @@ class _DestinationPicker extends ConsumerWidget {
                     place.isHome
                         ? Icons.home_outlined
                         : (place.isWork
-                            ? Icons.work_outline
-                            : Icons.bookmark_border),
+                              ? Icons.work_outline
+                              : Icons.bookmark_border),
                     size: 16,
                     color: AppColors.lime,
                   ),
@@ -534,8 +528,11 @@ class _DestinationPicker extends ConsumerWidget {
                   ),
                 ),
                 title: Text(landmark.label, style: text.titleMedium),
-                trailing: const Icon(Icons.chevron_right,
-                    size: 18, color: AppColors.textMuted),
+                trailing: const Icon(
+                  Icons.chevron_right,
+                  size: 18,
+                  color: AppColors.textMuted,
+                ),
                 onTap: () => ref
                     .read(riderHomeProvider.notifier)
                     .setDropoff(landmark.point, label: landmark.label),
@@ -688,8 +685,8 @@ class _PaymentRow extends ConsumerWidget {
                 ),
                 onSelected: enabled.contains(method)
                     ? (_) => ref
-                        .read(riderHomeProvider.notifier)
-                        .setPaymentMethod(method)
+                          .read(riderHomeProvider.notifier)
+                          .setPaymentMethod(method)
                     : null,
               ),
           ],
