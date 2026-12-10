@@ -130,6 +130,7 @@ begin
       public.round_money(v_minimum * p_passenger_count)
     );
   else
+    v_rate := round(v_rule.per_km_rate * v_conversion, 2);
     v_base := public.round_money(v_rule.base_fare * v_conversion);
     v_dist_fare := public.round_money(v_distance * v_rule.per_km_rate * v_conversion);
     v_time_fare := public.round_money(v_duration * v_rule.per_minute_rate * v_conversion);
