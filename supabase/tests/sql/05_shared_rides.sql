@@ -34,8 +34,8 @@ end $$;
 
 select tests.assert_true((select count(*) from shared_bookings) = 5, 'five shared bookings created');
 select tests.assert_true(
-  (select min(fare_total) from public.bookings where id in (select booking_id from shared_bookings)) = 15,
-  'each CHIPI passenger pays the fixed R15 fare');
+  (select min(fare_total) from public.bookings where id in (select booking_id from shared_bookings)) = 13.08,
+  'each CHIPI passenger meets the converted R13.08 minimum fare');
 
 reset role;
 set role authenticated;
