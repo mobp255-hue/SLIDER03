@@ -65,7 +65,6 @@ class _BookingConfirmSheetState extends ConsumerState<_BookingConfirmSheet> {
   @override
   void initState() {
     super.initState();
-    final state = ref.read(riderHomeProvider);
     _passengers = widget.quote.passengerCount;
     _remaining = widget.quote.remaining;
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
