@@ -17,6 +17,7 @@ class FareQuote {
     required this.timeFare,
     required this.totalFare,
     required this.currencyCode,
+    required this.passengerCount,
     required this.expiresAt,
     this.pickupAddress,
     this.dropoffAddress,
@@ -39,6 +40,7 @@ class FareQuote {
   final num timeFare;
   final num totalFare;
   final String currencyCode;
+  final int passengerCount;
   final DateTime expiresAt;
 
   bool get isExpired => DateTime.now().isAfter(expiresAt);
@@ -48,7 +50,9 @@ class FareQuote {
     return d.isNegative ? Duration.zero : d;
   }
 
-  factory FareQuote.fromJson(Map<String, dynamic> json) => FareQuote(
+  factory FareQuote.fromJson(Map<String, dynamic> json) {
+    final snapshot = (json['pricing_snapshot'] as Map?)?.cast<String, dynamic>() ?? const <String, dynamic>{};
+    return FareQuote(
         id: json['id'] as String,
         serviceId: json['service_id'] as String,
         serviceAreaId: json['service_area_id'] as String,
@@ -66,8 +70,10 @@ class FareQuote {
         timeFare: (json['time_fare'] as num?) ?? 0,
         totalFare: (json['total_fare'] as num?) ?? 0,
         currencyCode: (json['currency_code'] as String?) ?? 'ZAR',
+        passengerCount: (snapshot['passenger_count'] as num?)?.toInt() ?? 1,
         expiresAt: DateTime.parse(json['expires_at'] as String),
       );
+  }
 }
 
 class Booking {
