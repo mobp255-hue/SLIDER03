@@ -51,28 +51,30 @@ class FareQuote {
   }
 
   factory FareQuote.fromJson(Map<String, dynamic> json) {
-    final snapshot = (json['pricing_snapshot'] as Map?)?.cast<String, dynamic>() ?? const <String, dynamic>{};
+    final snapshot =
+        (json['pricing_snapshot'] as Map?)?.cast<String, dynamic>() ??
+            const <String, dynamic>{};
     return FareQuote(
-        id: json['id'] as String,
-        serviceId: json['service_id'] as String,
-        serviceAreaId: json['service_area_id'] as String,
-        pricingRuleId: json['pricing_rule_id'] as String,
-        pickupLat: (json['pickup_lat'] as num).toDouble(),
-        pickupLng: (json['pickup_lng'] as num).toDouble(),
-        dropoffLat: (json['dropoff_lat'] as num).toDouble(),
-        dropoffLng: (json['dropoff_lng'] as num).toDouble(),
-        pickupAddress: json['pickup_address'] as String?,
-        dropoffAddress: json['dropoff_address'] as String?,
-        distanceKm: (json['distance_km'] as num?) ?? 0,
-        durationMin: (json['duration_min'] as num?) ?? 0,
-        baseFare: (json['base_fare'] as num?) ?? 0,
-        distanceFare: (json['distance_fare'] as num?) ?? 0,
-        timeFare: (json['time_fare'] as num?) ?? 0,
-        totalFare: (json['total_fare'] as num?) ?? 0,
-        currencyCode: (json['currency_code'] as String?) ?? 'ZAR',
-        passengerCount: (snapshot['passenger_count'] as num?)?.toInt() ?? 1,
-        expiresAt: DateTime.parse(json['expires_at'] as String),
-      );
+      id: json['id'] as String,
+      serviceId: json['service_id'] as String,
+      serviceAreaId: json['service_area_id'] as String,
+      pricingRuleId: json['pricing_rule_id'] as String,
+      pickupLat: (json['pickup_lat'] as num).toDouble(),
+      pickupLng: (json['pickup_lng'] as num).toDouble(),
+      dropoffLat: (json['dropoff_lat'] as num).toDouble(),
+      dropoffLng: (json['dropoff_lng'] as num).toDouble(),
+      pickupAddress: json['pickup_address'] as String?,
+      dropoffAddress: json['dropoff_address'] as String?,
+      distanceKm: (json['distance_km'] as num?) ?? 0,
+      durationMin: (json['duration_min'] as num?) ?? 0,
+      baseFare: (json['base_fare'] as num?) ?? 0,
+      distanceFare: (json['distance_fare'] as num?) ?? 0,
+      timeFare: (json['time_fare'] as num?) ?? 0,
+      totalFare: (json['total_fare'] as num?) ?? 0,
+      currencyCode: (json['currency_code'] as String?) ?? 'ZAR',
+      passengerCount: (snapshot['passenger_count'] as num?)?.toInt() ?? 1,
+      expiresAt: DateTime.parse(json['expires_at'] as String),
+    );
   }
 }
 
