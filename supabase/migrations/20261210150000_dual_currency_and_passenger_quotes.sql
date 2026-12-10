@@ -58,7 +58,7 @@ declare
   v_time_fare numeric(14,2);
   v_total numeric(14,2);
   v_minimum numeric(14,2);
-  v_rate numeric(14,4);
+  v_rate numeric(14,8);
   v_fx numeric(18,8);
   v_fx_source text;
   v_fx_effective_from timestamptz;
@@ -156,9 +156,9 @@ begin
       public.round_money(v_minimum * p_passenger_count)
     );
   else
-    v_rate := round(v_rule.per_km_rate * v_conversion, 2);
+    v_rate := v_rule.per_km_rate * v_conversion;
     v_base := public.round_money(v_rule.base_fare * v_conversion);
-    v_dist_fare := public.round_money(v_distance * v_rule.per_km_rate * v_conversion);
+    v_dist_fare := public.round_money(v_distance * v_rate);
     v_time_fare := public.round_money(v_duration * v_rule.per_minute_rate * v_conversion);
     v_minimum := public.round_money(v_rule.minimum_fare * v_conversion);
     v_total := greatest(
