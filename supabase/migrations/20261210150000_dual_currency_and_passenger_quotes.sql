@@ -5,7 +5,7 @@
 -- Store the official SARB reference rate used for the initial ZAR conversion.
 -- USD 1 = ZAR 17.4390, published for 9 December 2026.
 insert into public.exchange_rates (base_code, quote_code, rate, source, effective_from)
-values ('USD', 'ZAR', 17.4390, 'South African Reserve Bank reference rate (2026-12-09)', now());
+values ('USD', 'ZAR', 17.4390, 'South African Reserve Bank reference rate (2026-12-09)', '2026-12-09 00:00:00+00');
 
 -- Keep the visible default-currency pricing row consistent with the CHIPI
 -- tiered per-seat model. The quote RPC applies the selected passenger tier.
@@ -53,6 +53,8 @@ declare
   v_minimum numeric(14,2);
   v_rate numeric(14,4);
   v_fx numeric(18,8);
+  v_fx_source text;
+  v_fx_effective_from timestamptz;
   v_conversion numeric(18,8) := 1;
   v_ttl integer;
   v_quote public.fare_quotes;
@@ -84,7 +86,8 @@ begin
     raise exception 'SERVICE_AREA_INACTIVE' using errcode = 'no_data_found';
   end if;
 
-  select rate into v_fx
+  select rate, source, effective_from
+    into v_fx, v_fx_source, v_fx_effective_from
   from public.exchange_rates
   where base_code = 'USD' and quote_code = 'ZAR'
     and effective_from <= now()
@@ -169,8 +172,8 @@ begin
     'minimum_fare', case when v_service.is_shared then v_minimum else v_minimum end,
     'maximum_distance_km', v_rule.maximum_distance_km,
     'exchange_rate_usd_zar', v_fx,
-    'exchange_rate_source', 'SARB reference rate 2026-12-09',
-    'exchange_rate_as_of', '2026-12-09',
+    'exchange_rate_source', v_fx_source,
+    'exchange_rate_as_of', v_fx_effective_from::date,
     'conversion_factor', v_conversion,
     'pricing_model', case when v_service.is_shared then 'shared_per_passenger_km' else 'service_area_rule' end,
     'road_factor', 1.25,
