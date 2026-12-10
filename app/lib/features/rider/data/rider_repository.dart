@@ -74,7 +74,7 @@ class RiderRepository {
   }) async {
     try {
       final row = await _client.rpc<Map<String, dynamic>>(
-        'quote_fare',
+        'quote_fare_v2',
         params: {
           'p_service_id': serviceId,
           'p_pickup_lat': pickup.latitude,
