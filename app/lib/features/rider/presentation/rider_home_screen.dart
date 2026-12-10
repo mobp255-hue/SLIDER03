@@ -267,7 +267,7 @@ class _BookingPanel extends ConsumerWidget {
                       spacing: 8,
                       children: [
                         ChoiceChip(
-                          label: const Text('USD'),
+                          label: const Text('USD · Dollar'),
                           selected: state.currencyCode == 'USD',
                           onSelected: (selected) {
                             if (selected) {
@@ -278,7 +278,7 @@ class _BookingPanel extends ConsumerWidget {
                           },
                         ),
                         ChoiceChip(
-                          label: const Text('ZAR'),
+                          label: const Text('ZAR · Rand'),
                           selected: state.currencyCode == 'ZAR',
                           onSelected: (selected) {
                             if (selected) {
