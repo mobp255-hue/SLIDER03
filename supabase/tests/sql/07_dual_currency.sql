@@ -58,7 +58,7 @@ select tests.assert_raises(
   'booking passenger count must match the quoted passenger count');
 
 -- The selected currency is stored on the booking, not just shown in the UI.
-select id, total_fare as usd_solo_total
+select id as usd_booking_quote_id, total_fare as usd_solo_total
 from public.quote_fare_v2(
   (select id from public.services where code = 'solo_local'),
   -22.2167, 30.0000, -22.2100, 30.0100,
