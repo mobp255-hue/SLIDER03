@@ -325,30 +325,3 @@ class _Line extends StatelessWidget {
     );
   }
 }
-
-class _StepButton extends StatelessWidget {
-  const _StepButton({required this.icon, this.onTap});
-
-  final IconData icon;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.surfaceHigh,
-      shape: const CircleBorder(side: BorderSide(color: AppColors.border)),
-      child: InkWell(
-        customBorder: const CircleBorder(),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(8),
-          child: Icon(
-            icon,
-            size: 18,
-            color: onTap == null ? AppColors.textMuted : AppColors.white,
-          ),
-        ),
-      ),
-    );
-  }
-}
