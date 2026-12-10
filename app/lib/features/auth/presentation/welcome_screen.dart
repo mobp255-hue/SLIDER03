@@ -65,7 +65,7 @@ class WelcomeScreen extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: _Stat(value: 'R15', label: 'CHIPI shared'),
+                    child: _Stat(value: 'R13.08+', label: 'CHIPI shared / seat'),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
