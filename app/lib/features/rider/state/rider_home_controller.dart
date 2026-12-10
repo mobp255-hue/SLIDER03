@@ -166,7 +166,7 @@ class RiderHomeController extends StateNotifier<HomeState> {
   }
 
   void setPassengerCount(int count) {
-    final next = count.clamp(1, 4);
+    final next = count.clamp(1, 4).toInt();
     if (next == state.passengerCount) return;
     state = state.copyWith(passengerCount: next, quotes: const {});
     if (state.dropoff != null) unawaited(refreshQuotes());
