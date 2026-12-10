@@ -7,6 +7,22 @@
 insert into public.exchange_rates (base_code, quote_code, rate, source, effective_from)
 values ('USD', 'ZAR', 17.4390, 'South African Reserve Bank reference rate (2026-12-09)', now());
 
+-- Keep the visible default-currency pricing row consistent with the CHIPI
+-- tiered per-seat model. The quote RPC applies the selected passenger tier.
+update public.pricing_rules pr
+set base_fare = 0,
+    per_km_rate = 0,
+    per_minute_rate = 0,
+    minimum_fare = 13.08,
+    notes = 'Tiered shared-seat fare: USD 0.20/0.18/0.16/0.15 per passenger/km; USD 0.75 minimum per passenger'
+from public.services s
+join public.service_areas sa on sa.id = s.service_area_id
+where pr.service_id = s.id
+  and s.code = 'chipi_shared'
+  and sa.code = 'beitbridge'
+  and pr.currency_code = 'ZAR'
+  and pr.effective_to is null;
+
 create or replace function public.quote_fare_v2(
   p_service_id uuid,
   p_pickup_lat double precision,
