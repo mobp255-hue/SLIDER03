@@ -151,3 +151,16 @@ select tests.assert_true(
   (select count(*) from public.bookings where currency_code <> 'ZAR'
    and service_area_id = (select id from public.service_areas where code = 'beitbridge')) = 0,
   'no Beitbridge booking has been recorded in a foreign currency');
+
+-- ---------------------------------------------------------------------------
+-- Restore the baseline fare for later SQL test files.
+-- This test changes the active solo_local price to R50 above; subsequent
+-- currency tests rely on the original R40 Beitbridge fare.
+-- ---------------------------------------------------------------------------
+set role authenticated;
+select set_config('test.uid', '33333333-3333-3333-3333-333333333331', false);
+select public.admin_upsert_pricing_rule(
+  (select id from public.services where code = 'solo_local'),
+  p_base_fare => 40,
+  p_notes => 'Restore baseline after pricing test');
+reset role;
