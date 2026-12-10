@@ -50,6 +50,7 @@ class HomeState {
     this.selectedServiceId,
     this.paymentMethod = PaymentMethod.cash,
     this.passengerCount = 1,
+    this.currencyCode = 'ZAR',
   });
 
   final LatLng pickup;
@@ -62,6 +63,7 @@ class HomeState {
   final String? selectedServiceId;
   final PaymentMethod paymentMethod;
   final int passengerCount;
+  final String currencyCode;
 
   bool get ready => dropoff != null && quotes.isNotEmpty;
 
@@ -81,6 +83,7 @@ class HomeState {
     bool clearSelection = false,
     PaymentMethod? paymentMethod,
     int? passengerCount,
+    String? currencyCode,
   }) {
     return HomeState(
       pickup: pickup ?? this.pickup,
@@ -94,6 +97,7 @@ class HomeState {
           clearSelection ? null : (selectedServiceId ?? this.selectedServiceId),
       paymentMethod: paymentMethod ?? this.paymentMethod,
       passengerCount: passengerCount ?? this.passengerCount,
+      currencyCode: currencyCode ?? this.currencyCode,
     );
   }
 }
@@ -110,6 +114,7 @@ class RiderHomeController extends StateNotifier<HomeState> {
         ));
 
   final Ref ref;
+  int _quoteRequestVersion = 0;
 
   void setPickup(LatLng point, {String label = 'Current location'}) {
     state = state.copyWith(pickup: point, pickupLabel: label);
@@ -130,6 +135,7 @@ class RiderHomeController extends StateNotifier<HomeState> {
   }
 
   void clearDropoff() {
+    _quoteRequestVersion++;
     state = HomeState(pickup: state.pickup, pickupLabel: state.pickupLabel);
   }
 
@@ -160,19 +166,31 @@ class RiderHomeController extends StateNotifier<HomeState> {
   }
 
   void setPassengerCount(int count) {
-    state = state.copyWith(passengerCount: count < 1 ? 1 : count);
+    final next = count.clamp(1, 4);
+    if (next == state.passengerCount) return;
+    state = state.copyWith(passengerCount: next, quotes: const {});
+    if (state.dropoff != null) unawaited(refreshQuotes());
+  }
+
+  void setCurrencyCode(String currencyCode) {
+    final next = currencyCode.toUpperCase();
+    if (!const {'USD', 'ZAR'}.contains(next) || next == state.currencyCode) return;
+    state = state.copyWith(currencyCode: next, quotes: const {});
+    if (state.dropoff != null) unawaited(refreshQuotes());
   }
 
   /// Requests a server quote for every available service. Quotes are
   /// authoritative: the app never computes the payable fare itself.
   Future<void> refreshQuotes() async {
-    final dropoff = state.dropoff;
+    final requestVersion = ++_quoteRequestVersion;
+    final snapshot = state;
+    final dropoff = snapshot.dropoff;
     if (dropoff == null) return;
 
     final services = ref.read(servicesProvider).valueOrNull ?? const [];
     if (services.isEmpty) return;
 
-    state = state.copyWith(quoting: true, clearError: true);
+    state = state.copyWith(quoting: true, quotes: const {}, clearError: true);
     final repo = ref.read(riderRepositoryProvider);
     final results = <String, FareQuote>{};
     String? firstError;
@@ -181,10 +199,12 @@ class RiderHomeController extends StateNotifier<HomeState> {
       try {
         final quote = await repo.quote(
           serviceId: service.id,
-          pickup: state.pickup,
+          pickup: snapshot.pickup,
           dropoff: dropoff,
-          pickupAddress: state.pickupLabel,
-          dropoffAddress: state.dropoffLabel,
+          pickupAddress: snapshot.pickupLabel,
+          dropoffAddress: snapshot.dropoffLabel,
+          passengerCount: snapshot.passengerCount,
+          currencyCode: snapshot.currencyCode,
         );
         results[service.id] = quote;
       } on AppFailure catch (e) {
@@ -194,11 +214,11 @@ class RiderHomeController extends StateNotifier<HomeState> {
       }
     }));
 
-    if (!mounted) return;
+    if (!mounted || requestVersion != _quoteRequestVersion) return;
 
-    final selected = state.selectedServiceId != null &&
-            results.containsKey(state.selectedServiceId)
-        ? state.selectedServiceId
+    final selected = snapshot.selectedServiceId != null &&
+            results.containsKey(snapshot.selectedServiceId)
+        ? snapshot.selectedServiceId
         : results.keys.firstOrNull;
 
     state = state.copyWith(
@@ -210,6 +230,7 @@ class RiderHomeController extends StateNotifier<HomeState> {
   }
 
   void reset() {
+    _quoteRequestVersion++;
     state = HomeState(pickup: state.pickup, pickupLabel: state.pickupLabel);
   }
 }
