@@ -78,7 +78,11 @@ select tests.assert_true(
   (select count(*) from public.bookings
    where id in (select booking_id from shared_bookings where n <= 4)) = 4,
   'driver can read every passenger booking');
-select public.complete_trip((select booking_id from shared_bookings where n = 1), 15);
+select public.complete_trip(
+  (select booking_id from shared_bookings where n = 1),
+  (select fare_total from public.bookings
+   where id = (select booking_id from shared_bookings where n = 1))
+);
 reset role;
 
 -- Restore dispatch mode.
