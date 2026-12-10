@@ -17,6 +17,7 @@ with closed_rule as (
      and s.code = 'chipi_shared'
      and sa.code = 'beitbridge'
      and pr.currency_code = 'ZAR'
+     and pr.effective_from <= now()
      and (pr.effective_to is null or pr.effective_to > now())
   returning pr.service_id, pr.maximum_distance_km
 )
