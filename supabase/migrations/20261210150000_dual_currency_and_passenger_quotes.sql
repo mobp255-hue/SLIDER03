@@ -222,7 +222,7 @@ returns public.fare_quotes
 language plpgsql
 security definer
 set search_path = public, pg_temp
-as $
+as $quote_fare_wrapper$
 declare
   v_currency text;
 begin
@@ -247,7 +247,7 @@ begin
     v_currency
   );
 end;
-$;
+$quote_fare_wrapper$;
 
 revoke all on function public.quote_fare_v2(uuid, double precision, double precision, double precision, double precision, text, text, integer, text) from public, anon;
 grant execute on function public.quote_fare_v2(uuid, double precision, double precision, double precision, double precision, text, text, integer, text) to authenticated;
