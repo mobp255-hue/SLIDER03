@@ -69,7 +69,7 @@ select s.id, 'ZAR', p.base, p.per_km, 0, p.minimum, p.max_distance, now() - inte
 from public.services s
 join public.service_areas sa on sa.id = s.service_area_id and sa.code = 'beitbridge'
 join (values
-  ('chipi_shared',     15::numeric,  0::numeric, 15::numeric, null::numeric, 'Initial fixed fare'),
+  ('chipi_shared',      0::numeric,  0::numeric, 13.08::numeric, null::numeric, 'Tiered shared-seat fare: USD 0.20/0.18/0.16/0.15 per passenger/km; USD 0.75 minimum per passenger'),
   ('solo_town_border', 25::numeric,  0::numeric, 25::numeric, null::numeric, 'Initial fixed fare'),
   ('solo_local',       40::numeric,  0::numeric, 40::numeric, null::numeric, 'Initial fixed fare'),
   ('solo_lutumba',    120::numeric,  0::numeric, 120::numeric, null::numeric, 'Initial fixed fare'),
