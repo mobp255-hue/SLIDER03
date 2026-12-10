@@ -19,10 +19,15 @@ select tests.assert_true(
   'five launch services exist');
 
 select tests.assert_true(
-  (select pr.base_fare from public.pricing_rules pr
+  (select pr.base_fare = 0
+          and pr.per_km_rate = 0
+          and pr.minimum_fare = 13.08
+   from public.pricing_rules pr
    join public.services s on s.id = pr.service_id
-   where s.code = 'chipi_shared' and pr.effective_to is null) = 15,
-  'CHIPI shared local base fare is R15');
+   where s.code = 'chipi_shared'
+     and pr.currency_code = 'ZAR'
+     and pr.effective_to is null),
+  'CHIPI shared uses tiered per-passenger pricing with R13.08 minimum');
 
 select tests.assert_true(
   (select pr.base_fare from public.pricing_rules pr
