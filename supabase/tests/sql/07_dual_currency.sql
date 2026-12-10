@@ -1,3 +1,4 @@
+
 \set ON_ERROR_STOP on
 set client_min_messages to notice;
 
@@ -52,27 +53,45 @@ from public.quote_fare_v2(
   -22.2167, 30.0000, -22.2100, 30.0100,
   null, null, 2, 'USD'
 ) \gset
+
 select tests.assert_raises(
   format('select public.create_booking(%L, ''cash'', 1)', :'mismatch_quote_id'),
   '23514',
   'booking passenger count must match the quoted passenger count');
 
 -- The selected currency is stored on the booking, not just shown in the UI.
+-- Use the second active fixture rider to avoid exhausting the first rider's
+-- booking rate limit in earlier SQL tests.
+select set_config(
+  'test.uid',
+  '11111111-1111-1111-1111-111111111112',
+  false
+);
+
 select id as usd_booking_quote_id, total_fare as usd_solo_total
 from public.quote_fare_v2(
   (select id from public.services where code = 'solo_local'),
   -22.2167, 30.0000, -22.2100, 30.0100,
   null, null, 1, 'USD'
 ) \gset
-select tests.assert_true(:'usd_solo_total'::numeric = 2.29, 'solo local fare converts to USD 2.29');
+
+select tests.assert_true(
+  :'usd_solo_total'::numeric = 2.29,
+  'solo local fare converts to USD 2.29');
+
 select id as usd_booking_id
 from public.create_booking(:'usd_booking_quote_id'::uuid, 'cash', 1) \gset
 
 select tests.assert_true(
-  (select currency_code = 'USD' from public.bookings where id = :'usd_booking_id'),
+  (select currency_code = 'USD'
+   from public.bookings
+   where id = :'usd_booking_id'),
   'booking persists the rider-selected USD currency');
+
 select tests.assert_true(
-  (select fare_total = 2.29 from public.bookings where id = :'usd_booking_id'),
+  (select fare_total = 2.29
+   from public.bookings
+   where id = :'usd_booking_id'),
   'non-shared fares are converted from ZAR into USD using the stored FX rate');
 
 reset role;
