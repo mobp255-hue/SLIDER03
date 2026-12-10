@@ -271,7 +271,9 @@ class _BookingPanel extends ConsumerWidget {
                           selected: state.currencyCode == 'USD',
                           onSelected: (selected) {
                             if (selected) {
-                              ref.read(riderHomeProvider.notifier).setCurrencyCode('USD');
+                              ref
+                                  .read(riderHomeProvider.notifier)
+                                  .setCurrencyCode('USD');
                             }
                           },
                         ),
@@ -280,7 +282,9 @@ class _BookingPanel extends ConsumerWidget {
                           selected: state.currencyCode == 'ZAR',
                           onSelected: (selected) {
                             if (selected) {
-                              ref.read(riderHomeProvider.notifier).setCurrencyCode('ZAR');
+                              ref
+                                  .read(riderHomeProvider.notifier)
+                                  .setCurrencyCode('ZAR');
                             }
                           },
                         ),
