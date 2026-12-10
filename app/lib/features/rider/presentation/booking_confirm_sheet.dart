@@ -66,7 +66,7 @@ class _BookingConfirmSheetState extends ConsumerState<_BookingConfirmSheet> {
   void initState() {
     super.initState();
     final state = ref.read(riderHomeProvider);
-    _passengers = state.passengerCount;
+    _passengers = widget.quote.passengerCount;
     _remaining = widget.quote.remaining;
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) return;
@@ -196,35 +196,12 @@ class _BookingConfirmSheetState extends ConsumerState<_BookingConfirmSheet> {
               ),
               trailing: Icon(Icons.check_circle, color: AppColors.lime),
             ),
-            if (widget.service.isShared) ...[
-              const SizedBox(height: 18),
-              const SectionLabel('Passengers'),
-              Row(
-                children: [
-                  _StepButton(
-                    icon: Icons.remove,
-                    onTap: _passengers > 1
-                        ? () => setState(() => _passengers--)
-                        : null,
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 18),
-                    child: Text('$_passengers', style: text.titleLarge),
-                  ),
-                  _StepButton(
-                    icon: Icons.add,
-                    onTap: _passengers < widget.service.maxPassengers
-                        ? () => setState(() => _passengers++)
-                        : null,
-                  ),
-                  const Spacer(),
-                  Text(
-                    'Max ${widget.service.maxPassengers}',
-                    style: text.bodySmall,
-                  ),
-                ],
-              ),
-            ],
+            const SizedBox(height: 18),
+            const SectionLabel('Passengers'),
+            Text(
+              '$_passengers ${_passengers == 1 ? 'passenger' : 'passengers'}',
+              style: text.titleMedium,
+            ),
             if (_error != null) ...[
               const SizedBox(height: 16),
               InlineError(_error!),
