@@ -17,7 +17,7 @@ class FareQuote {
     required this.timeFare,
     required this.totalFare,
     required this.currencyCode,
-    required this.passengerCount,
+    this.passengerCount = 1,
     required this.expiresAt,
     this.pickupAddress,
     this.dropoffAddress,
