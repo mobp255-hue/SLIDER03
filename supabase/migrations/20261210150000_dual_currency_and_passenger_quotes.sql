@@ -46,7 +46,7 @@ begin
     raise exception 'AUTH_REQUIRED' using errcode = 'insufficient_privilege';
   end if;
 
-  if p_currency_code not in ('USD', 'ZAR') then
+  if p_currency_code is null or p_currency_code not in ('USD', 'ZAR') then
     raise exception 'UNSUPPORTED_CURRENCY' using errcode = 'check_violation';
   end if;
   if p_passenger_count is null or p_passenger_count < 1 or p_passenger_count > 4 then
@@ -180,6 +180,48 @@ begin
   return v_quote;
 end;
 $$;
+
+-- Preserve the original RPC for older app builds, but route it through the
+-- same server-side pricing and passenger-count rules using the area's currency.
+create or replace function public.quote_fare(
+  p_service_id uuid,
+  p_pickup_lat double precision,
+  p_pickup_lng double precision,
+  p_dropoff_lat double precision,
+  p_dropoff_lng double precision,
+  p_pickup_address text default null,
+  p_dropoff_address text default null
+)
+returns public.fare_quotes
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $
+declare
+  v_currency text;
+begin
+  select sa.currency_code into v_currency
+  from public.services s
+  join public.service_areas sa on sa.id = s.service_area_id
+  where s.id = p_service_id;
+
+  if not found then
+    raise exception 'SERVICE_UNAVAILABLE' using errcode = 'no_data_found';
+  end if;
+
+  return public.quote_fare_v2(
+    p_service_id,
+    p_pickup_lat,
+    p_pickup_lng,
+    p_dropoff_lat,
+    p_dropoff_lng,
+    p_pickup_address,
+    p_dropoff_address,
+    1,
+    v_currency
+  );
+end;
+$;
 
 revoke all on function public.quote_fare_v2(uuid, double precision, double precision, double precision, double precision, text, text, integer, text) from public, anon;
 grant execute on function public.quote_fare_v2(uuid, double precision, double precision, double precision, double precision, text, text, integer, text) to authenticated;
