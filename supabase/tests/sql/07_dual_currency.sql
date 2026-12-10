@@ -64,6 +64,7 @@ from public.quote_fare_v2(
   -22.2167, 30.0000, -22.2100, 30.0100,
   null, null, 1, 'USD'
 ) \gset
+select tests.assert_true(:'usd_solo_total'::numeric = 2.29, 'solo local fare converts to USD 2.29');
 select id as usd_booking_id
 from public.create_booking(:'usd_booking_quote_id'::uuid, 'cash', 1) \gset
 
