@@ -174,7 +174,10 @@ class RiderHomeController extends StateNotifier<HomeState> {
 
   void setCurrencyCode(String currencyCode) {
     final next = currencyCode.toUpperCase();
-    if (!const {'USD', 'ZAR'}.contains(next) || next == state.currencyCode) return;
+    if (!const {'USD', 'ZAR'}.contains(next) ||
+        next == state.currencyCode) {
+      return;
+    }
     state = state.copyWith(currencyCode: next, quotes: const {});
     if (state.dropoff != null) unawaited(refreshQuotes());
   }
