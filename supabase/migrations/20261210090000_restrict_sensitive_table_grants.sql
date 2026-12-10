@@ -15,7 +15,7 @@ REVOKE ALL PRIVILEGES ON TABLE
   public.user_roles
 FROM anon;
 
-REVOKE TRUNCATE, REFERENCES, TRIGGER, MAINTAIN
+REVOKE TRUNCATE, REFERENCES, TRIGGER
 ON TABLE
   public.bookings,
   public.booking_events,
