@@ -1,0 +1,74 @@
+\set ON_ERROR_STOP on
+set client_min_messages to notice;
+
+-- =============================================================================
+-- 07 — USD/ZAR fare selection and passenger-aware CHIPI pricing
+-- =============================================================================
+
+set role authenticated;
+select set_config('test.uid', '11111111-1111-1111-1111-111111111111', false);
+
+select total_fare, currency_code, pricing_snapshot
+from public.quote_fare_v2(
+  (select id from public.services where code = 'chipi_shared'),
+  -22.2167, 30.0000, -22.2100, 30.0100,
+  null, null, 1, 'USD'
+) \gset usd1_
+
+select total_fare, currency_code, pricing_snapshot
+from public.quote_fare_v2(
+  (select id from public.services where code = 'chipi_shared'),
+  -22.2167, 30.0000, -22.2100, 30.0100,
+  null, null, 1, 'ZAR'
+) \gset zar1_
+
+select tests.assert_true(:'usd1_currency_code' = 'USD', 'rider can request a USD fare');
+select tests.assert_true(:'zar1_currency_code' = 'ZAR', 'rider can request a ZAR fare');
+select tests.assert_true(
+  (:'usd1_pricing_snapshot'::jsonb->>'per_km_rate')::numeric = 0.20,
+  'one CHIPI passenger uses USD 0.20 per passenger/km');
+select tests.assert_true(
+  (:'zar1_pricing_snapshot'::jsonb->>'per_km_rate')::numeric = 3.49,
+  'one CHIPI passenger uses the converted R3.49 per passenger/km');
+
+select total_fare, pricing_snapshot
+from public.quote_fare_v2(
+  (select id from public.services where code = 'chipi_shared'),
+  -22.2167, 30.0000, -22.2100, 30.0100,
+  null, null, 2, 'USD'
+) \gset usd2_
+
+select tests.assert_true(
+  (:'usd2_pricing_snapshot'::jsonb->>'per_km_rate')::numeric = 0.18,
+  'two CHIPI passengers use USD 0.18 per passenger/km');
+select tests.assert_true(
+  :'usd2_total_fare'::numeric >= 1.50,
+  'two CHIPI passengers receive the USD 0.75 minimum per passenger');
+
+-- A passenger count cannot be changed after the quote is calculated.
+select id as mismatch_quote_id
+from public.quote_fare_v2(
+  (select id from public.services where code = 'chipi_shared'),
+  -22.2167, 30.0000, -22.2100, 30.0100,
+  null, null, 2, 'USD'
+) \gset
+select tests.assert_raises(
+  format('select public.create_booking(%L, ''cash'', 1)', :'mismatch_quote_id'),
+  '23514',
+  'booking passenger count must match the quoted passenger count');
+
+-- The selected currency is stored on the booking, not just shown in the UI.
+select id as usd_booking_quote_id
+from public.quote_fare_v2(
+  (select id from public.services where code = 'solo_local'),
+  -22.2167, 30.0000, -22.2100, 30.0100,
+  null, null, 1, 'USD'
+) \gset
+select id as usd_booking_id
+from public.create_booking(:'usd_booking_quote_id'::uuid, 'cash', 1) \gset
+
+select tests.assert_true(
+  (select currency_code = 'USD' from public.bookings where id = :'usd_booking_id'),
+  'booking persists the rider-selected USD currency');
+
+reset role;
