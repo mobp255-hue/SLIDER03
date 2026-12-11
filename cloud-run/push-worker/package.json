@@ -1,12 +1,13 @@
 {
-  "name": "slide-cloud-run-push-worker",
+  "name": "slide-fcm-push-worker",
   "version": "1.0.0",
   "private": true,
-  "description": "SLIDE FCM dispatcher using Cloud Run service identity and the Supabase push queue",
+  "description": "One-shot FCM dispatcher for GitHub Actions using Google Workload Identity Federation",
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
-    "check": "node --check index.js"
+    "check": "node --check index.js",
+    "dispatch": "SLIDE_PUSH_WORKER_MODE=once node index.js"
   },
   "engines": {
     "node": ">=22"
