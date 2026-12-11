@@ -16,7 +16,6 @@ import '../../features/auth/state/auth_state.dart';
 import '../../features/driver/presentation/driver_onboarding_screen.dart';
 import '../../features/driver/presentation/driver_shell.dart';
 import '../../features/rider/presentation/rider_shell.dart';
-import '../../features/setup/presentation/setup_screen.dart';
 import '../../features/shared/presentation/notifications_screen.dart';
 import '../../features/shared/presentation/safety_screen.dart';
 import '../config/app_config.dart';
@@ -36,10 +35,6 @@ final routerProvider = Provider<GoRouter>((ref) {
         return '/update-password';
       }
 
-      if (!AppConfig.isConfigured) {
-        return location == '/setup' ? null : '/setup';
-      }
-
       final authUser = Supabase.instance.client.auth.currentUser;
       final signedIn = authUser != null &&
           Supabase.instance.client.auth.currentSession != null;
@@ -51,7 +46,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       };
 
       if (!signedIn) {
-        if (authRoutes.contains(location) || location == '/setup') return null;
+        if (authRoutes.contains(location)) return null;
         return '/welcome';
       }
 
@@ -62,10 +57,6 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/',
         builder: (context, state) => const RoleHome(),
-      ),
-      GoRoute(
-        path: '/setup',
-        builder: (context, state) => const SetupScreen(),
       ),
       GoRoute(
         path: '/welcome',
