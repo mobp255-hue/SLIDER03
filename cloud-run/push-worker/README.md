@@ -40,7 +40,7 @@ The deployed Cloud Run endpoint is reachable over HTTPS because Supabase pg_net 
 
 ## Supabase schedule
 
-After deployment, store the same worker secret in Supabase Vault under `slide_push_worker_secret`. Use the exact Cloud Run URL printed by the deploy script:
+After deployment, store the same worker secret in Supabase Vault under `slide_push_worker_secret` by running this from the worker directory. The script reads the secret file without displaying its contents and safely creates or updates the Vault entry:\n\n```bash\nbash configure-vault.sh\n```\n\nUse the exact Cloud Run URL printed by the deploy script:
 
 ```sql
 select cron.schedule(
