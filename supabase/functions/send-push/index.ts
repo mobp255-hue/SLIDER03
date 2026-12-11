@@ -98,7 +98,6 @@ Deno.serve(async (req) => {
       continue;
     }
 
-    let successCount = 0;
     let transientErrors: string[] = [];
     for (const token of tokens) {
       const response = await fetch(
@@ -123,7 +122,7 @@ Deno.serve(async (req) => {
           }),
         },
       );
-      if (response.ok) { successCount++; continue; }
+      if (response.ok) continue;
       const errText = await response.text();
       let errCode = "";
       try {
