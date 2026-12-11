@@ -16,7 +16,7 @@ Required environment variables:
 - `SUPABASE_SERVICE_ROLE_KEY`: Supabase server-side service-role key, supplied from Google Secret Manager.
 - `SLIDE_PUSH_WORKER_SECRET`: long random secret shared with Supabase Vault.
 
-The service exposes `GET /healthz` and `POST /dispatch`. The dispatch endpoint checks the `x-slide-push-secret` header using a constant-time comparison. Cloud Run must allow the Supabase pg_net caller to reach the endpoint; the shared secret is mandatory for dispatch.
+The service exposes `GET /healthz` and `POST /dispatch`. The dispatch endpoint checks the `x-slide-push-secret` header using a constant-time comparison. The HTTP endpoint must be reachable from Supabase pg_net; the shared secret is mandatory for dispatch.
 
 ## Deploy from Codespaces
 
@@ -54,7 +54,7 @@ gcloud secrets add-iam-policy-binding slide-push-worker-secret \
   --role="roles/secretmanager.secretAccessor"
 ```
 
-Deploy (public Cloud Run ingress is required for Supabase pg_net; the application-level random secret protects the dispatch route):
+Deploy. Supabase pg_net cannot mint a Google-signed Cloud Run identity token, so the service is reachable over HTTPS without Cloud Run IAM invocation authentication; the random shared secret is mandatory for the dispatch route:
 
 ```bash
 gcloud run deploy slide-push-worker \
@@ -63,13 +63,13 @@ gcloud run deploy slide-push-worker \
   --service-account slide-fcm-sender@slider-827c3.iam.gserviceaccount.com \
   --set-env-vars SUPABASE_URL=https://uhqjqtgqtbmvklcmnfeo.supabase.co \
   --set-secrets SUPABASE_SERVICE_ROLE_KEY=slide-supabase-service-role:latest,SLIDE_PUSH_WORKER_SECRET=slide-push-worker-secret:latest \
-  --allow-unauthenticated \
+  --no-invoker-iam-check \
   --min 0 --max 2 --concurrency 1 --timeout 300
 
 gcloud run services describe slide-push-worker --region us-central1 --format='value(status.url)'
 ```
 
-If an organization policy blocks public Cloud Run invocations, do not weaken the organization-wide policy. Stop and arrange a project-level exception or use an authenticated relay architecture.
+If organization policy prevents disabling the invoker check, stop and arrange a project-level exception or use an authenticated relay architecture. Do not weaken an organization-wide policy.
 
 ## Supabase schedule
 
