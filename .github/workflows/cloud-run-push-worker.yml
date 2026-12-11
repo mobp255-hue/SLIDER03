@@ -30,4 +30,4 @@ jobs:
           cache-dependency-path: cloud-run/push-worker/package.json
       - run: npm install --ignore-scripts
       - run: npm run check
-      - run: bash -n deploy.sh configure-vault.sh
+      - run: bash -n deploy.sh configure-vault.sh setup-workload-identity.sh
