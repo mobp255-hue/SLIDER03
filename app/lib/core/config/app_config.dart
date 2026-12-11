@@ -1,17 +1,9 @@
-import 'package:shared_preferences/shared_preferences.dart';
-
-/// Compile-time configuration.
+/// Compile-time application configuration.
 ///
-/// Every value is supplied with `--dart-define` so that no secret is ever
-/// committed. The anon key is safe to ship in a client; the service-role key is
-/// never used by this app.
+/// Supabase's public client key is embedded by the build pipeline. Never put
+/// the service-role key in this application.
 class AppConfig {
   const AppConfig._();
-
-  static const _urlKey = 'slide.supabase.url';
-  static const _anonKey = 'slide.supabase.anon_key';
-  static String _runtimeUrl = '';
-  static String _runtimeKey = '';
 
   static const String environment =
       String.fromEnvironment('APP_ENV', defaultValue: 'development');
@@ -21,8 +13,7 @@ class AppConfig {
       String.fromEnvironment('SUPABASE_ANON_KEY');
 
   /// Optional. When set with MAP_PROVIDER=google the map layer uses the Google
-  /// Maps raster endpoint; otherwise OpenStreetMap tiles are used. Fare,
-  /// dispatch and tracking logic is provider-independent.
+  /// Maps raster endpoint; otherwise OpenStreetMap tiles are used.
   static const String googleMapsApiKey =
       String.fromEnvironment('GOOGLE_MAPS_API_KEY');
 
@@ -43,40 +34,15 @@ class AppConfig {
   static const double defaultLat = -22.2167;
   static const double defaultLng = 30.0000;
 
-  /// Compile-time values win; a runtime override saved from the setup screen is
-  /// used for local development and demo builds.
-  static String get url =>
-      supabaseUrl.trim().isNotEmpty ? supabaseUrl.trim() : _runtimeUrl;
+  static String get url => supabaseUrl.trim();
+  static String get anonKey => supabaseAnonKey.trim();
 
-  static String get anonKey =>
-      supabaseAnonKey.trim().isNotEmpty ? supabaseAnonKey.trim() : _runtimeKey;
-
-  static bool get isConfigured => url.isNotEmpty && anonKey.isNotEmpty;
-
-  static Future<void> loadOverrides() async {
-    final prefs = await SharedPreferences.getInstance();
-    _runtimeUrl = prefs.getString(_urlKey) ?? '';
-    _runtimeKey = prefs.getString(_anonKey) ?? '';
-  }
-
-  static Future<void> saveOverrides({
-    required String url,
-    required String anonKey,
-  }) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_urlKey, url.trim());
-    await prefs.setString(_anonKey, anonKey.trim());
-    _runtimeUrl = url.trim();
-    _runtimeKey = anonKey.trim();
-  }
-
-  static Future<void> clearOverrides() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(_urlKey);
-    await prefs.remove(_anonKey);
-    _runtimeUrl = '';
-    _runtimeKey = '';
-  }
+  /// A missing/invalid build configuration is a release/build error, never a
+  /// reason to ask a rider or driver to configure backend credentials.
+  static bool get isConfigured =>
+      url.startsWith('https://') &&
+      url.contains('.supabase.') &&
+      anonKey.isNotEmpty;
 
   static bool get isProduction => environment == 'production';
 
