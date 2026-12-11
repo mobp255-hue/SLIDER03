@@ -42,7 +42,7 @@ SELECT tests.assert_true(
     (
         SELECT count(*) = 1
         FROM public.user_device_tokens
-        WHERE user_id = auth.uid()
+        WHERE user_id = '11111111-1111-1111-1111-111111111111'::uuid
           AND token = 'slide-test-own-device-token'
     ),
     'user can register their own device token'
@@ -86,14 +86,14 @@ END;
 $$;
 
 DELETE FROM public.user_device_tokens
-WHERE user_id = auth.uid()
+WHERE user_id = '11111111-1111-1111-1111-111111111111'::uuid
   AND token = 'slide-test-own-device-token';
 
 SELECT tests.assert_true(
     NOT EXISTS (
         SELECT 1
         FROM public.user_device_tokens
-        WHERE user_id = auth.uid()
+        WHERE user_id = '11111111-1111-1111-1111-111111111111'::uuid
           AND token = 'slide-test-own-device-token'
     ),
     'user can remove their own device token'
