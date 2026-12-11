@@ -10,7 +10,8 @@ const MAX_BATCH = 25;
 const MAX_ATTEMPTS = 8;
 const FCM_SCOPE = "https://www.googleapis.com/auth/firebase.messaging";
 
-const requiredEnv = ["SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY", "SLIDE_PUSH_WORKER_SECRET"];
+const onceMode = process.env.SLIDE_PUSH_WORKER_MODE === "once";
+const requiredEnv = ["SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY", ...(onceMode ? [] : ["SLIDE_PUSH_WORKER_SECRET"])];
 for (const key of requiredEnv) {
   if (!process.env[key]) {
     console.error(`Missing required environment variable: ${key}`);
@@ -153,6 +154,17 @@ async function readBody(req) {
   }
 }
 
+if (onceMode) {
+  dispatch()
+    .then((result) => {
+      console.log(JSON.stringify(result));
+      process.exitCode = 0;
+    })
+    .catch((error) => {
+      console.error("Push dispatch failed:", error);
+      process.exitCode = 1;
+    });
+} else {
 const server = http.createServer(async (req, res) => {
   res.setHeader("content-type", "application/json; charset=utf-8");
 
@@ -183,3 +195,4 @@ const port = Number(process.env.PORT || 8080);
 server.listen(port, "0.0.0.0", () => {
   console.log(`SLIDE push worker listening on port ${port}`);
 });
+}
