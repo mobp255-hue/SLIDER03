@@ -110,12 +110,13 @@ Deno.serve(async (req) => {
               token,
               notification: { title: job.title, body: job.body ?? "" },
               data: {
-                notification_id: job.notification_id,
-                notification_type: job.notification_type,
-                route: "notifications",
                 ...Object.fromEntries(Object.entries(job.data ?? {}).map(([k, v]) => [
                   k, typeof v === "string" ? v : JSON.stringify(v),
                 ])),
+                // Keep routing metadata authoritative; job.data cannot override it.
+                notification_id: job.notification_id,
+                notification_type: job.notification_type,
+                route: "notifications",
               },
               android: { priority: "HIGH", notification: { channel_id: "slide_ride_updates" } },
             },
