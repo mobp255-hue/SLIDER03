@@ -1,0 +1,33 @@
+name: Cloud Run Push Worker CI
+
+on:
+  pull_request:
+    branches: [build/slide-platform]
+    paths:
+      - "cloud-run/push-worker/**"
+      - ".github/workflows/cloud-run-push-worker.yml"
+  push:
+    branches: [build/slide-platform]
+    paths:
+      - "cloud-run/push-worker/**"
+      - ".github/workflows/cloud-run-push-worker.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cloud-run/push-worker
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: cloud-run/push-worker/package.json
+      - run: npm install --ignore-scripts
+      - run: npm run check
+      - run: bash -n deploy.sh configure-vault.sh
