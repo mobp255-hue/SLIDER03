@@ -94,13 +94,21 @@ LANGUAGE plpgsql SECURITY DEFINER
 SET search_path = public, pg_temp
 AS $$
 BEGIN
+  UPDATE public.push_notification_jobs
+     SET status = 'failed', locked_at = NULL,
+         last_error = 'Worker lease expired after final attempt', updated_at = now()
+   WHERE status = 'processing'
+     AND locked_at < now() - interval '2 minutes'
+     AND attempt_count >= 8;
+
   RETURN QUERY
   WITH picked AS (
     SELECT j.id
     FROM public.push_notification_jobs j
     WHERE (
-      (j.status IN ('pending','failed') AND j.next_attempt_at <= now())
-      OR (j.status = 'processing' AND j.locked_at < now() - interval '2 minutes')
+      (j.status IN ('pending','failed') AND j.attempt_count < 8 AND j.next_attempt_at <= now())
+      OR (j.status = 'processing' AND j.attempt_count < 8
+          AND j.locked_at < now() - interval '2 minutes')
     )
     ORDER BY j.created_at
     FOR UPDATE SKIP LOCKED
