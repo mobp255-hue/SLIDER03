@@ -150,6 +150,21 @@ select tests.assert_raises(
   '23505',
   'a consumed quote cannot be reused');
 
+-- Push queue receives booking and driver-offer notifications without changing dispatch.
+reset role;
+select tests.assert_true(
+  (select count(*) from public.notifications n
+   join public.push_notification_jobs j on j.notification_id = n.id
+   where n.user_id = '11111111-1111-1111-1111-111111111111'
+     and n.type = 'booking_created') = 1,
+  'booking confirmation is queued for push delivery');
+select tests.assert_true(
+  (select count(*) from public.notifications n
+   join public.push_notification_jobs j on j.notification_id = n.id
+   where n.user_id = '22222222-2222-2222-2222-222222222221'
+     and n.type = 'driver_offer') = 1,
+  'driver offer is notified and queued for push delivery');
+
 -- ---------------------------------------------------------------------------
 -- Driver accepts; assignment is atomic
 -- ---------------------------------------------------------------------------
