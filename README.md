@@ -99,9 +99,11 @@ flutter run \
   --dart-define=SUPABASE_ANON_KEY=<anon-key>
 ```
 
-Without those defines the app opens a setup screen where the URL and anon key
-can be entered for local testing. The anon key is a public client credential;
-the service-role key is never used by the app.
+The app has no customer-facing backend setup screen. Both values must be supplied
+at build time; if they are missing, startup shows a service-unavailable message.
+For GitHub Actions builds, add `SUPABASE_URL` and `SUPABASE_ANON_KEY` as repository
+Actions secrets. The anon/publishable key is a public client credential; the
+service-role key is never used by the app.
 
 ### 3. Tests
 
