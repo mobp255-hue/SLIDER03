@@ -97,6 +97,19 @@ jobs:
         run: flutter pub get
       - name: Generate Android and iOS launcher icons
         run: dart run flutter_launcher_icons
+      - name: Validate embedded Supabase configuration
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "::error::SUPABASE_URL and SUPABASE_ANON_KEY must be configured as GitHub Actions repository secrets."
+            exit 1
+          fi
+          case "$SUPABASE_URL" in
+            https://*.supabase.co) ;;
+            *) echo "::error::SUPABASE_URL must be the HTTPS URL of the SLIDE Supabase project."; exit 1 ;;
+          esac
       - name: Build debug APK
         run: |
           flutter build apk --debug \
@@ -127,6 +140,19 @@ jobs:
           cache: true
       - name: Install dependencies
         run: flutter pub get
+      - name: Validate embedded Supabase configuration
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "::error::SUPABASE_URL and SUPABASE_ANON_KEY must be configured as GitHub Actions repository secrets."
+            exit 1
+          fi
+          case "$SUPABASE_URL" in
+            https://*.supabase.co) ;;
+            *) echo "::error::SUPABASE_URL must be the HTTPS URL of the SLIDE Supabase project."; exit 1 ;;
+          esac
       - name: Build web
         run: |
           flutter build web --release \
@@ -196,6 +222,19 @@ jobs:
           keyAlias=$KEY_ALIAS
           keyPassword=$KEY_PASSWORD
           PROPS
+      - name: Validate embedded Supabase configuration
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "::error::SUPABASE_URL and SUPABASE_ANON_KEY must be configured as GitHub Actions repository secrets."
+            exit 1
+          fi
+          case "$SUPABASE_URL" in
+            https://*.supabase.co) ;;
+            *) echo "::error::SUPABASE_URL must be the HTTPS URL of the SLIDE Supabase project."; exit 1 ;;
+          esac
       - name: Build app bundle
         run: |
           flutter build appbundle --release \
