@@ -80,7 +80,8 @@ class AuthRepository {
   Future<void> updatePassword(String password) async {
     // Supabase only permits updateUser when the reset link has established an
     // authenticated recovery session on this device.
-    if (_client.auth.currentSession == null || _client.auth.currentUser == null) {
+    if (_client.auth.currentSession == null ||
+        _client.auth.currentUser == null) {
       throw const AppFailure(
         'Your password reset session is missing. Request a new reset link and '
         'open it on the same device where you requested it.',
