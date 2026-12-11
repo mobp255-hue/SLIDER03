@@ -251,8 +251,8 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-  ios-simulator:
-    name: iOS simulator build (unsigned)
+  ios-device:
+    name: iOS device build (unsigned; signing required for installation)
     needs: quality
     runs-on: macos-latest
     defaults:
@@ -280,16 +280,19 @@ jobs:
             https://*.supabase.co) ;;
             *) echo "::error::SUPABASE_URL must be the HTTPS URL of the SLIDE Supabase project."; exit 1 ;;
           esac
-      - name: Build iOS simulator app without signing
+      - name: Build iOS device app without signing
         run: |
-          flutter build ios --simulator --no-codesign \\
-            --dart-define=APP_ENV=development \\
-            --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} \\
-            --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}
-      - name: Upload simulator app
+          flutter build ios --release --no-codesign \
+            --dart-define=APP_ENV=production \
+            --dart-define=SUPABASE_URL="$SUPABASE_URL" \
+            --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY"
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+      - name: Upload iOS device app
         uses: actions/upload-artifact@v4
         with:
-          name: slide-ios-simulator-app
-          path: app/build/ios/iphonesimulator/Runner.app
+          name: slide-ios-device-app-unsigned
+          path: app/build/ios/iphoneos/Runner.app
           if-no-files-found: error
           retention-days: 14
