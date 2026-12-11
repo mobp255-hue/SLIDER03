@@ -60,7 +60,11 @@ BEGIN
   FROM public.driver_profiles dp
   WHERE dp.id = NEW.driver_id;
 
-  SELECT b, s.name INTO v_booking, v_service_name
+  SELECT b.* INTO v_booking
+  FROM public.bookings b
+  WHERE b.id = NEW.booking_id;
+
+  SELECT s.name INTO v_service_name
   FROM public.bookings b
   JOIN public.services s ON s.id = b.service_id
   WHERE b.id = NEW.booking_id;
