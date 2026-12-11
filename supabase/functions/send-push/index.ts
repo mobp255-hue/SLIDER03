@@ -142,7 +142,7 @@ Deno.serve(async (req) => {
       }
     }
 
-    if (successCount > 0) {
+    if (transientErrors.length === 0) {
       await db.rpc("finish_slide_push_job", {
         p_job_id: job.id, p_status: "sent", p_error: null,
         p_retry_seconds: 0, p_max_attempts: MAX_ATTEMPTS,
