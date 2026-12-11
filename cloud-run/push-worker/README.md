@@ -20,60 +20,27 @@ The service exposes `GET /healthz` and `POST /dispatch`. The dispatch endpoint c
 
 ## Deploy from Codespaces
 
-Run from this directory after authenticating the Google Cloud CLI:
+Prerequisites:
+- Google Cloud CLI installed and authenticated with an account that can enable APIs, create service accounts/secrets, grant IAM roles, and deploy Cloud Run.
+- Billing enabled for Google Cloud project `slider-827c3`. Cloud Run has a no-cost usage allowance, but the project still needs an active billing account.
+- Firebase Cloud Messaging API enabled for the same project.
+
+From Codespaces:
 
 ```bash
-gcloud config set project slider-827c3
-gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com secretmanager.googleapis.com iam.googleapis.com fcm.googleapis.com
-gcloud iam service-accounts create slide-fcm-sender --display-name="SLIDE FCM sender"
-gcloud projects add-iam-policy-binding slider-827c3 \
-  --member="serviceAccount:slide-fcm-sender@slider-827c3.iam.gserviceaccount.com" \
-  --role="roles/firebasecloudmessaging.admin"
+cd /workspaces/SLIDER03/cloud-run/push-worker
+bash deploy.sh
 ```
 
-Create Secret Manager secrets without putting values in shell history:
+The script enables required APIs, creates the runtime service account if missing, grants the Firebase Cloud Messaging API Admin role, prompts privately for the Supabase service-role key, generates and stores a random worker secret, grants Secret Manager access, and deploys the service. It does not create or require a service-account private key.
 
-```bash
-read -rsp "Supabase service-role key: " SUPABASE_SERVICE_ROLE_KEY; echo
-printf '%s' "$SUPABASE_SERVICE_ROLE_KEY" | gcloud secrets create slide-supabase-service-role --data-file=- 2>/dev/null || printf '%s' "$SUPABASE_SERVICE_ROLE_KEY" | gcloud secrets versions add slide-supabase-service-role --data-file=-
-unset SUPABASE_SERVICE_ROLE_KEY
+The script stores the shared worker secret locally at `~/.config/slide/slide-push-worker-secret` with owner-only permissions. Keep it private; the next step is to place the same value in Supabase Vault.
 
-read -rsp "SLIDE push worker secret: " SLIDE_PUSH_WORKER_SECRET; echo
-printf '%s' "$SLIDE_PUSH_WORKER_SECRET" | gcloud secrets create slide-push-worker-secret --data-file=- 2>/dev/null || printf '%s' "$SLIDE_PUSH_WORKER_SECRET" | gcloud secrets versions add slide-push-worker-secret --data-file=-
-unset SLIDE_PUSH_WORKER_SECRET
-```
-
-Grant the runtime identity access to those two secrets:
-
-```bash
-gcloud secrets add-iam-policy-binding slide-supabase-service-role \
-  --member="serviceAccount:slide-fcm-sender@slider-827c3.iam.gserviceaccount.com" \
-  --role="roles/secretmanager.secretAccessor"
-gcloud secrets add-iam-policy-binding slide-push-worker-secret \
-  --member="serviceAccount:slide-fcm-sender@slider-827c3.iam.gserviceaccount.com" \
-  --role="roles/secretmanager.secretAccessor"
-```
-
-Deploy. Supabase pg_net cannot mint a Google-signed Cloud Run identity token, so the service is reachable over HTTPS without Cloud Run IAM invocation authentication; the random shared secret is mandatory for the dispatch route:
-
-```bash
-gcloud run deploy slide-push-worker \
-  --source . \
-  --region us-central1 \
-  --service-account slide-fcm-sender@slider-827c3.iam.gserviceaccount.com \
-  --set-env-vars SUPABASE_URL=https://uhqjqtgqtbmvklcmnfeo.supabase.co \
-  --set-secrets SUPABASE_SERVICE_ROLE_KEY=slide-supabase-service-role:latest,SLIDE_PUSH_WORKER_SECRET=slide-push-worker-secret:latest \
-  --no-invoker-iam-check \
-  --min 0 --max 2 --concurrency 1 --timeout 300
-
-gcloud run services describe slide-push-worker --region us-central1 --format='value(status.url)'
-```
-
-If organization policy prevents disabling the invoker check, stop and arrange a project-level exception or use an authenticated relay architecture. Do not weaken an organization-wide policy.
+The deployed Cloud Run endpoint is reachable over HTTPS because Supabase pg_net cannot mint a Google-signed Cloud Run identity token. Cloud Run invocation IAM is therefore disabled for this service, but the dispatch route rejects every request without the high-entropy `x-slide-push-secret` header. If organization policy prevents this configuration, stop and arrange a project-level exception or use an authenticated relay architecture. Do not weaken an organization-wide policy.
 
 ## Supabase schedule
 
-Store the same worker secret in Supabase Vault under `slide_push_worker_secret`. Then schedule this job (replace the URL with the exact Cloud Run URL returned after deployment):
+After deployment, store the same worker secret in Supabase Vault under `slide_push_worker_secret`. Use the exact Cloud Run URL printed by the deploy script:
 
 ```sql
 select cron.schedule(
