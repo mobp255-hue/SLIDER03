@@ -1,33 +1,36 @@
 # SLIDE push delivery (FCM)
 
-Production push delivery now uses **Google Cloud Run**, not the Supabase Edge Function sender. The migration already deployed to Supabase remains unchanged.
+The selected no-card pilot architecture uses **GitHub Actions + Google Workload Identity Federation** to send FCM HTTP v1 messages. It does not deploy Cloud Run or require a service-account private key.
 
-Implementation and deployment instructions:
-- `cloud-run/push-worker/README.md`
-- Worker source: `cloud-run/push-worker/index.js`
+Implementation:
+- Worker: `cloud-run/push-worker/index.js`
+- GitHub workflow: `.github/workflows/slide-push-worker.yml`
+- Google federation setup: `cloud-run/push-worker/setup-workload-identity.sh`
+- Supabase Cron setup: `supabase/scripts/configure_slide_github_push_cron.sql`
+- Full operator guide: `cloud-run/push-worker/README.md`
 
-## Preserved Supabase behavior
+## Preserved Supabase and Flutter behavior
 
-- Every inserted `public.notifications` row is queued by the existing database trigger.
+- Every inserted `public.notifications` row is enqueued by the existing DB trigger.
 - Driver-offer notifications continue to be created by the existing assignment trigger.
-- Cloud Run calls the existing service-role-only `claim_slide_push_jobs` and `finish_slide_push_job` RPCs.
+- The worker calls the service-role-only `claim_slide_push_jobs` and `finish_slide_push_job` RPCs.
 - Queue claims remain atomic; stale leases are reclaimed after two minutes.
 - Retry/backoff remains bounded to eight attempts.
 - Device tokens are removed only after FCM explicitly reports `UNREGISTERED`.
-- Flutter FCM registration and the Android `slide_ride_updates` channel are unchanged.
+- Flutter FCM registration and Android channel `slide_ride_updates` are unchanged.
 
-## Authentication change
+## Runtime and authentication
 
-The Cloud Run worker uses Application Default Credentials from its attached Google service identity to send FCM HTTP v1 messages. No downloaded Firebase service-account private key is required. The Supabase service-role key and a random worker shared secret are stored in Google Secret Manager; the same worker secret is stored in Supabase Vault for the scheduled pg_net call.
+Supabase Cron dispatches the GitHub Actions workflow. GitHub OIDC and Google Workload Identity Federation provide short-lived Google credentials to the worker. The Supabase service-role key is stored as a GitHub Actions repository secret; the GitHub fine-grained Actions-write token is stored in Supabase Vault.
 
-Do not deploy `supabase/functions/send-push` for the Cloud Run architecture. It is retained as historical implementation/reference code only.
+The old Cloud Run deployment files remain for reference only and must not be used for this no-billing setup. Do not deploy `supabase/functions/send-push` for this architecture.
 
 ## Production acceptance checks
 
-1. Cloud Run `GET /healthz` returns HTTP 200.
-2. Calling `POST /dispatch` without the shared secret returns HTTP 401.
-3. Supabase Cron calls the Cloud Run `/dispatch` endpoint every minute.
-4. A notification for a controlled test account is claimed and marked `sent` or `skipped`.
-5. A physical Android test device receives the notification.
+1. The GitHub Actions worker authenticates via OIDC without a JSON key.
+2. Supabase Cron successfully dispatches the workflow.
+3. A controlled test notification is claimed and marked `sent` or `skipped`.
+4. A physical Android test device receives the notification.
+5. Retry and invalid-token cleanup behavior is verified.
 
-CI success or a healthy endpoint alone does not prove push delivery.
+GitHub-hosted execution introduces queue/startup latency and is not a hard real-time delivery guarantee. Keep this limitation in mind for live driver offers.

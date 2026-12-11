@@ -1,0 +1,45 @@
+name: SLIDE FCM Push Worker
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: slide-fcm-push-worker
+  cancel-in-progress: false
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out SLIDE worker
+        uses: actions/checkout@v4
+        with:
+          ref: build/slide-platform
+
+      - name: Authenticate to Google without a service-account key
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install worker dependencies
+        working-directory: cloud-run/push-worker
+        run: npm install --ignore-scripts
+
+      - name: Process one batch of queued notifications
+        working-directory: cloud-run/push-worker
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SLIDE_PUSH_WORKER_MODE: once
+        run: npm run dispatch
