@@ -1,12 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/services/notification_service.dart';
 import '../../../core/models/profile.dart';
 import '../../../core/supabase/supabase_providers.dart';
 import '../data/auth_repository.dart';
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
-  return AuthRepository(ref.watch(supabaseProvider));
+  return AuthRepository(
+    ref.watch(supabaseProvider),
+    pushNotifications: ref.watch(pushNotificationProvider),
+  );
 });
 
 class SessionInfo {

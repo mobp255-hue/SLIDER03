@@ -3,10 +3,25 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/models/profile.dart';
 import '../../../core/utils/failures.dart';
 
+import '../../../core/services/notification_service.dart';
+
 class AuthRepository {
-  AuthRepository(this._client);
+  AuthRepository(
+    this._client, {
+    PushNotificationService? pushNotifications,
+  }) : _pushNotifications = pushNotifications;
+
+  final PushNotificationService? _pushNotifications;
 
   final SupabaseClient _client;
+
+  Future<void> _unregisterPushDevice() async {
+    try {
+      await _pushNotifications?.unregisterDevice();
+    } catch (_) {
+      // Push cleanup must never prevent account sign-out.
+    }
+  }
 
   Session? get session => _client.auth.currentSession;
   User? get user => _client.auth.currentUser;
@@ -65,6 +80,7 @@ class AuthRepository {
   Future<void> updatePassword(String password) async {
     try {
       await _client.auth.updateUser(UserAttributes(password: password));
+      await _unregisterPushDevice();
       await _client.auth.signOut();
     } catch (e) {
       throw AppFailure.from(e);
@@ -73,6 +89,7 @@ class AuthRepository {
 
   Future<void> signOut() async {
     try {
+      await _unregisterPushDevice();
       await _client.auth.signOut();
     } catch (e) {
       throw AppFailure.from(e);
@@ -140,6 +157,7 @@ class AuthRepository {
   /// tombstone for financial and legal records.
   Future<void> requestAccountDeletion() async {
     try {
+      await _unregisterPushDevice();
       await _client.rpc<void>('request_account_deletion');
       await _client.auth.signOut();
     } catch (e) {
