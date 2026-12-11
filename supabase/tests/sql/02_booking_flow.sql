@@ -246,6 +246,17 @@ select tests.assert_raises(
 select (public.complete_trip(:'b_id'::uuid, 40)).status as completed_status \gset
 select tests.assert_true(:'completed_status' = 'completed', 'trip completes');
 
+-- Trip lifecycle notifications are also queued for the rider.
+reset role;
+select tests.assert_true(
+  (select count(*) from public.notifications n
+   join public.push_notification_jobs j on j.notification_id = n.id
+   where n.user_id = '11111111-1111-1111-1111-111111111111'
+     and n.type in ('driver_arrived','trip_started','trip_completed')) = 3,
+  'arrival, trip-start and trip-complete events are queued for push delivery');
+set role authenticated;
+select set_config('test.uid', '22222222-2222-2222-2222-222222222221', false);
+
 -- ---------------------------------------------------------------------------
 -- Money: cash payment and earnings ledger
 -- ---------------------------------------------------------------------------
