@@ -1,3 +1,5 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
+
 /// A user-facing failure with a stable code and a readable message.
 class AppFailure implements Exception {
   const AppFailure(this.message, {this.code, this.cause});
@@ -12,6 +14,39 @@ class AppFailure implements Exception {
   /// Maps backend and network errors to messages a rider or driver can act on.
   static AppFailure from(Object error) {
     final raw = error.toString();
+
+    if (error is AuthException) {
+      final message = error.message.trim();
+      final lower = message.toLowerCase();
+      if (lower.contains('session missing') ||
+          lower.contains('no current session') ||
+          lower.contains('not authenticated')) {
+        return AppFailure(
+          'Your password reset session is missing. Request a new reset link '
+          'and open it on the same device where you requested it.',
+          code: 'PASSWORD_RECOVERY_SESSION_MISSING',
+          cause: error,
+        );
+      }
+      if (lower.contains('expired') ||
+          lower.contains('invalid') ||
+          lower.contains('otp') ||
+          lower.contains('token')) {
+        return AppFailure(
+          'This password reset link is invalid or has expired. Request a new '
+          'reset link and open the newest email.',
+          code: 'PASSWORD_RECOVERY_LINK_INVALID',
+          cause: error,
+        );
+      }
+      return AppFailure(
+        message.isEmpty
+            ? 'Authentication failed. Please request a new reset link and try again.'
+            : message,
+        code: 'AUTH',
+        cause: error,
+      );
+    }
     const map = <String, String>{
       'AUTH_REQUIRED': 'Please sign in to continue.',
       'INVALID_PHONE': 'Enter a valid phone number, e.g. +263771234567.',
