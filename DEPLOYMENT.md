@@ -150,6 +150,11 @@ flutter build appbundle --release \
 
 The artifact is `app/build/app/outputs/bundle/release/app-release.aab`.
 
+The app does not ask riders or drivers for Supabase credentials. Every build
+must embed `SUPABASE_URL` and `SUPABASE_ANON_KEY` at compile time. GitHub Actions
+validates both secrets and fails the build if either is missing. Use the
+Supabase publishable key (or legacy anon key), never the service-role key.
+
 ### Android signing
 
 Generate a keystore once, offline:
