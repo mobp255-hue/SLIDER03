@@ -250,3 +250,46 @@ jobs:
           path: app/build/app/outputs/bundle/release/app-release.aab
           if-no-files-found: error
           retention-days: 30
+
+  ios-simulator:
+    name: iOS simulator build (unsigned)
+    needs: quality
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: Install dependencies
+        run: flutter pub get
+      - name: Validate embedded Supabase configuration
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "::error::SUPABASE_URL and SUPABASE_ANON_KEY must be configured as GitHub Actions repository secrets."
+            exit 1
+          fi
+          case "$SUPABASE_URL" in
+            https://*.supabase.co) ;;
+            *) echo "::error::SUPABASE_URL must be the HTTPS URL of the SLIDE Supabase project."; exit 1 ;;
+          esac
+      - name: Build iOS simulator app without signing
+        run: |
+          flutter build ios --simulator --no-codesign \\
+            --dart-define=APP_ENV=development \\
+            --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} \\
+            --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}
+      - name: Upload simulator app
+        uses: actions/upload-artifact@v4
+        with:
+          name: slide-ios-simulator-app
+          path: app/build/ios/iphonesimulator/Runner.app
+          if-no-files-found: error
+          retention-days: 14
