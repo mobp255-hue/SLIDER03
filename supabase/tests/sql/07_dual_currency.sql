@@ -46,6 +46,39 @@ select tests.assert_true(
   :'usd2_total_fare'::numeric >= 1.50,
   'two CHIPI passengers receive the USD 0.75 minimum per passenger');
 
+select tests.assert_true(
+  (select is_shared and max_passengers = 4
+   from public.services where code = 'chipi_shared'),
+  'CHIPI remains configured as a four-seat shared service');
+
+select total_fare, pricing_snapshot
+from public.quote_fare_v2(
+  (select id from public.services where code = 'chipi_shared'),
+  -22.2167, 30.0000, -22.2100, 30.0100,
+  null, null, 3, 'USD'
+) \gset usd3_
+
+select tests.assert_true(
+  (:'usd3_pricing_snapshot'::jsonb->>'per_km_rate')::numeric = 0.16,
+  'three CHIPI passengers use USD 0.16 per passenger/km');
+select tests.assert_true(
+  :'usd3_total_fare'::numeric >= 2.25,
+  'three CHIPI passengers receive the USD 0.75 minimum per passenger');
+
+select total_fare, pricing_snapshot
+from public.quote_fare_v2(
+  (select id from public.services where code = 'chipi_shared'),
+  -22.2167, 30.0000, -22.2100, 30.0100,
+  null, null, 4, 'USD'
+) \gset usd4_
+
+select tests.assert_true(
+  (:'usd4_pricing_snapshot'::jsonb->>'per_km_rate')::numeric = 0.15,
+  'four CHIPI passengers use USD 0.15 per passenger/km');
+select tests.assert_true(
+  :'usd4_total_fare'::numeric >= 3.00,
+  'four CHIPI passengers receive the USD 0.75 minimum per passenger');
+
 -- A passenger count cannot be changed after the quote is calculated.
 select id as mismatch_quote_id
 from public.quote_fare_v2(
