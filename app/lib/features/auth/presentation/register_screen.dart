@@ -49,7 +49,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     );
     if (!opened && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not open the policy page. Please try again.')),
+        const SnackBar(
+          content: Text('Could not open the policy page. Please try again.'),
+        ),
       );
     }
   }
