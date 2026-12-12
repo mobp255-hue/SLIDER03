@@ -31,8 +31,12 @@ final routerProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) {
       final location = state.matchedLocation;
 
-      if (refresh.passwordRecovery && location != '/update-password') {
-        return '/update-password';
+      // A recovery link establishes a temporary authenticated session.
+      // Keep the user on the password form even though they are signed in;
+      // otherwise the normal auth-route redirect sends them to /home, and
+      // the recovery redirect immediately sends them back here forever.
+      if (refresh.passwordRecovery) {
+        return location == '/update-password' ? null : '/update-password';
       }
 
       final authUser = Supabase.instance.client.auth.currentUser;
