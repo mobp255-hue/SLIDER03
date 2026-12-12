@@ -23,9 +23,9 @@ class AuthRepository {
       ? 'https://mobp255-hue.github.io/SLIDER03/login'
       : null;
 
-  String? get _passwordRedirectTo => kIsWeb
+  String get _passwordRedirectTo => kIsWeb
       ? 'https://mobp255-hue.github.io/SLIDER03/update-password'
-      : null;
+      : 'com.slide.slide://login-callback/';
 
   Future<void> _unregisterPushDevice() async {
     try {
