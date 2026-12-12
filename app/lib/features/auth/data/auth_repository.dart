@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/models/profile.dart';
@@ -14,6 +15,14 @@ class AuthRepository {
   final PushNotificationService? _pushNotifications;
 
   final SupabaseClient _client;
+
+  String get _signupRedirectTo => kIsWeb
+      ? 'https://mobp255-hue.github.io/SLIDER03/login'
+      : 'com.slide.slide://login-callback/';
+
+  String get _passwordRedirectTo => kIsWeb
+      ? 'https://mobp255-hue.github.io/SLIDER03/update-password'
+      : 'com.slide.slide://login-callback/';
 
   Future<void> _unregisterPushDevice() async {
     try {
@@ -50,7 +59,7 @@ class AuthRepository {
       final response = await _client.auth.signUp(
         email: email.trim(),
         password: password,
-        emailRedirectTo: 'com.slide.slide://login-callback/',
+        emailRedirectTo: _signupRedirectTo,
         data: {
           'full_name': fullName.trim(),
           if (phone != null && phone.trim().isNotEmpty) 'phone': phone.trim(),
@@ -70,7 +79,7 @@ class AuthRepository {
       await _client.auth.resend(
         type: OtpType.signup,
         email: email.trim(),
-        emailRedirectTo: 'com.slide.slide://login-callback/',
+        emailRedirectTo: _signupRedirectTo,
       );
     } catch (e) {
       throw AppFailure.from(e);
@@ -110,7 +119,7 @@ class AuthRepository {
     try {
       await _client.auth.resetPasswordForEmail(
         email.trim(),
-        redirectTo: 'com.slide.slide://login-callback/',
+        redirectTo: _passwordRedirectTo,
       );
     } catch (e) {
       throw AppFailure.from(e);

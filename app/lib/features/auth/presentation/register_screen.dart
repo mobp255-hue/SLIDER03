@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/utils/failures.dart';
 import '../../../core/utils/validators.dart';
@@ -38,24 +39,19 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     super.dispose();
   }
 
-  void _showPolicyUnavailable(String policy) {
-    showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text('$policy document unavailable'),
-        content: Text(
-          'SLIDER has not published its $policy document in this build. '
-          'Please contact SLIDER support and review the published policy '
-          'before relying on this service.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('Close'),
-          ),
-        ],
-      ),
+  Future<void> _openPolicy(String page) async {
+    final uri = Uri.parse(
+      'https://mobp255-hue.github.io/SLIDER03/$page',
     );
+    final opened = await launchUrl(
+      uri,
+      mode: LaunchMode.externalApplication,
+    );
+    if (!opened && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not open the policy page. Please try again.')),
+      );
+    }
   }
 
   Future<void> _submit() async {
@@ -117,7 +113,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     Text('Create your account', style: text.headlineLarge),
                     const SizedBox(height: 6),
                     Text(
-                      'Confirm your email to activate your SLIDER account.',
+                      'Confirm your email to activate your SLIDE account.',
                       style: text.bodyMedium,
                     ),
                     const SizedBox(height: 26),
@@ -195,11 +191,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       alignment: WrapAlignment.center,
                       children: [
                         TextButton(
-                          onPressed: () => _showPolicyUnavailable('Terms'),
+                          onPressed: () => _openPolicy('terms.html'),
                           child: const Text('Terms of Service'),
                         ),
                         TextButton(
-                          onPressed: () => _showPolicyUnavailable('Privacy'),
+                          onPressed: () => _openPolicy('privacy.html'),
                           child: const Text('Privacy Policy'),
                         ),
                       ],

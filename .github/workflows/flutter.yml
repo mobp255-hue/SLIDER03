@@ -235,7 +235,22 @@ jobs:
             https://*.supabase.co) ;;
             *) echo "::error::SUPABASE_URL must be the HTTPS URL of the SLIDE Supabase project."; exit 1 ;;
           esac
-      - name: Build app bundle
+      - name: Build signed production APK
+        run: |
+          flutter build apk --release \
+            --dart-define=APP_ENV=production \
+            --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} \
+            --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }} \
+            --dart-define=GOOGLE_MAPS_API_KEY=${{ secrets.GOOGLE_MAPS_API_KEY }} \
+            --dart-define=MAP_PROVIDER=${{ vars.MAP_PROVIDER || 'osm' }}
+      - name: Upload signed APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: slide-production-release-apk
+          path: app/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 30
+      - name: Build Play Store app bundle
         run: |
           flutter build appbundle --release \
             --dart-define=APP_ENV=production \
