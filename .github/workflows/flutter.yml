@@ -88,6 +88,27 @@ jobs:
         run: flutter pub get
       - name: Generate Android and iOS launcher icons
         run: dart run flutter_launcher_icons
+      - name: Diagnose Android release keystore
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          KEYSTORE_PATH="$RUNNER_TEMP/slide-release.jks"
+          if ! keytool -list -keystore "$KEYSTORE_PATH" -storepass "$KEYSTORE_PASSWORD" >/dev/null 2>&1; then
+            echo "::error::Keystore cannot be opened: check the keystore file and ANDROID_KEYSTORE_PASSWORD."
+            exit 1
+          fi
+          if ! keytool -list -keystore "$KEYSTORE_PATH" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null 2>&1; then
+            echo "::error::Keystore opened, but ANDROID_KEY_ALIAS was not found."
+            exit 1
+          fi
+          if ! keytool -certreq -keystore "$KEYSTORE_PATH" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" -keypass "$KEY_PASSWORD" -file "$RUNNER_TEMP/slide-key-check.csr" >/dev/null 2>&1; then
+            echo "::error::Keystore and alias are valid, but ANDROID_KEY_PASSWORD cannot unlock the private key."
+            exit 1
+          fi
+          rm -f "$RUNNER_TEMP/slide-key-check.csr"
+          echo "Android keystore, alias, and private-key password all validated."
       - name: Validate embedded Supabase configuration
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
