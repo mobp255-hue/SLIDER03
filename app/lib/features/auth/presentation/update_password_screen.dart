@@ -42,9 +42,9 @@ class _UpdatePasswordScreenState extends ConsumerState<UpdatePasswordScreen> {
       await ref.read(authRepositoryProvider).updatePassword(_password.text);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Password updated. Please sign in.')),
+          const SnackBar(content: Text('Your password has been updated.')),
         );
-        context.go('/login');
+        context.go('/home');
       }
     } on AppFailure catch (e) {
       if (mounted) setState(() => _error = e.message);
