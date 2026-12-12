@@ -195,10 +195,16 @@ jobs:
               echo "::error::$name is not configured"; exit 1
             fi
           done
-          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/slide-release.jks"
-          if [ ! -s "$RUNNER_TEMP/slide-release.jks" ]; then
-            echo "::error::Decoded Android keystore is empty"; exit 1
+          set -o pipefail
+          if ! printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/slide-release.jks"; then
+            echo "::error::ANDROID_KEYSTORE_BASE64 is not valid Base64. The secret must contain the Base64 encoding of the original keystore file only."
+            exit 1
           fi
+          if [ ! -s "$RUNNER_TEMP/slide-release.jks" ]; then
+            echo "::error::Decoded Android keystore is empty."
+            exit 1
+          fi
+          echo "Decoded keystore file size: $(wc -c < "$RUNNER_TEMP/slide-release.jks") bytes."
           cat > android/key.properties <<PROPS
           storeFile=$RUNNER_TEMP/slide-release.jks
           storePassword=$KEYSTORE_PASSWORD
@@ -212,8 +218,10 @@ jobs:
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           KEYSTORE_PATH="$RUNNER_TEMP/slide-release.jks"
-          if ! keytool -list -keystore "$KEYSTORE_PATH" -storepass "$KEYSTORE_PASSWORD" >/dev/null 2>&1; then
-            echo "::error::Keystore cannot be opened: check the keystore file and ANDROID_KEYSTORE_PASSWORD."
+          if ! KEYTOOL_OUTPUT=$(keytool -list -keystore "$KEYSTORE_PATH" -storepass "$KEYSTORE_PASSWORD" 2>&1); then
+            echo "::error::Keytool could not open the decoded keystore. Safe diagnostic follows (no secret values are printed):"
+            printf '%s\n' "$KEYTOOL_OUTPUT" | sed -E 's#(/[^ ]*)?slide-release\.jks#[keystore-file]#g'
+            echo "::error::If the diagnostic says the keystore was tampered with or the password was incorrect, the file and store password do not match. If it says invalid keystore format, the Base64 secret does not decode to a supported Java keystore."
             exit 1
           fi
           if ! keytool -list -keystore "$KEYSTORE_PATH" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null 2>&1; then
