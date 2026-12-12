@@ -46,6 +46,13 @@ android {
     compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
+    // Release lint's Kotlin JavaDoc parser crashes in the current AGP toolchain
+    // (NoSuchMethodError in :firebase_core:lintVitalAnalyzeRelease). Flutter
+    // analyze and tests run in CI; keep this toolchain defect from blocking signing.
+    lint {
+        checkReleaseBuilds = false
+    }
+
     compileOptions {
         isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
