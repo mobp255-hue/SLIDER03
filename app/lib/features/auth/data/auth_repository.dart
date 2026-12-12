@@ -16,13 +16,16 @@ class AuthRepository {
 
   final SupabaseClient _client;
 
-  String get _signupRedirectTo => kIsWeb
+  // Native Android/iOS signup uses Supabase's configured Site URL. This avoids
+  // rejecting registration when the custom app URI has not been added to the
+  // Supabase Auth redirect allow-list. Web keeps its explicit Pages route.
+  String? get _signupRedirectTo => kIsWeb
       ? 'https://mobp255-hue.github.io/SLIDER03/login'
-      : 'com.slide.slide://login-callback/';
+      : null;
 
-  String get _passwordRedirectTo => kIsWeb
+  String? get _passwordRedirectTo => kIsWeb
       ? 'https://mobp255-hue.github.io/SLIDER03/update-password'
-      : 'com.slide.slide://login-callback/';
+      : null;
 
   Future<void> _unregisterPushDevice() async {
     try {
