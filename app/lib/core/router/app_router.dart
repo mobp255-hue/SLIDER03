@@ -43,6 +43,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         '/login',
         '/register',
         '/forgot-password',
+        '/update-password',
       };
 
       if (!signedIn) {
