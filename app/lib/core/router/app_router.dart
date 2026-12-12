@@ -31,13 +31,11 @@ final routerProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) {
       final location = state.matchedLocation;
 
-      // A recovery link establishes a temporary authenticated session.
-      // Keep the user on the password form even though they are signed in;
-      // otherwise the normal auth-route redirect sends them to /home, and
-      // the recovery redirect immediately sends them back here forever.
-      if (refresh.passwordRecovery) {
-        return location == '/update-password' ? null : '/update-password';
-      }
+      // The reset screen is a valid destination both before and after
+      // Supabase establishes the recovery session. Its submit handler checks
+      // that a valid recovery session exists before changing the password.
+      // Do not redirect it to /home: that creates a recovery redirect cycle.
+      if (location == '/update-password') return null;
 
       final authUser = Supabase.instance.client.auth.currentUser;
       final signedIn = authUser != null &&
@@ -47,7 +45,6 @@ final routerProvider = Provider<GoRouter>((ref) {
         '/login',
         '/register',
         '/forgot-password',
-        '/update-password',
       };
 
       if (!signedIn) {
@@ -210,16 +207,11 @@ class _RouterRefresh extends ChangeNotifier {
         .listen(_handleAuthState, onError: (_) {});
   }
 
-  bool passwordRecovery = false;
   StreamSubscription<AuthState>? _streamSubscription;
 
   void _handleAuthState(AuthState state) {
-    if (state.event == AuthChangeEvent.passwordRecovery) {
-      passwordRecovery = true;
-    } else if (state.event == AuthChangeEvent.userUpdated ||
-        state.event == AuthChangeEvent.signedOut) {
-      passwordRecovery = false;
-    }
+    // Auth changes refresh signed-in route decisions. Password recovery is
+    // handled by the explicit /update-password route, not a fragile event flag.
     notifyListeners();
   }
 
