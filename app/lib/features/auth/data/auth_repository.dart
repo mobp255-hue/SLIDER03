@@ -101,9 +101,10 @@ class AuthRepository {
       );
     }
     try {
+      // Keep the recovery session alive after the password is changed.
+      // Signing out here can race Supabase's userUpdated event and make a
+      // successful password change look like a failed reset in the UI.
       await _client.auth.updateUser(UserAttributes(password: password));
-      await _unregisterPushDevice();
-      await _client.auth.signOut();
     } catch (e) {
       throw AppFailure.from(e);
     }
