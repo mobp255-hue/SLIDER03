@@ -219,20 +219,34 @@ class _BookingPanel extends ConsumerWidget {
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         border: Border(top: BorderSide(color: AppColors.border)),
       ),
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
+      // Keep the sheet bounded by its parent. The title is a fixed header;
+      // only the booking content below it scrolls, preventing text/list overlap.
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            firstName.isEmpty ? 'Where are you sliding to?' : 'Hi $firstName',
-            style: text.bodySmall,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  firstName.isEmpty ? 'Where are you sliding to?' : 'Hi $firstName',
+                  style: text.bodySmall,
+                ),
+                Text('Where are you\nsliding to?', style: text.displayMedium),
+              ],
+            ),
           ),
-          Text('Where are you\nsliding to?', style: text.displayMedium),
-          const SizedBox(height: 16),
-          _LocationFields(state: state),
-          const SizedBox(height: 14),
-          if (state.dropoff == null)
-            _DestinationPicker(saved: saved)
-          else ...[
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+              children: [
+                _LocationFields(state: state),
+                const SizedBox(height: 14),
+                if (state.dropoff == null)
+                  _DestinationPicker(saved: saved)
+                else ...[
             const SectionLabel('Choose your SLIDE'),
             services.when(
               loading: () => const Padding(
@@ -371,7 +385,9 @@ class _BookingPanel extends ConsumerWidget {
                 );
               },
             ),
-          ],
+              ],
+            ),
+          ),
         ],
       ),
     );
