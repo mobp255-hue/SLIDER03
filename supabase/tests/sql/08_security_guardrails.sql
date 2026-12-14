@@ -29,6 +29,22 @@ select tests.assert_true(
   'signed-in riders retain permission to execute the booking RPC'
 );
 
+-- Every public function must pin its search_path.
+select tests.assert_true(
+  not exists (
+    select 1
+      from pg_proc p
+      join pg_namespace n on n.oid = p.pronamespace
+     where n.nspname = 'public'
+       and not exists (
+         select 1
+           from unnest(coalesce(p.proconfig, array[]::text[])) as setting
+          where setting like 'search_path=%'
+       )
+  ),
+  'public functions pin their search_path'
+);
+
 -- A client must not be able to forge administrator audit records.
 select tests.assert_true(
   not has_function_privilege(
