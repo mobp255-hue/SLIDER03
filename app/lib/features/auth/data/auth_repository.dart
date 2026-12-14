@@ -24,13 +24,12 @@ class AuthRepository {
     return null;
   }
 
-  // The GitHub Pages web admin uses Flutter hash routing. Keep this URL
-  // explicit so web recovery never falls back to the Android deep-link URI.
+  // GoRouter uses path-based URLs on Flutter web. GitHub Pages serves the app
+  // from /SLIDER03/, so the recovery callback must target the route path,
+  // not a hash fragment (which would leave GoRouter on the home route).
   String get _passwordRedirectTo {
     if (kIsWeb) {
-      return Uri.parse('https://mobp255-hue.github.io/SLIDER03/')
-          .replace(fragment: '/update-password')
-          .toString();
+      return 'https://mobp255-hue.github.io/SLIDER03/update-password';
     }
     return 'com.slide.slide://login-callback/update-password';
   }
