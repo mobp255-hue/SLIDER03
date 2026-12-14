@@ -57,6 +57,24 @@ class AppFailure implements Exception {
       'QUOTE_NOT_OWNED': 'This fare quote belongs to another account.',
       'SERVICE_UNAVAILABLE': 'This service is not available right now.',
       'SERVICE_AREA_INACTIVE': 'SLIDE is not operating in this area yet.',
+      'PICKUP_OUTSIDE_SERVICE_COVERAGE':
+          'Your pickup is outside SLIDE’s active Beitbridge service area. Move the pickup pin into an active service zone.',
+      'DROPOFF_OUTSIDE_SERVICE_COVERAGE':
+          'Your destination is outside SLIDE’s active Beitbridge service area. Choose a destination inside an active service zone.',
+      'NO_ACTIVE_SERVICE_ZONES':
+          'Bookings are temporarily unavailable in this area. Please try again later.',
+      'QUOTE_PASSENGER_COUNT_MISMATCH':
+          'The passenger count changed after the fare was calculated. Refresh the fare and try again.',
+      'EXCHANGE_RATE_UNAVAILABLE':
+          'The USD/ZAR exchange rate is temporarily unavailable. Please try again later.',
+      'CURRENCY_CONVERSION_UNSUPPORTED':
+          'That currency conversion is not available for this trip.',
+      'ACCOUNT_SUSPENDED':
+          'This account cannot request rides. Contact SLIDE support for assistance.',
+      'PROFILE_NOT_FOUND':
+          'Your rider profile is incomplete. Sign out and back in, or contact SLIDE support.',
+      'RATE_LIMIT_EXCEEDED':
+          'Too many requests. Please wait a few minutes and try again.',
       'NO_ACTIVE_PRICING_RULE': 'Pricing is not configured for this service.',
       'DISTANCE_EXCEEDS_LIMIT': 'That trip is longer than this service allows.',
       'BOOKING_ALREADY_ASSIGNED': 'Another driver just accepted this ride.',
