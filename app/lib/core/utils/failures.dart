@@ -53,6 +53,13 @@ class AppFailure implements Exception {
       'PHONE_VERIFICATION_FAILED':
           'The phone number could not be verified. Please try again.',
       'QUOTE_EXPIRED': 'This fare quote expired. Please request a new fare.',
+      'QUOTE_NOT_FOUND':
+          'This fare quote is no longer available. Request a fresh fare and try again.',
+      'UNSUPPORTED_CURRENCY': 'Choose USD or ZAR for this booking.',
+      'RATE_LIMITED':
+          'Too many requests. Please wait a few minutes before requesting another fare or ride.',
+      'NOT_AUTHORISED':
+          'You are not authorised to perform this action. Please sign in again.',
       'QUOTE_ALREADY_USED': 'That fare was already used for a booking.',
       'QUOTE_NOT_OWNED': 'This fare quote belongs to another account.',
       'SERVICE_UNAVAILABLE': 'This service is not available right now.',
