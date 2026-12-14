@@ -111,6 +111,57 @@ from public.quote_fare_v2(
 select tests.assert_true(
   :'usd_solo_total'::numeric = 2.29,
   'solo local fare converts to USD 2.29');
+-- The same tier discounts apply to private services: the existing one-seat
+-- service fare is the baseline, with 1.8x / 2.4x / 3.0x totals for 2 / 3 / 4.
+select total_fare, pricing_snapshot
+from public.quote_fare_v2(
+  (select id from public.services where code = 'solo_local'),
+  -22.2167, 30.0000, -22.2100, 30.0100,
+  null, null, 2, 'USD'
+) \\gset usd_solo2_
+
+select total_fare, pricing_snapshot
+from public.quote_fare_v2(
+  (select id from public.services where code = 'solo_local'),
+  -22.2167, 30.0000, -22.2100, 30.0100,
+  null, null, 3, 'USD'
+) \\gset usd_solo3_
+
+select total_fare, pricing_snapshot
+from public.quote_fare_v2(
+  (select id from public.services where code = 'solo_local'),
+  -22.2167, 30.0000, -22.2100, 30.0100,
+  null, null, 4, 'USD'
+) \\gset usd_solo4_
+
+select tests.assert_true(
+  :'usd_solo2_total_fare'::numeric > :'usd_solo_total'::numeric
+  and (:'usd_solo2_pricing_snapshot'::jsonb->>'passenger_factor')::numeric = 1.8,
+  'two private-ride passengers receive the 1.8x group fare');
+select tests.assert_true(
+  :'usd_solo3_total_fare'::numeric > :'usd_solo2_total_fare'::numeric
+  and (:'usd_solo3_pricing_snapshot'::jsonb->>'passenger_factor')::numeric = 2.4,
+  'three private-ride passengers receive the 2.4x group fare');
+select tests.assert_true(
+  :'usd_solo4_total_fare'::numeric > :'usd_solo3_total_fare'::numeric
+  and (:'usd_solo4_pricing_snapshot'::jsonb->>'passenger_factor')::numeric = 3.0,
+  'four private-ride passengers receive the 3.0x group fare');
+
+select id as usd_two_booking_quote_id, total_fare as usd_two_booking_fare
+from public.quote_fare_v2(
+  (select id from public.services where code = 'solo_local'),
+  -22.2167, 30.0000, -22.2100, 30.0100,
+  null, null, 2, 'USD'
+) \\gset
+
+select id as usd_two_booking_id
+from public.create_booking(:'usd_two_booking_quote_id'::uuid, 'cash', 2) \\gset
+
+select tests.assert_true(
+  (select passenger_count = 2 and fare_total = :'usd_two_booking_fare'::numeric
+   from public.bookings where id = :'usd_two_booking_id'),
+  'two-passenger fare and passenger count persist together on booking');
+
 
 select id as usd_booking_id
 from public.create_booking(:'usd_booking_quote_id'::uuid, 'cash', 1) \gset
