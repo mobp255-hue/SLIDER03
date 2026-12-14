@@ -77,6 +77,10 @@ class _RiderHomeScreenState extends ConsumerState<RiderHomeScreen> {
                         child: const PickupPin(),
                         height: 56,
                         width: 60,
+                        // The geographic coordinate is the bottom of the pin,
+                        // not its visual centre, so it stays attached while
+                        // the map pans and zooms.
+                        alignment: Alignment.bottomCenter,
                       ),
                       if (state.dropoff != null)
                         MapMarkerSpec(
@@ -84,6 +88,7 @@ class _RiderHomeScreenState extends ConsumerState<RiderHomeScreen> {
                           child: const DropoffPin(),
                           height: 56,
                           width: 60,
+                          alignment: Alignment.bottomCenter,
                         ),
                     ],
                     route: state.dropoff == null
