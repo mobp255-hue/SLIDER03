@@ -11,6 +11,24 @@ select tests.assert_true(
   'driver latest locations view uses invoker permissions'
 );
 
+-- SECURITY DEFINER functions are never exposed to anonymous API callers.
+select tests.assert_true(
+  not has_function_privilege(
+    'anon',
+    'public.create_booking(uuid,text,integer)',
+    'EXECUTE'
+  ),
+  'anonymous callers cannot execute the booking RPC'
+);
+select tests.assert_true(
+  has_function_privilege(
+    'authenticated',
+    'public.create_booking(uuid,text,integer)',
+    'EXECUTE'
+  ),
+  'signed-in riders retain permission to execute the booking RPC'
+);
+
 -- A client must not be able to forge administrator audit records.
 select tests.assert_true(
   not has_function_privilege(
