@@ -1,5 +1,16 @@
 \set ON_ERROR_STOP on
 
+-- The live driver-location view must obey the querying user's RLS policies.
+select tests.assert_true(
+  coalesce(
+    (select reloptions @> array['security_invoker=true']
+       from pg_class
+      where oid = 'public.driver_latest_locations'::regclass),
+    false
+  ),
+  'driver latest locations view uses invoker permissions'
+);
+
 -- A client must not be able to forge administrator audit records.
 select tests.assert_true(
   not has_function_privilege(
