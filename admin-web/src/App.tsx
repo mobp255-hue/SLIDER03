@@ -49,7 +49,7 @@ function App() {
   const [password, setPassword] = useState('');
   const [loginError, setLoginError] = useState('');
   const [authView, setAuthView] = useState<'login' | 'forgot' | 'reset'>(
-    window.location.pathname.replace(/\\/+$/, '') === '/reset-password' ? 'reset' : 'login',
+    window.location.pathname.replace(/\/+$/, '') === '/reset-password' ? 'reset' : 'login',
   );
   const [recoveryReady, setRecoveryReady] = useState(false);
   const [resetEmail, setResetEmail] = useState('');
@@ -85,7 +85,7 @@ function App() {
       setUser(currentSession?.user ?? null);
       const hash = new URLSearchParams(window.location.hash.replace(/^#/, ''));
       if (
-        window.location.pathname.replace(/\\/+$/, '') === '/reset-password' &&
+        window.location.pathname.replace(/\/+$/, '') === '/reset-password' &&
         currentSession &&
         hash.get('type') === 'recovery'
       ) {
