@@ -79,6 +79,9 @@ jobs:
         with:
           distribution: temurin
           java-version: ${{ env.JAVA_VERSION }}
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
@@ -101,12 +104,30 @@ jobs:
             https://*.supabase.co) ;;
             *) echo "::error::SUPABASE_URL must be the HTTPS URL of the SLIDE Supabase project."; exit 1 ;;
           esac
-      - name: Build debug APK
+      - name: Build debug APK (retry Maven Central rate limits)
         run: |
-          flutter build apk --debug \
-            --dart-define=APP_ENV=development \
-            --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} \
-            --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}
+          for attempt in 1 2 3; do
+            set +e
+            flutter build apk --debug \
+              --dart-define=APP_ENV=development \
+              --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} \
+              --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }} 2>&1 | tee "$RUNNER_TEMP/slide-debug-apk-build.log"
+            build_status=${PIPESTATUS[0]}
+            set -e
+            if [ "$build_status" -eq 0 ]; then
+              exit 0
+            fi
+            if ! grep -Eqi 'HTTP 429|status code 429|Too Many Requests' "$RUNNER_TEMP/slide-debug-apk-build.log"; then
+              exit "$build_status"
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              wait_seconds=$((attempt * 45))
+              echo "Maven Central rate limit detected. Retrying in ${wait_seconds}s (attempt $((attempt + 1))/3)."
+              sleep "$wait_seconds"
+            fi
+          done
+          echo "::error::Android debug APK build still hit Maven Central HTTP 429 after 3 attempts."
+          exit 1
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
