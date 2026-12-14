@@ -24,9 +24,16 @@ class AuthRepository {
     return null;
   }
 
-  String get _passwordRedirectTo => kIsWeb
-      ? 'https://mobp255-hue.github.io/SLIDER03/#/update-password'
-      : 'com.slide.slide://login-callback/update-password';
+  // The GitHub Pages web admin uses Flutter hash routing. Keep this URL
+  // explicit so web recovery never falls back to the Android deep-link URI.
+  String get _passwordRedirectTo {
+    if (kIsWeb) {
+      return Uri.parse('https://mobp255-hue.github.io/SLIDER03/')
+          .replace(fragment: '/update-password')
+          .toString();
+    }
+    return 'com.slide.slide://login-callback/update-password';
+  }
 
   Future<void> _unregisterPushDevice() async {
     try {
