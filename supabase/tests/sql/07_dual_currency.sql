@@ -118,21 +118,21 @@ from public.quote_fare_v2(
   (select id from public.services where code = 'solo_local'),
   -22.2167, 30.0000, -22.2100, 30.0100,
   null, null, 2, 'USD'
-) \\gset usd_solo2_
+) \gset usd_solo2_
 
 select total_fare, pricing_snapshot
 from public.quote_fare_v2(
   (select id from public.services where code = 'solo_local'),
   -22.2167, 30.0000, -22.2100, 30.0100,
   null, null, 3, 'USD'
-) \\gset usd_solo3_
+) \gset usd_solo3_
 
 select total_fare, pricing_snapshot
 from public.quote_fare_v2(
   (select id from public.services where code = 'solo_local'),
   -22.2167, 30.0000, -22.2100, 30.0100,
   null, null, 4, 'USD'
-) \\gset usd_solo4_
+) \gset usd_solo4_
 
 select tests.assert_true(
   :'usd_solo2_total_fare'::numeric > :'usd_solo_total'::numeric
@@ -152,10 +152,10 @@ from public.quote_fare_v2(
   (select id from public.services where code = 'solo_local'),
   -22.2167, 30.0000, -22.2100, 30.0100,
   null, null, 2, 'USD'
-) \\gset
+) \gset
 
 select id as usd_two_booking_id
-from public.create_booking(:'usd_two_booking_quote_id'::uuid, 'cash', 2) \\gset
+from public.create_booking(:'usd_two_booking_quote_id'::uuid, 'cash', 2) \gset
 
 select tests.assert_true(
   (select passenger_count = 2 and fare_total = :'usd_two_booking_fare'::numeric
