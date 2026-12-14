@@ -45,6 +45,40 @@ select tests.assert_true(
   'public functions pin their search_path'
 );
 
+-- Internal dispatch, cleanup and trigger helpers are not client RPCs.
+select tests.assert_true(
+  not has_function_privilege(
+    'authenticated',
+    'public.dispatch_sweep()',
+    'EXECUTE'
+  ),
+  'signed-in users cannot trigger global dispatch sweeps'
+);
+select tests.assert_true(
+  has_function_privilege(
+    'service_role',
+    'public.dispatch_sweep()',
+    'EXECUTE'
+  ),
+  'trusted service role retains scheduled dispatch permission'
+);
+select tests.assert_true(
+  not has_function_privilege(
+    'authenticated',
+    'public._eligible_drivers(public.bookings,numeric,integer)',
+    'EXECUTE'
+  ),
+  'signed-in users cannot query the internal eligible-driver selector'
+);
+select tests.assert_true(
+  not has_function_privilege(
+    'authenticated',
+    'public.setting(text,jsonb)',
+    'EXECUTE'
+  ),
+  'signed-in users cannot read internal platform settings through the helper RPC'
+);
+
 -- A client must not be able to forge administrator audit records.
 select tests.assert_true(
   not has_function_privilege(
