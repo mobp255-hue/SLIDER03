@@ -236,7 +236,9 @@ class _BookingPanel extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  firstName.isEmpty ? 'Where are you sliding to?' : 'Hi $firstName',
+                  firstName.isEmpty
+                      ? 'Where are you sliding to?'
+                      : 'Hi $firstName',
                   style: text.bodySmall,
                 ),
                 Text('Where are you\nsliding to?', style: text.displayMedium),
@@ -270,11 +272,13 @@ class _BookingPanel extends ConsumerWidget {
                           message: 'SLIDE is not operating in this area yet.',
                         );
                       }
-                      final maxPassengers =
-                          list.map((service) => service.maxPassengers).fold<int>(
-                                1,
-                                (current, value) => value > current ? value : current,
-                              );
+                      final maxPassengers = list
+                          .map((service) => service.maxPassengers)
+                          .fold<int>(
+                            1,
+                            (current, value) =>
+                                value > current ? value : current,
+                          );
                       return Column(
                         children: [
                           const SectionLabel('Currency'),
@@ -314,7 +318,8 @@ class _BookingPanel extends ConsumerWidget {
                                 onPressed: state.passengerCount > 1
                                     ? () => ref
                                         .read(riderHomeProvider.notifier)
-                                        .setPassengerCount(state.passengerCount - 1)
+                                        .setPassengerCount(
+                                            state.passengerCount - 1)
                                     : null,
                                 icon: const Icon(Icons.remove_circle_outline),
                               ),
@@ -327,7 +332,8 @@ class _BookingPanel extends ConsumerWidget {
                                 onPressed: state.passengerCount < maxPassengers
                                     ? () => ref
                                         .read(riderHomeProvider.notifier)
-                                        .setPassengerCount(state.passengerCount + 1)
+                                        .setPassengerCount(
+                                            state.passengerCount + 1)
                                     : null,
                                 icon: const Icon(Icons.add_circle_outline),
                               ),
@@ -376,7 +382,8 @@ class _BookingPanel extends ConsumerWidget {
                                       ),
                                       quote: state.selectedQuote!,
                                       pickupLabel: state.pickupLabel,
-                                      dropoffLabel: state.dropoffLabel ?? 'Drop-off',
+                                      dropoffLabel:
+                                          state.dropoffLabel ?? 'Drop-off',
                                     ),
                           ),
                           const SizedBox(height: 10),
@@ -390,7 +397,6 @@ class _BookingPanel extends ConsumerWidget {
                       );
                     },
                   ),
-
                 ],
               ],
             ),
