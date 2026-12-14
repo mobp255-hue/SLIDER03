@@ -252,144 +252,146 @@ class _BookingPanel extends ConsumerWidget {
                 if (state.dropoff == null)
                   _DestinationPicker(saved: saved)
                 else ...[
-            const SectionLabel('Choose your SLIDE'),
-            services.when(
-              loading: () => const Padding(
-                padding: EdgeInsets.symmetric(vertical: 24),
-                child: LoadingView(message: 'Checking fares…'),
-              ),
-              error: (e, _) => ErrorView(
-                message: AppFailure.from(e).message,
-                onRetry: () => ref.invalidate(servicesProvider),
-              ),
-              data: (list) {
-                if (list.isEmpty) {
-                  return const EmptyState(
-                    icon: Icons.no_transfer,
-                    title: 'No services available',
-                    message: 'SLIDE is not operating in this area yet.',
-                  );
-                }
-                final maxPassengers =
-                    list.map((service) => service.maxPassengers).fold<int>(
-                          1,
-                          (current, value) => value > current ? value : current,
+                  const SectionLabel('Choose your SLIDE'),
+                  services.when(
+                    loading: () => const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 24),
+                      child: LoadingView(message: 'Checking fares…'),
+                    ),
+                    error: (e, _) => ErrorView(
+                      message: AppFailure.from(e).message,
+                      onRetry: () => ref.invalidate(servicesProvider),
+                    ),
+                    data: (list) {
+                      if (list.isEmpty) {
+                        return const EmptyState(
+                          icon: Icons.no_transfer,
+                          title: 'No services available',
+                          message: 'SLIDE is not operating in this area yet.',
                         );
-                return Column(
-                  children: [
-                    const SectionLabel('Currency'),
-                    Wrap(
-                      spacing: 8,
-                      children: [
-                        ChoiceChip(
-                          label: const Text('USD · Dollar'),
-                          selected: state.currencyCode == 'USD',
-                          onSelected: (selected) {
-                            if (selected) {
-                              ref
-                                  .read(riderHomeProvider.notifier)
-                                  .setCurrencyCode('USD');
-                            }
-                          },
-                        ),
-                        ChoiceChip(
-                          label: const Text('ZAR · Rand'),
-                          selected: state.currencyCode == 'ZAR',
-                          onSelected: (selected) {
-                            if (selected) {
-                              ref
-                                  .read(riderHomeProvider.notifier)
-                                  .setCurrencyCode('ZAR');
-                            }
-                          },
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    const SectionLabel('Passengers'),
-                    Row(
-                      children: [
-                        IconButton(
-                          tooltip: 'Remove passenger',
-                          onPressed: state.passengerCount > 1
-                              ? () => ref
-                                  .read(riderHomeProvider.notifier)
-                                  .setPassengerCount(state.passengerCount - 1)
-                              : null,
-                          icon: const Icon(Icons.remove_circle_outline),
-                        ),
-                        Text(
-                          state.passengerCount.toString(),
-                          style: text.titleLarge,
-                        ),
-                        IconButton(
-                          tooltip: 'Add passenger',
-                          onPressed: state.passengerCount < maxPassengers
-                              ? () => ref
-                                  .read(riderHomeProvider.notifier)
-                                  .setPassengerCount(state.passengerCount + 1)
-                              : null,
-                          icon: const Icon(Icons.add_circle_outline),
-                        ),
-                        const Spacer(),
-                        Text(
-                          'Maximum ' + maxPassengers.toString(),
-                          style: text.bodySmall,
-                        ),
-                      ],
-                    ),
-                    if (state.quoting)
-                      const Padding(
-                        padding: EdgeInsets.only(bottom: 10),
-                        child: LinearProgressIndicator(minHeight: 2),
-                      ),
-                    if (state.quoteError != null) ...[
-                      InlineError(state.quoteError!),
-                      const SizedBox(height: 12),
-                    ],
-                    for (final service in list)
-                      _ServiceTile(
-                        service: service,
-                        quote: state.quotes[service.id],
-                        selected: state.selectedServiceId == service.id,
-                        onTap: state.quotes.containsKey(service.id)
-                            ? () => ref
-                                .read(riderHomeProvider.notifier)
-                                .selectService(service.id)
-                            : null,
-                      ),
-                    const SizedBox(height: 6),
-                    _PaymentRow(state: state),
-                    const SizedBox(height: 16),
-                    SlideButton(
-                      label: state.selectedQuote == null
-                          ? 'Waiting for fare…'
-                          : 'SLIDE · ${Money.format(state.selectedQuote!.totalFare, state.selectedQuote!.currencyCode)}',
-                      icon: Icons.arrow_forward,
-                      onPressed: state.selectedQuote == null
-                          ? null
-                          : () => showBookingConfirmSheet(
-                                context,
-                                ref,
-                                service: list.firstWhere(
-                                  (s) => s.id == state.selectedServiceId,
-                                ),
-                                quote: state.selectedQuote!,
-                                pickupLabel: state.pickupLabel,
-                                dropoffLabel: state.dropoffLabel ?? 'Drop-off',
+                      }
+                      final maxPassengers =
+                          list.map((service) => service.maxPassengers).fold<int>(
+                                1,
+                                (current, value) => value > current ? value : current,
+                              );
+                      return Column(
+                        children: [
+                          const SectionLabel('Currency'),
+                          Wrap(
+                            spacing: 8,
+                            children: [
+                              ChoiceChip(
+                                label: const Text('USD · Dollar'),
+                                selected: state.currencyCode == 'USD',
+                                onSelected: (selected) {
+                                  if (selected) {
+                                    ref
+                                        .read(riderHomeProvider.notifier)
+                                        .setCurrencyCode('USD');
+                                  }
+                                },
                               ),
-                    ),
-                    const SizedBox(height: 10),
-                    Center(
-                      child: Text(
-                        'Fare confirmed before you book. No meters.',
-                        style: text.bodySmall,
-                      ),
-                    ),
-                  ],
-                );
-              },
-            ),
+                              ChoiceChip(
+                                label: const Text('ZAR · Rand'),
+                                selected: state.currencyCode == 'ZAR',
+                                onSelected: (selected) {
+                                  if (selected) {
+                                    ref
+                                        .read(riderHomeProvider.notifier)
+                                        .setCurrencyCode('ZAR');
+                                  }
+                                },
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                          const SectionLabel('Passengers'),
+                          Row(
+                            children: [
+                              IconButton(
+                                tooltip: 'Remove passenger',
+                                onPressed: state.passengerCount > 1
+                                    ? () => ref
+                                        .read(riderHomeProvider.notifier)
+                                        .setPassengerCount(state.passengerCount - 1)
+                                    : null,
+                                icon: const Icon(Icons.remove_circle_outline),
+                              ),
+                              Text(
+                                state.passengerCount.toString(),
+                                style: text.titleLarge,
+                              ),
+                              IconButton(
+                                tooltip: 'Add passenger',
+                                onPressed: state.passengerCount < maxPassengers
+                                    ? () => ref
+                                        .read(riderHomeProvider.notifier)
+                                        .setPassengerCount(state.passengerCount + 1)
+                                    : null,
+                                icon: const Icon(Icons.add_circle_outline),
+                              ),
+                              const Spacer(),
+                              Text(
+                                'Maximum ' + maxPassengers.toString(),
+                                style: text.bodySmall,
+                              ),
+                            ],
+                          ),
+                          if (state.quoting)
+                            const Padding(
+                              padding: EdgeInsets.only(bottom: 10),
+                              child: LinearProgressIndicator(minHeight: 2),
+                            ),
+                          if (state.quoteError != null) ...[
+                            InlineError(state.quoteError!),
+                            const SizedBox(height: 12),
+                          ],
+                          for (final service in list)
+                            _ServiceTile(
+                              service: service,
+                              quote: state.quotes[service.id],
+                              selected: state.selectedServiceId == service.id,
+                              onTap: state.quotes.containsKey(service.id)
+                                  ? () => ref
+                                      .read(riderHomeProvider.notifier)
+                                      .selectService(service.id)
+                                  : null,
+                            ),
+                          const SizedBox(height: 6),
+                          _PaymentRow(state: state),
+                          const SizedBox(height: 16),
+                          SlideButton(
+                            label: state.selectedQuote == null
+                                ? 'Waiting for fare…'
+                                : 'SLIDE · ${Money.format(state.selectedQuote!.totalFare, state.selectedQuote!.currencyCode)}',
+                            icon: Icons.arrow_forward,
+                            onPressed: state.selectedQuote == null
+                                ? null
+                                : () => showBookingConfirmSheet(
+                                      context,
+                                      ref,
+                                      service: list.firstWhere(
+                                        (s) => s.id == state.selectedServiceId,
+                                      ),
+                                      quote: state.selectedQuote!,
+                                      pickupLabel: state.pickupLabel,
+                                      dropoffLabel: state.dropoffLabel ?? 'Drop-off',
+                                    ),
+                          ),
+                          const SizedBox(height: 10),
+                          Center(
+                            child: Text(
+                              'Fare confirmed before you book. No meters.',
+                              style: text.bodySmall,
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+
+                ],
               ],
             ),
           ),
