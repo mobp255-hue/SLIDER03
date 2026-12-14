@@ -48,6 +48,15 @@ function App() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loginError, setLoginError] = useState('');
+  const [authView, setAuthView] = useState<'login' | 'forgot' | 'reset'>(
+    window.location.pathname.replace(/\\/+$/, '') === '/reset-password' ? 'reset' : 'login',
+  );
+  const [recoveryReady, setRecoveryReady] = useState(false);
+  const [resetEmail, setResetEmail] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [authMessage, setAuthMessage] = useState('');
+  const [authError, setAuthError] = useState('');
   const [mobileNav, setMobileNav] = useState(false);
   const [query, setQuery] = useState('');
   const [selectedDriver, setSelectedDriver] = useState<Row | null>(null);
@@ -72,12 +81,29 @@ function App() {
   useEffect(() => {
     if (!db) { setAuthReady(true); return; }
     db.auth.getSession().then(async ({ data: session }) => {
-      setUser(session.session?.user ?? null);
-      await verifyAdmin(session.session?.user ?? null);
+      const currentSession = session.session;
+      setUser(currentSession?.user ?? null);
+      const hash = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+      if (
+        window.location.pathname.replace(/\\/+$/, '') === '/reset-password' &&
+        currentSession &&
+        hash.get('type') === 'recovery'
+      ) {
+        setRecoveryReady(true);
+        setAuthView('reset');
+      }
+      await verifyAdmin(currentSession?.user ?? null);
       setAuthReady(true);
     });
-    const { data: listener } = db.auth.onAuthStateChange((_event, session) => {
+    const { data: listener } = db.auth.onAuthStateChange((event, session) => {
       const nextUser = session?.user ?? null;
+      if (event === 'PASSWORD_RECOVERY') {
+        setRecoveryReady(true);
+        setAuthView('reset');
+        setAuthError('');
+        setAuthMessage('');
+        window.history.replaceState({}, document.title, '/reset-password');
+      }
       setUser(nextUser);
       if (!nextUser) setAdminAllowed(false);
       else window.setTimeout(() => { void verifyAdmin(nextUser); }, 0);
@@ -163,9 +189,45 @@ function App() {
     event.preventDefault(); setLoginError('');
     if (!db) return;
     setBusy(true);
-    const { error } = await db.auth.signInWithPassword({ email: email.trim(), password });
-    if (error) setLoginError(error.message);
-    setBusy(false);
+    try {
+      const { error } = await db.auth.signInWithPassword({ email: email.trim(), password });
+      if (error) setLoginError(error.message);
+    } finally { setBusy(false); }
+  };
+
+  const sendAdminPasswordReset = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!db) return;
+    setBusy(true); setAuthError(''); setAuthMessage('');
+    try {
+      const redirectTo = new URL('/reset-password', window.location.origin).toString();
+      const { error } = await db.auth.resetPasswordForEmail(resetEmail.trim(), { redirectTo });
+      if (error) throw error;
+      setAuthMessage('If an administrator account exists for this email, a password reset link has been sent. Open it on this website to choose a new password.');
+    } catch (error) {
+      setAuthError(error instanceof Error ? error.message : 'Could not send the reset email. Please try again.');
+    } finally { setBusy(false); }
+  };
+
+  const saveAdminPassword = async (event: FormEvent) => {
+    event.preventDefault();
+    setAuthError(''); setAuthMessage('');
+    if (newPassword.length < 8) { setAuthError('Use at least 8 characters for your new password.'); return; }
+    if (newPassword !== confirmPassword) { setAuthError('The passwords do not match.'); return; }
+    if (!db || !recoveryReady) { setAuthError('This reset link is invalid or expired. Request a new password reset email.'); return; }
+    setBusy(true);
+    try {
+      const { error } = await db.auth.updateUser({ password: newPassword });
+      if (error) throw error;
+      await db.auth.signOut();
+      setUser(null); setAdminAllowed(false); setRecoveryReady(false);
+      setNewPassword(''); setConfirmPassword('');
+      setAuthView('login');
+      window.history.replaceState({}, document.title, '/');
+      setAuthMessage('Your administrator password has been updated. Sign in with your new password.');
+    } catch (error) {
+      setAuthError(error instanceof Error ? error.message : 'Could not update the password. Request a fresh reset link and try again.');
+    } finally { setBusy(false); }
   };
 
   const signOut = async () => { if (db) await db.auth.signOut(); setUser(null); setAdminAllowed(false); };
@@ -259,7 +321,7 @@ function App() {
 
   if (!authReady) return <div className="boot"><div className="brand-mark">S</div><span>Loading SLIDE operations…</span></div>;
   if (!db) return <div className="setup-screen"><div className="login-card"><div className="brand-lockup"><div className="brand-mark">S</div><div><b>SLIDE</b><span>ADMINISTRATION</span></div></div><div className="setup-icon"><AlertCircle /></div><h1>Connect your Supabase project</h1><p>Add <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_ANON_KEY</code> to <code>admin-web/.env.local</code>. Never use the service-role key in this browser app.</p><a className="button primary full" href="https://github.com/mobp255-hue/SLIDER03">Open SLIDER03 on GitHub</a></div></div>;
-  if (!user || !adminAllowed) return <div className="login-screen"><div className="login-card"><div className="brand-lockup"><div className="brand-mark">S</div><div><b>SLIDE</b><span>ADMINISTRATION</span></div></div><div className="login-kicker">BEITBRIDGE OPERATIONS</div><h1>Welcome back.</h1><p>Sign in with an authorised SLIDE administrator account.</p><form onSubmit={signIn} className="login-form"><label>Email address<input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="admin@example.com" required autoComplete="username" /></label><label>Password<input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Your password" required autoComplete="current-password" /></label>{loginError && <div className="inline-error"><AlertCircle size={16}/>{loginError}</div>}<button className="button primary full" disabled={busy}>{busy ? 'Signing in…' : 'Sign in to SLIDE'} <span>→</span></button></form><div className="login-foot"><ShieldCheck size={15}/> Protected by Supabase authentication and admin role checks.</div></div><div className="login-aside"><div className="aside-orbit orbit-one"/><div className="aside-orbit orbit-two"/><div className="aside-content"><div className="eyebrow">MOVE YOUR CITY FORWARD</div><h2>Every ride.<br/><em>Under control.</em></h2><p>One operations workspace for Beitbridge's passenger ride network.</p><div className="aside-stat"><span className="pulse-dot"/> LIVE OPERATIONS <span>BEITBRIDGE · ZW</span></div></div></div></div>;
+  if (!user || !adminAllowed) return <div className="login-screen"><div className="login-card"><div className="brand-lockup"><div className="brand-mark">S</div><div><b>SLIDE</b><span>ADMINISTRATION</span></div></div>{authView === 'forgot' ? <><div className="login-kicker">ACCOUNT RECOVERY</div><h1>Reset your password.</h1><p>Enter your administrator email. The secure link will return to this SLIDE Admin website.</p><form onSubmit={sendAdminPasswordReset} className="login-form"><label>Email address<input type="email" value={resetEmail} onChange={e => setResetEmail(e.target.value)} placeholder="admin@example.com" required autoComplete="email" /></label>{authError && <div className="inline-error"><AlertCircle size={16}/>{authError}</div>}{authMessage && <div className="auth-success">{authMessage}</div>}<button className="button primary full" disabled={busy}>{busy ? 'Sending link…' : 'Send reset link'}</button></form><button type="button" className="auth-link" onClick={() => { setAuthView('login'); setAuthError(''); setAuthMessage(''); }}>← Back to administrator sign in</button></> : authView === 'reset' ? <><div className="login-kicker">SECURE ACCOUNT RECOVERY</div><h1>Choose a new password.</h1><p>{recoveryReady ? 'Set a new password for your SLIDE administrator account.' : 'Open the password reset link from your email on this website. If it has expired, request a new one.'}</p>{recoveryReady ? <form onSubmit={saveAdminPassword} className="login-form"><label>New password<input type="password" value={newPassword} onChange={e => setNewPassword(e.target.value)} minLength={8} required autoComplete="new-password" /></label><label>Confirm new password<input type="password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} minLength={8} required autoComplete="new-password" /></label>{authError && <div className="inline-error"><AlertCircle size={16}/>{authError}</div>}<button className="button primary full" disabled={busy}>{busy ? 'Updating password…' : 'Update administrator password'}</button></form> : <>{authError && <div className="inline-error"><AlertCircle size={16}/>{authError}</div>}<button className="button primary full" onClick={() => { setAuthView('forgot'); setAuthError(''); }}>Request a new reset link</button></>}<button type="button" className="auth-link" onClick={() => { setAuthView('login'); setRecoveryReady(false); setAuthError(''); window.history.replaceState({}, document.title, '/'); }}>← Back to sign in</button></> : <><div className="login-kicker">BEITBRIDGE OPERATIONS</div><h1>Welcome back.</h1><p>Sign in with an authorised SLIDE administrator account.</p><form onSubmit={signIn} className="login-form"><label>Email address<input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="admin@example.com" required autoComplete="username" /></label><label>Password<input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Your password" required autoComplete="current-password" /></label>{loginError && <div className="inline-error"><AlertCircle size={16}/>{loginError}</div>}<button className="button primary full" disabled={busy}>{busy ? 'Signing in…' : 'Sign in to SLIDE'} <span>→</span></button></form><button type="button" className="auth-link forgot-link" onClick={() => { setResetEmail(email); setAuthView('forgot'); setAuthError(''); setAuthMessage(''); }}>Forgot administrator password?</button>{authMessage && <div className="auth-success">{authMessage}</div>}<div className="login-foot"><ShieldCheck size={15}/> Protected by Supabase authentication and admin role checks.</div></>}</div><div className="login-aside"><div className="aside-orbit orbit-one"/><div className="aside-orbit orbit-two"/><div className="aside-content"><div className="eyebrow">MOVE YOUR CITY FORWARD</div><h2>Every ride.<br/><em>Under control.</em></h2><p>One operations workspace for Beitbridge's passenger ride network.</p><div className="aside-stat"><span className="pulse-dot"/> LIVE OPERATIONS <span>BEITBRIDGE · ZW</span></div></div></div></div>;
 
   return <div className="app-shell">
     <aside className={'sidebar ' + (mobileNav ? 'mobile-open' : '')}>
