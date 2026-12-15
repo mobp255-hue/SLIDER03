@@ -142,7 +142,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       width: double.infinity,
                       child: OutlinedButton.icon(
                         onPressed: _busy ? null : _googleSignIn,
-                        icon: const Text('G', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
+                        icon: const Text(
+                          'G',
+                          style: TextStyle(
+                            fontSize: 19,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                         label: const Text('Continue with Google'),
                       ),
                     ),
