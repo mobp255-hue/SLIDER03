@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { createClient, type User } from '@supabase/supabase-js';
 import AdminApp from './App';
-import { ArrowRight, CarFront, Clock3, Compass, LayoutDashboard, LogOut, ReceiptText, RefreshCw, UserRound, Wallet, WalletCards } from 'lucide-react';
+import { ArrowRight, CarFront, Compass, LayoutDashboard, LogOut, MapPin, ReceiptText, RefreshCw, UserRound, Wallet, WalletCards } from 'lucide-react';
 
 type Row = Record<string, any>;
 const env = import.meta.env as Record<string, string | undefined>;
