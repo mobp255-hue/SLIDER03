@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/models/profile.dart';
@@ -19,6 +20,19 @@ class AuthRepository {
       await _client.auth.signInWithPassword(
         email: email.trim(),
         password: password,
+      );
+    } catch (e) {
+      throw AppFailure.from(e);
+    }
+  }
+
+  /// Starts Google OAuth. Native apps return through the registered app link;
+  /// web returns to the current origin after the Supabase OAuth round trip.
+  Future<void> signInWithGoogle() async {
+    try {
+      await _client.auth.signInWithOAuth(
+        OAuthProvider.google,
+        redirectTo: kIsWeb ? null : 'com.slide.slide://login-callback/',
       );
     } catch (e) {
       throw AppFailure.from(e);
