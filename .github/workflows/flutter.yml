@@ -37,7 +37,7 @@ jobs:
         run: flutter pub get
       - name: Verify formatting of changed Dart files
         run: |
-          changed_files="$(git diff --name-only ${{ github.event.pull_request.base.sha }}...HEAD -- 'app/**/*.dart' | sed 's#^app/##')"
+          changed_files="$(git diff --name-only ${{ github.event.pull_request.base.sha }}...HEAD -- '*.dart' | sed 's#^app/##')"
           if [ -n "$changed_files" ]; then
             echo "$changed_files" | xargs dart format --output=show
           fi
