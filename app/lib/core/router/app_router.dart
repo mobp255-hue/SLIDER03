@@ -7,10 +7,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../features/admin/presentation/admin_shell.dart';
 import '../../features/auth/presentation/account_screen.dart';
-import '../../features/auth/presentation/forgot_password_screen.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/register_screen.dart';
-import '../../features/auth/presentation/update_password_screen.dart';
 import '../../features/auth/presentation/welcome_screen.dart';
 import '../../features/auth/state/auth_state.dart';
 import '../../features/driver/presentation/driver_onboarding_screen.dart';
@@ -32,10 +30,6 @@ final routerProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) {
       final location = state.matchedLocation;
 
-      if (refresh.passwordRecovery && location != '/update-password') {
-        return '/update-password';
-      }
-
       if (!AppConfig.isConfigured) {
         return location == '/setup' ? null : '/setup';
       }
@@ -47,7 +41,6 @@ final routerProvider = Provider<GoRouter>((ref) {
         '/welcome',
         '/login',
         '/register',
-        '/forgot-password',
       };
 
       if (!signedIn) {
@@ -78,14 +71,6 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/register',
         builder: (context, state) => const RegisterScreen(),
-      ),
-      GoRoute(
-        path: '/forgot-password',
-        builder: (context, state) => const ForgotPasswordScreen(),
-      ),
-      GoRoute(
-        path: '/update-password',
-        builder: (context, state) => const UpdatePasswordScreen(),
       ),
       GoRoute(
         path: '/home',
@@ -214,16 +199,9 @@ class _RouterRefresh extends ChangeNotifier {
         .listen(_handleAuthState, onError: (_) {});
   }
 
-  bool passwordRecovery = false;
   StreamSubscription<AuthState>? _streamSubscription;
 
   void _handleAuthState(AuthState state) {
-    if (state.event == AuthChangeEvent.passwordRecovery) {
-      passwordRecovery = true;
-    } else if (state.event == AuthChangeEvent.userUpdated ||
-        state.event == AuthChangeEvent.signedOut) {
-      passwordRecovery = false;
-    }
     notifyListeners();
   }
 
