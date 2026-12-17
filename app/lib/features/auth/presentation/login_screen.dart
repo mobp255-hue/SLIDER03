@@ -74,9 +74,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       appBar: AppBar(
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.canPop()
-              ? context.pop()
-              : context.go('/welcome'),
+          onPressed: () =>
+              context.canPop() ? context.pop() : context.go('/welcome'),
         ),
       ),
       body: SafeArea(
