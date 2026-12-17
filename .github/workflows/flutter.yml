@@ -39,7 +39,7 @@ jobs:
         run: |
           changed_files="$(git diff --name-only ${{ github.event.pull_request.base.sha }}...HEAD -- '*.dart' | sed 's#^app/##')"
           if [ -n "$changed_files" ]; then
-            echo "$changed_files" | xargs dart format --output=show
+            echo "$changed_files" | xargs dart format --output=none --set-exit-if-changed
           fi
       - name: Static analysis
         run: flutter analyze --no-fatal-infos
