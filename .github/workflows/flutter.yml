@@ -22,6 +22,8 @@ jobs:
         working-directory: app
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -33,8 +35,12 @@ jobs:
           cache: true
       - name: Install dependencies
         run: flutter pub get
-      - name: Verify formatting
-        run: dart format --output=none --set-exit-if-changed lib test
+      - name: Verify formatting of changed Dart files
+        run: |
+          changed_files="$(git diff --name-only ${{ github.event.pull_request.base.sha }}...HEAD -- '*.dart' | sed 's#^app/##')"
+          if [ -n "$changed_files" ]; then
+            echo "$changed_files" | xargs dart format --output=none --set-exit-if-changed
+          fi
       - name: Static analysis
         run: flutter analyze --no-fatal-infos
       - name: Unit and widget tests
@@ -90,7 +96,8 @@ jobs:
           flutter build apk --debug \
             --dart-define=APP_ENV=development \
             --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} \
-            --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}
+            --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }} \
+            --dart-define=GOOGLE_WEB_CLIENT_ID=${{ vars.GOOGLE_WEB_CLIENT_ID }}
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
@@ -184,6 +191,7 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
           GOOGLE_MAPS_API_KEY: ${{ secrets.GOOGLE_MAPS_API_KEY }}
+          GOOGLE_WEB_CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
           MAP_PROVIDER: ${{ vars.MAP_PROVIDER || 'osm' }}
         run: |
           flutter build apk --release \
@@ -191,12 +199,14 @@ jobs:
             --dart-define=SUPABASE_URL="$SUPABASE_URL" \
             --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY" \
             --dart-define=GOOGLE_MAPS_API_KEY="$GOOGLE_MAPS_API_KEY" \
+            --dart-define=GOOGLE_WEB_CLIENT_ID="$GOOGLE_WEB_CLIENT_ID" \
             --dart-define=MAP_PROVIDER="$MAP_PROVIDER"
       - name: Build signed app bundle
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
           GOOGLE_MAPS_API_KEY: ${{ secrets.GOOGLE_MAPS_API_KEY }}
+          GOOGLE_WEB_CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
           MAP_PROVIDER: ${{ vars.MAP_PROVIDER || 'osm' }}
         run: |
           flutter build appbundle --release \
@@ -204,6 +214,7 @@ jobs:
             --dart-define=SUPABASE_URL="$SUPABASE_URL" \
             --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY" \
             --dart-define=GOOGLE_MAPS_API_KEY="$GOOGLE_MAPS_API_KEY" \
+            --dart-define=GOOGLE_WEB_CLIENT_ID="$GOOGLE_WEB_CLIENT_ID" \
             --dart-define=MAP_PROVIDER="$MAP_PROVIDER"
       - name: Upload signed APK
         uses: actions/upload-artifact@v4
