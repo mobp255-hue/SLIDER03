@@ -4,7 +4,7 @@ publish_to: "none"
 version: 1.0.0+1
 
 environment:
-  sdk: ">=3.6.0 <4.0.0"
+  sdk: ">=3.7.0 <4.0.0"
 
 dependencies:
   flutter:
@@ -16,8 +16,9 @@ dependencies:
   flutter_riverpod: ^2.6.1
   go_router: ^14.8.1
 
-  # Backend
+  # Backend and native authentication
   supabase_flutter: ^2.8.4
+  google_sign_in: ^7.2.0
 
   # Maps & location (OpenStreetMap tiles by default; Google Maps adapter documented)
   flutter_map: ^8.1.1
