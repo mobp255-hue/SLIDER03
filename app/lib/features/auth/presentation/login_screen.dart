@@ -56,10 +56,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       _error = null;
     });
     try {
-      await ref.read(authRepositoryProvider).signIn(
-            email: _email.text,
-            password: _password.text,
-          );
+      await ref
+          .read(authRepositoryProvider)
+          .signIn(email: _email.text, password: _password.text);
       if (mounted) context.go('/home');
     } on AppFailure catch (e) {
       setState(() => _error = e.message);
@@ -74,8 +73,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       appBar: AppBar(
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          onPressed: () =>
-              context.canPop() ? context.pop() : context.go('/welcome'),
+          onPressed:
+              () => context.canPop() ? context.pop() : context.go('/welcome'),
         ),
       ),
       body: SafeArea(
@@ -109,19 +108,22 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     width: double.infinity,
                     child: OutlinedButton.icon(
                       onPressed: _busy ? null : _googleSignIn,
-                      icon: _busy
-                          ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Text(
-                              'G',
-                              style: TextStyle(
-                                fontSize: 19,
-                                fontWeight: FontWeight.w700,
+                      icon:
+                          _busy
+                              ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                              : const Text(
+                                'G',
+                                style: TextStyle(
+                                  fontSize: 19,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
-                            ),
                       label: Text(
                         _busy ? 'Connecting…' : 'Continue with Google',
                       ),
@@ -152,8 +154,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       appBar: AppBar(
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          onPressed: () =>
-              context.canPop() ? context.pop() : context.go('/welcome'),
+          onPressed:
+              () => context.canPop() ? context.pop() : context.go('/welcome'),
         ),
       ),
       body: SafeArea(
@@ -199,8 +201,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       obscure: true,
                       textInputAction: TextInputAction.done,
                       autofillHints: const [AutofillHints.password],
-                      validator: (v) =>
-                          (v ?? '').isEmpty ? 'Password is required' : null,
+                      validator:
+                          (v) =>
+                              (v ?? '').isEmpty ? 'Password is required' : null,
                     ),
                     Align(
                       alignment: Alignment.centerRight,
@@ -296,8 +299,11 @@ class _CheckEmailScreenState extends ConsumerState<CheckEmailScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.mark_email_read_outlined,
-                      size: 56, color: AppColors.lime),
+                  const Icon(
+                    Icons.mark_email_read_outlined,
+                    size: 56,
+                    color: AppColors.lime,
+                  ),
                   const SizedBox(height: 22),
                   Text('Check your email', style: text.headlineMedium),
                   const SizedBox(height: 10),
@@ -321,13 +327,14 @@ class _CheckEmailScreenState extends ConsumerState<CheckEmailScreen> {
                   const SizedBox(height: 22),
                   OutlinedButton.icon(
                     onPressed: _sending ? null : _resend,
-                    icon: _sending
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Icon(Icons.mark_email_unread_outlined),
+                    icon:
+                        _sending
+                            ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                            : const Icon(Icons.mark_email_unread_outlined),
                     label: Text(
                       _sending ? 'Sending…' : 'Resend confirmation email',
                     ),

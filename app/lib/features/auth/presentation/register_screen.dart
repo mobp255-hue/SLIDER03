@@ -42,20 +42,21 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   void _showPolicyUnavailable(String policy) {
     showDialog<void>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text('$policy document unavailable'),
-        content: Text(
-          'SLIDER has not published its $policy document in this build. '
-          'Please contact SLIDER support and review the published policy '
-          'before relying on this service.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('Close'),
+      builder:
+          (dialogContext) => AlertDialog(
+            title: Text('$policy document unavailable'),
+            content: Text(
+              'SLIDER has not published its $policy document in this build. '
+              'Please contact SLIDER support and review the published policy '
+              'before relying on this service.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(),
+                child: const Text('Close'),
+              ),
+            ],
           ),
-        ],
-      ),
     );
   }
 
@@ -82,7 +83,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       _error = null;
     });
     try {
-      final signedIn = await ref.read(authRepositoryProvider).signUp(
+      final signedIn = await ref
+          .read(authRepositoryProvider)
+          .signUp(
             email: _email.text,
             password: _password.text,
             fullName: _name.text,
@@ -113,8 +116,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       appBar: AppBar(
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          onPressed: () =>
-              context.canPop() ? context.pop() : context.go('/welcome'),
+          onPressed:
+              () => context.canPop() ? context.pop() : context.go('/welcome'),
         ),
       ),
       body: SafeArea(
@@ -148,19 +151,22 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     width: double.infinity,
                     child: OutlinedButton.icon(
                       onPressed: _busy ? null : _googleSignUp,
-                      icon: _busy
-                          ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Text(
-                              'G',
-                              style: TextStyle(
-                                fontSize: 19,
-                                fontWeight: FontWeight.w700,
+                      icon:
+                          _busy
+                              ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                              : const Text(
+                                'G',
+                                style: TextStyle(
+                                  fontSize: 19,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
-                            ),
                       label: Text(
                         _busy ? 'Connecting…' : 'Continue with Google',
                       ),
@@ -191,8 +197,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       appBar: AppBar(
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          onPressed: () =>
-              context.canPop() ? context.pop() : context.go('/welcome'),
+          onPressed:
+              () => context.canPop() ? context.pop() : context.go('/welcome'),
         ),
       ),
       body: SafeArea(
@@ -269,8 +275,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       icon: Icons.lock_outline,
                       obscure: true,
                       textInputAction: TextInputAction.done,
-                      validator: (v) =>
-                          v == _password.text ? null : 'Passwords do not match',
+                      validator:
+                          (v) =>
+                              v == _password.text
+                                  ? null
+                                  : 'Passwords do not match',
                     ),
                     const SizedBox(height: 24),
                     SlideButton(
