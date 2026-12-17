@@ -20,6 +20,12 @@ class AppConfig {
   static const String supabaseAnonKey =
       String.fromEnvironment('SUPABASE_ANON_KEY');
 
+  /// Google OAuth Web client ID. Android's native Google Sign-In uses this
+  /// server client ID; the Android OAuth client itself is registered in Google
+  /// Cloud with the app's package name and signing-certificate SHA-1.
+  static const String googleWebClientId =
+      String.fromEnvironment('GOOGLE_WEB_CLIENT_ID');
+
   /// Optional. When set with MAP_PROVIDER=google the map layer uses the Google
   /// Maps raster endpoint; otherwise OpenStreetMap tiles are used. Fare,
   /// dispatch and tracking logic is provider-independent.
