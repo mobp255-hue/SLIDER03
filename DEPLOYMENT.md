@@ -63,10 +63,23 @@ granted from the dashboard or with `admin_grant_role`.
 In Supabase → Authentication:
 
 - Enable the Email provider. Phone OTP is not part of the current SLIDER authentication flow.
-- Set the site URL to the admin web origin and add the Android/iOS callback
-  `com.slide.slide://login-callback/` plus the production web callback.
-- The same callback is used for email confirmation and password recovery.
-- Require email confirmation for production.
+- Enable the Google provider and add the Google OAuth **Web application** client ID
+  and client secret from Google Cloud Console.
+- In Google Cloud Console, configure the authorized redirect URI as
+  `https://uhqjqtgqtbmvklcmnfeo.supabase.co/auth/v1/callback`. Add the production
+  web origin to Authorized JavaScript origins where applicable.
+- In Supabase → Authentication → URL Configuration, set the Site URL to the
+  production web origin and add these Redirect URLs:
+  `com.slide.slide://login-callback/` and the exact production web origin
+  (plus any required preview origin used for testing).
+- In Google Cloud OAuth consent screen, complete the app details and publish
+  the consent screen or add the intended test accounts while it remains in
+  testing mode.
+- The Android app already declares the `com.slide.slide://login-callback/`
+  deep link. The Flutter web build returns to its current origin after OAuth.
+- The same native callback is used for email confirmation and password recovery.
+- Require email confirmation for production. Google accounts are verified by
+  Google and do not use the email-confirmation screen.
 - Enable Supabase Auth rate limits and CAPTCHA.
 - Enforce MFA for administrator accounts.
 

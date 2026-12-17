@@ -58,6 +58,22 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     );
   }
 
+  Future<void> _googleSignUp() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await ref.read(authRepositoryProvider).signInWithGoogle();
+    } on AppFailure catch (e) {
+      if (mounted) setState(() => _error = e.message);
+    } catch (e) {
+      if (mounted) setState(() => _error = AppFailure.from(e).message);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _submit() async {
     if (!(_form.currentState?.validate() ?? false)) return;
     setState(() {
@@ -183,6 +199,21 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       label: 'Create account',
                       loading: _busy,
                       onPressed: _submit,
+                    ),
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        onPressed: _busy ? null : _googleSignUp,
+                        icon: const Text(
+                          'G',
+                          style: TextStyle(
+                            fontSize: 19,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        label: const Text('Continue with Google'),
+                      ),
                     ),
                     const SizedBox(height: 16),
                     Text(

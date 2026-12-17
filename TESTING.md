@@ -125,6 +125,7 @@ Run against a staging Supabase project with two physical devices.
 **Rider**
 
 - [ ] Register, confirm email, sign in, sign out
+- [ ] Sign up and sign in with Google on Android and web; verify callback and role routing
 - [ ] Reset password from the sign-in screen
 - [ ] Set a saved place and pick a landmark
 - [ ] Quote each service and confirm the displayed currency
