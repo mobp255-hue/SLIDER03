@@ -53,8 +53,9 @@ class AuthRepository {
 
         final googleUser = await googleSignIn.authenticate();
         final authorization =
-            await googleUser.authorizationClient
-                .authorizationForScopes(_googleScopes) ??
+            await googleUser.authorizationClient.authorizationForScopes(
+              _googleScopes,
+            ) ??
             await googleUser.authorizationClient.authorizeScopes(_googleScopes);
         final idToken = googleUser.authentication.idToken;
 
@@ -165,16 +166,17 @@ class AuthRepository {
       throw const AppFailure('Please sign in again.', code: 'AUTH_REQUIRED');
     }
     try {
-      final row = await _client
-          .from('profiles')
-          .update({
-            'full_name': fullName.trim(),
-            if (phone != null) 'phone': phone.trim(),
-            if (avatarUrl != null) 'avatar_url': avatarUrl,
-          })
-          .eq('id', user.id)
-          .select()
-          .single();
+      final row =
+          await _client
+              .from('profiles')
+              .update({
+                'full_name': fullName.trim(),
+                if (phone != null) 'phone': phone.trim(),
+                if (avatarUrl != null) 'avatar_url': avatarUrl,
+              })
+              .eq('id', user.id)
+              .select()
+              .single();
       return Profile.fromJson(row);
     } catch (e) {
       throw AppFailure.from(e);
@@ -184,8 +186,10 @@ class AuthRepository {
   Future<List<String>> fetchRoles() async {
     final user = _client.auth.currentUser;
     if (user == null) return const [];
-    final rows =
-        await _client.from('user_roles').select('role').eq('user_id', user.id);
+    final rows = await _client
+        .from('user_roles')
+        .select('role')
+        .eq('user_id', user.id);
     return rows
         .map((r) => (r['role'] as String?) ?? '')
         .where((r) => r.isNotEmpty)
