@@ -160,7 +160,12 @@ class RiderHomeController extends StateNotifier<HomeState> {
   }
 
   void setPassengerCount(int count) {
-    state = state.copyWith(passengerCount: count < 1 ? 1 : count);
+    final next = count < 1 ? 1 : count > 4 ? 4 : count;
+    if (next == state.passengerCount) return;
+    state = state.copyWith(passengerCount: next, quotes: const {});
+    if (state.dropoff != null) {
+      unawaited(refreshQuotes());
+    }
   }
 
   /// Requests a server quote for every available service. Quotes are
@@ -171,6 +176,9 @@ class RiderHomeController extends StateNotifier<HomeState> {
 
     final services = ref.read(servicesProvider).valueOrNull ?? const [];
     if (services.isEmpty) return;
+    final area = ref.read(serviceAreaProvider).valueOrNull;
+    final passengerCount = state.passengerCount;
+    final currencyCode = area?.currencyCode ?? 'ZAR';
 
     state = state.copyWith(quoting: true, clearError: true);
     final repo = ref.read(riderRepositoryProvider);
@@ -185,6 +193,8 @@ class RiderHomeController extends StateNotifier<HomeState> {
           dropoff: dropoff,
           pickupAddress: state.pickupLabel,
           dropoffAddress: state.dropoffLabel,
+          passengerCount: passengerCount,
+          currencyCode: currencyCode,
         );
         results[service.id] = quote;
       } on AppFailure catch (e) {
