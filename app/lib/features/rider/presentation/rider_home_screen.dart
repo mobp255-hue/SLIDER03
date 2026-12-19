@@ -254,6 +254,9 @@ class _BookingPanel extends ConsumerWidget {
                     message: 'SLIDE is not operating in this area yet.',
                   );
                 }
+                final maxPassengers = list
+                    .map((service) => service.maxPassengers)
+                    .reduce((a, b) => a < b ? a : b);
                 return Column(
                   children: [
                     if (state.quoting)
@@ -276,6 +279,47 @@ class _BookingPanel extends ConsumerWidget {
                                 .selectService(service.id)
                             : null,
                       ),
+                    const SizedBox(height: 14),
+                    const SectionLabel('Passengers'),
+                    Row(
+                      children: [
+                        IconButton(
+                          onPressed: state.passengerCount > 1
+                              ? () => ref
+                                  .read(riderHomeProvider.notifier)
+                                  .setPassengerCount(state.passengerCount - 1)
+                              : null,
+                          icon: const Icon(Icons.remove_circle_outline),
+                          color: AppColors.lime,
+                        ),
+                        Text(
+                          '${state.passengerCount}',
+                          style: text.titleLarge,
+                        ),
+                        IconButton(
+                          onPressed: state.passengerCount < maxPassengers
+                              ? () => ref
+                                  .read(riderHomeProvider.notifier)
+                                  .setPassengerCount(state.passengerCount + 1)
+                              : null,
+                          icon: const Icon(Icons.add_circle_outline),
+                          color: AppColors.lime,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          'Up to $maxPassengers passengers',
+                          style: text.bodySmall,
+                        ),
+                        if (state.quoting) ...[
+                          const Spacer(),
+                          const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                        ],
+                      ],
+                    ),
                     const SizedBox(height: 6),
                     _PaymentRow(state: state),
                     const SizedBox(height: 16),

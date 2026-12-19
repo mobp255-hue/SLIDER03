@@ -196,35 +196,6 @@ class _BookingConfirmSheetState extends ConsumerState<_BookingConfirmSheet> {
               ),
               trailing: Icon(Icons.check_circle, color: AppColors.lime),
             ),
-            if (widget.service.isShared) ...[
-              const SizedBox(height: 18),
-              const SectionLabel('Passengers'),
-              Row(
-                children: [
-                  _StepButton(
-                    icon: Icons.remove,
-                    onTap: _passengers > 1
-                        ? () => setState(() => _passengers--)
-                        : null,
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 18),
-                    child: Text('$_passengers', style: text.titleLarge),
-                  ),
-                  _StepButton(
-                    icon: Icons.add,
-                    onTap: _passengers < widget.service.maxPassengers
-                        ? () => setState(() => _passengers++)
-                        : null,
-                  ),
-                  const Spacer(),
-                  Text(
-                    'Max ${widget.service.maxPassengers}',
-                    style: text.bodySmall,
-                  ),
-                ],
-              ),
-            ],
             if (_error != null) ...[
               const SizedBox(height: 16),
               InlineError(_error!),
@@ -350,29 +321,3 @@ class _Line extends StatelessWidget {
   }
 }
 
-class _StepButton extends StatelessWidget {
-  const _StepButton({required this.icon, this.onTap});
-
-  final IconData icon;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.surfaceHigh,
-      shape: const CircleBorder(side: BorderSide(color: AppColors.border)),
-      child: InkWell(
-        customBorder: const CircleBorder(),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(8),
-          child: Icon(
-            icon,
-            size: 18,
-            color: onTap == null ? AppColors.textMuted : AppColors.white,
-          ),
-        ),
-      ),
-    );
-  }
-}
