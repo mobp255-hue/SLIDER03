@@ -69,10 +69,12 @@ class RiderRepository {
     required LatLng dropoff,
     String? pickupAddress,
     String? dropoffAddress,
+    int passengerCount = 1,
+    String currencyCode = 'ZAR',
   }) async {
     try {
       final row = await _client.rpc<Map<String, dynamic>>(
-        'quote_fare',
+        'quote_fare_v2',
         params: {
           'p_service_id': serviceId,
           'p_pickup_lat': pickup.latitude,
@@ -81,6 +83,8 @@ class RiderRepository {
           'p_dropoff_lng': dropoff.longitude,
           'p_pickup_address': pickupAddress,
           'p_dropoff_address': dropoffAddress,
+          'p_passenger_count': passengerCount,
+          'p_currency_code': currencyCode,
         },
       );
       return FareQuote.fromJson(row);
