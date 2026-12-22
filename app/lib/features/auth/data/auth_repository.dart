@@ -1,6 +1,8 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/config/app_config.dart';
 import '../../../core/models/profile.dart';
 import '../../../core/utils/failures.dart';
 
@@ -15,6 +17,8 @@ class AuthRepository {
   final PushNotificationService? _pushNotifications;
 
   final SupabaseClient _client;
+  static bool _googleSignInInitialized = false;
+  static const List<String> _googleScopes = ['email', 'profile'];
 
   // Native Android/iOS signup uses Supabase's configured Site URL. This avoids
   // rejecting registration when the custom app URI has not been added to the
@@ -47,6 +51,58 @@ class AuthRepository {
   bool get isSignedIn => session != null;
 
   Stream<AuthState> get onAuthStateChange => _client.auth.onAuthStateChange;
+
+  /// Android uses Google's native account picker and sends its ID/access
+  /// tokens directly to Supabase. Web and other platforms retain the existing
+  /// browser OAuth flow.
+  Future<void> signInWithGoogle() async {
+    try {
+      if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+        final webClientId = AppConfig.googleWebClientId.trim();
+        if (webClientId.isEmpty) {
+          throw const AppFailure(
+            'Google sign-in is not configured in this Android build. '
+            'Add GOOGLE_WEB_CLIENT_ID to the build configuration.',
+            code: 'GOOGLE_NOT_CONFIGURED',
+          );
+        }
+
+        final googleSignIn = GoogleSignIn.instance;
+        if (!_googleSignInInitialized) {
+          await googleSignIn.initialize(serverClientId: webClientId);
+          _googleSignInInitialized = true;
+        }
+
+        final googleUser = await googleSignIn.authenticate();
+        final authorization = await googleUser.authorizationClient
+                .authorizationForScopes(
+              _googleScopes,
+            ) ??
+            await googleUser.authorizationClient.authorizeScopes(_googleScopes);
+        final idToken = googleUser.authentication.idToken;
+
+        if (idToken == null || idToken.isEmpty) {
+          throw const AuthException(
+            'Google did not return an ID token. Check the Web OAuth client configuration.',
+          );
+        }
+
+        await _client.auth.signInWithIdToken(
+          provider: OAuthProvider.google,
+          idToken: idToken,
+          accessToken: authorization.accessToken,
+        );
+        return;
+      }
+
+      await _client.auth.signInWithOAuth(
+        OAuthProvider.google,
+        redirectTo: kIsWeb ? null : 'com.slide.slide://login-callback/',
+      );
+    } catch (e) {
+      throw AppFailure.from(e);
+    }
+  }
 
   Future<void> signIn({required String email, required String password}) async {
     try {

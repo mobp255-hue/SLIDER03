@@ -18,6 +18,7 @@ dependencies:
 
   # Backend
   supabase_flutter: ^2.8.4
+  google_sign_in: ^7.2.0
 
   # Maps & location (OpenStreetMap tiles by default; Google Maps adapter documented)
   flutter_map: ^8.1.1
