@@ -112,6 +112,7 @@ jobs:
               --dart-define=APP_ENV=development \
               --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} \
               --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }} \
+            --dart-define=GOOGLE_WEB_CLIENT_ID=${{ vars.GOOGLE_WEB_CLIENT_ID }}
               --dart-define=GOOGLE_WEB_CLIENT_ID=${{ vars.GOOGLE_WEB_CLIENT_ID }} 2>&1 | tee "$RUNNER_TEMP/slide-debug-apk-build.log"
             build_status=${PIPESTATUS[0]}
             set -e
@@ -173,6 +174,7 @@ jobs:
             --dart-define=APP_ENV=production \
             --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} \
             --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}
+            --dart-define=GOOGLE_WEB_CLIENT_ID=${{ vars.GOOGLE_WEB_CLIENT_ID }}
       - name: Upload web build
         uses: actions/upload-artifact@v4
         with:
@@ -281,6 +283,7 @@ jobs:
               --dart-define=APP_ENV=production \
               --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} \
               --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }} \
+            --dart-define=GOOGLE_WEB_CLIENT_ID=${{ vars.GOOGLE_WEB_CLIENT_ID }}
               --dart-define=GOOGLE_MAPS_API_KEY=${{ secrets.GOOGLE_MAPS_API_KEY }} \
               --dart-define=MAP_PROVIDER=${{ vars.MAP_PROVIDER || 'osm' }} 2>&1 | tee "$RUNNER_TEMP/slide-apk-build.log"
             build_status=${PIPESTATUS[0]}
@@ -312,6 +315,7 @@ jobs:
             --dart-define=APP_ENV=production \
             --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} \
             --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }} \
+            --dart-define=GOOGLE_WEB_CLIENT_ID=${{ vars.GOOGLE_WEB_CLIENT_ID }}
             --dart-define=GOOGLE_MAPS_API_KEY=${{ secrets.GOOGLE_MAPS_API_KEY }} \
             --dart-define=MAP_PROVIDER=${{ vars.MAP_PROVIDER || 'osm' }}
       - name: Upload AAB
