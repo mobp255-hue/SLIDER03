@@ -17,6 +17,8 @@ class AuthRepository {
   final PushNotificationService? _pushNotifications;
 
   final SupabaseClient _client;
+  static bool _googleSignInInitialized = false;
+  static const List<String> _googleScopes = ['email', 'profile'];
 
   // Native Android/iOS signup uses Supabase's configured Site URL. This avoids
   // rejecting registration when the custom app URI has not been added to the
