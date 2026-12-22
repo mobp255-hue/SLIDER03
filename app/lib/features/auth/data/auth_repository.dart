@@ -74,8 +74,8 @@ class AuthRepository {
         }
 
         final googleUser = await googleSignIn.authenticate();
-        final authorization =
-            await googleUser.authorizationClient.authorizationForScopes(
+        final authorization = await googleUser.authorizationClient
+                .authorizationForScopes(
               _googleScopes,
             ) ??
             await googleUser.authorizationClient.authorizeScopes(_googleScopes);
@@ -103,7 +103,6 @@ class AuthRepository {
       throw AppFailure.from(e);
     }
   }
-
 
   Future<void> signIn({required String email, required String password}) async {
     try {

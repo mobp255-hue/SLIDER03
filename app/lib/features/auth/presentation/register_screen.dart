@@ -56,15 +56,14 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     }
   }
 
-
   Widget _buildAndroidGoogleOnly(BuildContext context) {
     final text = Theme.of(context).textTheme;
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          onPressed:
-              () => context.canPop() ? context.pop() : context.go('/welcome'),
+          onPressed: () =>
+              context.canPop() ? context.pop() : context.go('/welcome'),
         ),
       ),
       body: SafeArea(
@@ -98,22 +97,21 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     width: double.infinity,
                     child: OutlinedButton.icon(
                       onPressed: _busy ? null : _googleSignUp,
-                      icon:
-                          _busy
-                              ? const SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              )
-                              : const Text(
-                                'G',
-                                style: TextStyle(
-                                  fontSize: 19,
-                                  fontWeight: FontWeight.w700,
-                                ),
+                      icon: _busy
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
                               ),
+                            )
+                          : const Text(
+                              'G',
+                              style: TextStyle(
+                                fontSize: 19,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
                       label: Text(
                         _busy ? 'Connecting…' : 'Continue with Google',
                       ),
@@ -133,7 +131,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       ),
     );
   }
-
 
   Future<void> _openPolicy(String page) async {
     final uri = Uri.parse(
