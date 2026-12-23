@@ -6,6 +6,11 @@ set client_min_messages to notice;
 set role authenticated;
 select set_config('test.uid', '22222222-2222-2222-2222-222222222221', false);
 select public.set_driver_online(true);
+select tests.assert_true(
+  (select is_online and is_available
+   from public.driver_profiles
+   where user_id = '22222222-2222-2222-2222-222222222221'),
+  'going online restores availability when there is no accepted trip');
 select public.update_driver_location(-22.2160, 29.9990, 0, 0, 5);
 reset role;
 
