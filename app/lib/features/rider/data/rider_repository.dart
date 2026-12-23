@@ -197,9 +197,10 @@ class RiderRepository {
         params: {'p_booking_id': bookingId},
       );
       return rows
-          .map((row) => AvailableDriver.fromJson(
-                Map<String, dynamic>.from(row as Map),
-              ))
+          .map(
+            (row) =>
+                AvailableDriver.fromJson(Map<String, dynamic>.from(row as Map)),
+          )
           .toList();
     } catch (e) {
       throw AppFailure.from(e);
@@ -217,6 +218,7 @@ class RiderRepository {
       throw AppFailure.from(e);
     }
   }
+
   Future<void> selectDriverForBooking({
     required String bookingId,
     required String driverId,
@@ -224,10 +226,7 @@ class RiderRepository {
     try {
       await _client.rpc<void>(
         'select_driver_for_booking',
-        params: {
-          'p_booking_id': bookingId,
-          'p_driver_id': driverId,
-        },
+        params: {'p_booking_id': bookingId, 'p_driver_id': driverId},
       );
     } catch (e) {
       throw AppFailure.from(e);
@@ -256,10 +255,13 @@ class RiderRepository {
 
   Future<void> cancelBooking(String bookingId, {String? reason}) async {
     try {
-      await _client.rpc<void>('cancel_booking', params: {
-        'p_booking_id': bookingId,
-        'p_reason': reason ?? 'Cancelled by rider',
-      });
+      await _client.rpc<void>(
+        'cancel_booking',
+        params: {
+          'p_booking_id': bookingId,
+          'p_reason': reason ?? 'Cancelled by rider',
+        },
+      );
     } catch (e) {
       throw AppFailure.from(e);
     }
@@ -271,11 +273,14 @@ class RiderRepository {
     String? comment,
   }) async {
     try {
-      await _client.rpc<void>('submit_rating', params: {
-        'p_booking_id': bookingId,
-        'p_stars': stars,
-        'p_comment': comment,
-      });
+      await _client.rpc<void>(
+        'submit_rating',
+        params: {
+          'p_booking_id': bookingId,
+          'p_stars': stars,
+          'p_comment': comment,
+        },
+      );
     } catch (e) {
       throw AppFailure.from(e);
     }
@@ -317,7 +322,8 @@ class RiderRepository {
   }
 
   Future<List<Map<String, dynamic>>> fetchDriverLocation(
-      String driverId) async {
+    String driverId,
+  ) async {
     final rows = await _client
         .from('driver_locations')
         .select('lat, lng, heading, recorded_at')
