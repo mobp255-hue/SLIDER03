@@ -511,15 +511,6 @@ class _OfferCardState extends State<_OfferCard> {
             ),
           ],
           const SizedBox(height: 12),
-          LinearProgressIndicator(
-            value: widget.offer.expiresAt == null
-                ? null
-                : (_remaining.inMilliseconds /
-                        const Duration(seconds: 60).inMilliseconds)
-                    .clamp(0.0, 1.0),
-            minHeight: 3,
-            backgroundColor: AppColors.surfaceHigh,
-          ),
           const SizedBox(height: 12),
           Row(
             children: [
