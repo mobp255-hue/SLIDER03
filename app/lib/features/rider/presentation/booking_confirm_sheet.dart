@@ -93,13 +93,14 @@ class _BookingConfirmSheetState extends ConsumerState<_BookingConfirmSheet> {
             quoteId: widget.quote.id,
             paymentMethod: PaymentMethod.cash,
             passengerCount: _passengers,
+            driverChoice: true,
           );
       ref.invalidate(activeBookingProvider);
       ref.invalidate(bookingHistoryProvider);
       if (!mounted) return;
       Navigator.of(context).pop();
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('SLIDE requested. Finding your driver…')),
+        const SnackBar(content: Text('SLIDE requested. Choose your driver…')),
       );
     } on AppFailure catch (e) {
       setState(() => _error = e.message);
