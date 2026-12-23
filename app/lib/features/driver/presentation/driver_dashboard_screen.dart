@@ -6,6 +6,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/models/booking.dart';
+import '../../../core/services/location_service.dart';
 import '../../../core/models/driver.dart';
 import '../../../core/services/location_service.dart';
 import '../../../core/theme/app_colors.dart';
@@ -50,15 +51,31 @@ class _DriverDashboardScreenState extends ConsumerState<DriverDashboardScreen> {
       _error = null;
     });
     try {
-      await ref.read(driverRepositoryProvider).setOnline(online);
-      ref.invalidate(myDriverProvider);
-      ref.invalidate(driverOffersProvider);
+      final repository = ref.read(driverRepositoryProvider);
       final pump = ref.read(driverLocationPumpProvider);
       if (online) {
+        final locationService = ref.read(locationServiceProvider);
+        if (!await locationService.ensurePermission()) {
+          throw const AppFailure('Allow location access before going online so passengers can find your vehicle.', code: 'LOCATION_PERMISSION_REQUIRED');
+        }
+        final fix = await locationService.current(highAccuracy: true);
+        if (fix.isApproximate) {
+          throw const AppFailure('Precise GPS is unavailable. Turn on device location and try again.', code: 'PRECISE_LOCATION_REQUIRED');
+        }
+        await repository.setOnline(true);
+        try {
+          await repository.updateLocation(fix.point);
+        } catch (_) {
+          await repository.setOnline(false);
+          rethrow;
+        }
         pump.start();
       } else {
+        await repository.setOnline(false);
         pump.stop();
       }
+      ref.invalidate(myDriverProvider);
+      ref.invalidate(driverOffersProvider);
     } on AppFailure catch (e) {
       setState(() => _error = e.message);
     } catch (e) {
