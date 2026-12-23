@@ -206,6 +206,17 @@ class RiderRepository {
     }
   }
 
+  Future<PendingDriverOffer?> fetchPendingDriverOffer(String bookingId) async {
+    try {
+      final row = await _client.rpc<Map<String, dynamic>?>(
+        'pending_driver_offer_for_booking',
+        params: {'p_booking_id': bookingId},
+      );
+      return row == null ? null : PendingDriverOffer.fromJson(row);
+    } catch (e) {
+      throw AppFailure.from(e);
+    }
+  }
   Future<void> selectDriverForBooking({
     required String bookingId,
     required String driverId,
