@@ -61,7 +61,8 @@ class _DriverSelectionViewState extends ConsumerState<DriverSelectionView> {
       return const EmptyState(
         icon: Icons.directions_car_outlined,
         title: 'No drivers available right now',
-        message: 'We are checking for online drivers. This list refreshes automatically every few seconds.',
+        message:
+            'We are checking for online drivers. This list refreshes automatically every few seconds.',
       );
     }
     return Column(
@@ -82,9 +83,7 @@ class _DriverSelectionViewState extends ConsumerState<DriverSelectionView> {
   Future<void> _choose(AvailableDriver driver) async {
     setState(() => _selectingDriverId = driver.id);
     try {
-      await ref
-          .read(riderRepositoryProvider)
-          .selectDriverForBooking(
+      await ref.read(riderRepositoryProvider).selectDriverForBooking(
             bookingId: widget.detail.booking.id,
             driverId: driver.id,
           );
