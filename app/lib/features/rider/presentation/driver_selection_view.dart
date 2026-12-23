@@ -36,6 +36,7 @@ class _DriverSelectionViewState extends ConsumerState<DriverSelectionView> {
     _refreshTimer = Timer.periodic(const Duration(seconds: 5), (_) {
       if (mounted) {
         ref.invalidate(availableDriversProvider(widget.detail.booking.id));
+        ref.invalidate(pendingDriverOfferProvider(widget.detail.booking.id));
       }
     });
   }
@@ -48,9 +49,33 @@ class _DriverSelectionViewState extends ConsumerState<DriverSelectionView> {
 
   Future<void> _refresh() async {
     ref.invalidate(availableDriversProvider(widget.detail.booking.id));
-    await ref.read(availableDriversProvider(widget.detail.booking.id).future);
+    ref.invalidate(pendingDriverOfferProvider(widget.detail.booking.id));
+    await Future.wait([
+      ref.read(availableDriversProvider(widget.detail.booking.id).future),
+      ref.read(pendingDriverOfferProvider(widget.detail.booking.id).future),
+    ]);
   }
 
+  Widget _buildDriverChoices(List<AvailableDriver> items) {
+    if (items.isEmpty) {
+      return const EmptyState(
+        icon: Icons.directions_car_outlined,
+        title: 'No drivers available right now',
+        message: 'We are checking for online drivers. This list refreshes automatically every few seconds.',
+      );
+    }
+    return Column(children: [
+      for (final driver in items) ...[
+        _DriverChoiceCard(
+          driver: driver,
+          loading: _selectingDriverId == driver.id,
+          disabled: _selectingDriverId != null,
+          onChoose: () => _choose(driver),
+        ),
+        const SizedBox(height: 10),
+      ],
+    ]);
+  }
   Future<void> _choose(AvailableDriver driver) async {
     setState(() => _selectingDriverId = driver.id);
     try {
@@ -61,9 +86,10 @@ class _DriverSelectionViewState extends ConsumerState<DriverSelectionView> {
       ref.invalidate(activeBookingProvider);
       ref.invalidate(bookingHistoryProvider);
       ref.invalidate(availableDriversProvider(widget.detail.booking.id));
+      ref.invalidate(pendingDriverOfferProvider(widget.detail.booking.id));
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('${driver.name} has been selected.')),
+          SnackBar(content: Text('Request sent to ${driver.name}. Waiting for the driver to approve or decline.')),
         );
       }
     } on AppFailure catch (e) {
@@ -87,6 +113,7 @@ class _DriverSelectionViewState extends ConsumerState<DriverSelectionView> {
   Widget build(BuildContext context) {
     final booking = widget.detail.booking;
     final drivers = ref.watch(availableDriversProvider(booking.id));
+    final pending = ref.watch(pendingDriverOfferProvider(booking.id));
     final text = Theme.of(context).textTheme;
 
     return RefreshIndicator(
@@ -151,36 +178,31 @@ class _DriverSelectionViewState extends ConsumerState<DriverSelectionView> {
               ),
             ],
           ),
-          drivers.when(
-            loading: () => const Padding(
-              padding: EdgeInsets.symmetric(vertical: 24),
-              child: LoadingView(message: 'Finding nearby drivers…'),
+          pending.when(
+            loading: () => const SizedBox.shrink(),
+            error: (_, __) => drivers.when(
+              loading: () => const LoadingView(message: 'Finding nearby drivers…'),
+              error: (e, _) => ErrorView(message: AppFailure.from(e).message, onRetry: _refresh),
+              data: (items) => _buildDriverChoices(items),
             ),
-            error: (e, _) => ErrorView(
-              message: AppFailure.from(e).message,
-              onRetry: _refresh,
-            ),
-            data: (items) {
-              if (items.isEmpty) {
-                return const EmptyState(
-                  icon: Icons.directions_car_outlined,
-                  title: 'No drivers available right now',
-                  message:
-                      'We are checking for online drivers. This list refreshes automatically every few seconds.',
+            data: (offer) {
+              if (offer == null) {
+                return drivers.when(
+                  loading: () => const Padding(padding: EdgeInsets.symmetric(vertical: 24), child: LoadingView(message: 'Finding nearby drivers…')),
+                  error: (e, _) => ErrorView(message: AppFailure.from(e).message, onRetry: _refresh),
+                  data: (items) => _buildDriverChoices(items),
                 );
               }
-              return Column(
-                children: [
-                  for (final driver in items) ...[
-                    _DriverChoiceCard(
-                      driver: driver,
-                      loading: _selectingDriverId == driver.id,
-                      disabled: _selectingDriverId != null,
-                      onChoose: () => _choose(driver),
-                    ),
-                    const SizedBox(height: 10),
-                  ],
-                ],
+              return SlideCard(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const Icon(Icons.hourglass_top, color: AppColors.lime, size: 28),
+                  const SizedBox(height: 10),
+                  Text('Waiting for ${offer.driverName}', style: text.titleMedium),
+                  const SizedBox(height: 4),
+                  Text('${offer.vehicleLabel} · The driver has 60 seconds to approve or decline.', style: text.bodySmall),
+                  const SizedBox(height: 8),
+                  const Text('We will refresh this screen automatically if the driver declines or the request expires.'),
+                ]),
               );
             },
           ),
@@ -247,7 +269,7 @@ class _DriverChoiceCard extends StatelessWidget {
                 ),
               ),
               Text(
-                '${Fmt.distanceKm(driver.distanceKm)} away',
+                '${Fmt.distanceKm(driver.distanceKm)} away · ${driver.etaMinutes} min ETA',
                 style: text.labelSmall,
               ),
             ],
