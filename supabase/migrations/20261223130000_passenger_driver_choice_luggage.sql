@@ -297,6 +297,17 @@ begin
     ) then
       raise exception 'DRIVER_NOT_ONLINE_OR_LOCATION_STALE' using errcode = 'check_violation';
     end if;
+    if not exists (
+      select 1
+      from public.driver_assignments da
+      join public.bookings b on b.id=da.booking_id
+      join public.vehicles v on v.driver_id=new.driver_id
+      where da.id=new.id
+        and v.is_active and v.is_verified
+        and v.seats >= b.passenger_count
+    ) then
+      raise exception 'DRIVER_VEHICLE_CAPACITY_UNAVAILABLE' using errcode = 'check_violation';
+    end if;
   end if;
   return new;
 end;
