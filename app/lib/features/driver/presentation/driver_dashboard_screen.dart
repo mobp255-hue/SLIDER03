@@ -503,7 +503,7 @@ class _OfferCardState extends State<_OfferCard> {
             value: widget.offer.expiresAt == null
                 ? null
                 : (_remaining.inMilliseconds /
-                        const Duration(seconds: 30).inMilliseconds)
+                        const Duration(seconds: 60).inMilliseconds)
                     .clamp(0.0, 1.0),
             minHeight: 3,
             backgroundColor: AppColors.surfaceHigh,
