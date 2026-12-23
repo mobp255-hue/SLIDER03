@@ -474,6 +474,13 @@ class _OfferCardState extends State<_OfferCard> {
             '${booking.passengerCount} passenger${booking.passengerCount == 1 ? '' : 's'}',
             style: text.bodySmall,
           ),
+          if (booking.luggageRequired) ...[
+            const SizedBox(height: 5),
+            Text(
+              'Luggage: ${booking.luggagePieces} piece(s) · ${booking.luggageWeightKg?.toStringAsFixed(1) ?? 'Weight not provided'} kg total',
+              style: text.bodySmall?.copyWith(color: AppColors.warning),
+            ),
+          ],
           const SizedBox(height: 12),
           LinearProgressIndicator(
             value: widget.offer.expiresAt == null
