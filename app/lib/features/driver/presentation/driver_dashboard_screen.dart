@@ -36,12 +36,21 @@ class _DriverDashboardScreenState extends ConsumerState<DriverDashboardScreen> {
   @override
   void initState() {
     super.initState();
+    // The profile provider is asynchronous. Await its first value rather than
+    // reading valueOrNull immediately (which is commonly still null on launch).
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final driver = ref.read(myDriverProvider).valueOrNull;
-      if (driver?.isOnline == true) {
-        unawaited(_resumeLocationPump());
-      }
+      unawaited(_resumeOnlineDriver());
     });
+  }
+
+  Future<void> _resumeOnlineDriver() async {
+    try {
+      final driver = await ref.read(myDriverProvider.future);
+      if (!mounted || driver?.isOnline != true) return;
+      await _resumeLocationPump();
+    } catch (_) {
+      // The dashboard's provider error state remains visible; do not crash startup.
+    }
   }
 
   Future<void> _resumeLocationPump() async {
