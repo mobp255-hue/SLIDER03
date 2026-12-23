@@ -113,11 +113,23 @@ class LocationService {
         .map((p) => LatLng(p.latitude, p.longitude));
   }
 
+  /// Nearest-driver matching needs precise rather than city-block location.
+  Future<bool> ensurePrecisePermission() async {
+    if (!await ensurePermission()) return false;
+    if (kIsWeb) return true;
+    try {
+      return await Geolocator.getLocationAccuracy() ==
+          LocationAccuracyStatus.precise;
+    } catch (_) {
+      return true;
+    }
+  }
+
   /// Drivers need an OS permission that supports ongoing location while online.
   /// Android starts its foreground service while the app is visible. iOS
   /// background navigation requires the user to grant Always location access.
   Future<bool> ensureDriverTrackingPermission() async {
-    if (!await ensurePermission()) return false;
+    if (!await ensurePrecisePermission()) return false;
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
       return await Geolocator.checkPermission() == LocationPermission.always;
     }
