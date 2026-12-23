@@ -20,6 +20,7 @@ import '../data/landmarks.dart';
 import '../data/saved_places.dart';
 import '../state/rider_home_controller.dart';
 import 'active_trip_view.dart';
+import 'driver_selection_view.dart';
 import 'booking_confirm_sheet.dart';
 
 class RiderHomeScreen extends ConsumerStatefulWidget {
@@ -40,6 +41,10 @@ class _RiderHomeScreenState extends ConsumerState<RiderHomeScreen> {
     // App-restart recovery: an unfinished trip is restored from the server and
     // shown immediately instead of dropping the rider back on the search screen.
     if (activeBooking != null) {
+      final booking = activeBooking.booking;
+      if (booking.dispatchMode == 'manual' && activeBooking.driverId == null) {
+        return DriverSelectionView(detail: activeBooking);
+      }
       return ActiveTripView(detail: activeBooking, embedded: true);
     }
 
