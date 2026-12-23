@@ -1,0 +1,34 @@
+name: Temporary Dart format preview
+
+on:
+  pull_request:
+    branches: [build/slide-platform]
+
+permissions:
+  contents: read
+
+jobs:
+  format-preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.50.1"
+          channel: stable
+      - name: Print formatter output for edited files
+        working-directory: app
+        run: |
+          for file in \
+            lib/core/models/driver.dart \
+            lib/core/utils/failures.dart \
+            lib/features/driver/presentation/driver_dashboard_screen.dart \
+            lib/features/driver/presentation/driver_trip_history_screen.dart \
+            lib/features/rider/data/rider_repository.dart \
+            lib/features/rider/presentation/booking_confirm_sheet.dart \
+            lib/features/rider/presentation/driver_selection_view.dart \
+            lib/features/rider/presentation/history_screen.dart; do
+            echo "===== FORMAT_FILE:$file ====="
+            dart format --output=show "$file"
+            echo "===== END_FILE:$file ====="
+          done
