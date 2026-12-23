@@ -278,8 +278,13 @@ final activeBookingProvider = StreamProvider<BookingDetail?>((ref) async* {
   }
 });
 
-final bookingHistoryProvider = FutureProvider<List<Booking>>((ref) {
+final bookingHistoryProvider = FutureProvider<List<BookingDetail>>((ref) {
   return ref.watch(riderRepositoryProvider).fetchHistory();
+});
+
+final availableDriversProvider =
+    FutureProvider.family<List<AvailableDriver>, String>((ref, bookingId) {
+  return ref.watch(riderRepositoryProvider).fetchAvailableDrivers(bookingId);
 });
 
 final bookingDetailProvider = FutureProvider.family<BookingDetail?, String>((
