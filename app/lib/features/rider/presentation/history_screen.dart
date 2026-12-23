@@ -55,7 +55,7 @@ class HistoryScreen extends ConsumerWidget {
               Text('${bookings.length} recent bookings', style: text.bodySmall),
               const SizedBox(height: 18),
               for (final booking in bookings) ...[
-                _HistoryTile(booking: booking),
+                _HistoryTile(detail: booking),
                 const SizedBox(height: 10),
               ],
             ],
@@ -67,13 +67,14 @@ class HistoryScreen extends ConsumerWidget {
 }
 
 class _HistoryTile extends StatelessWidget {
-  const _HistoryTile({required this.booking});
+  const _HistoryTile({required this.detail});
 
-  final Booking booking;
+  final BookingDetail detail;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final booking = detail.booking;
     final completed = booking.status == BookingStatus.completed;
     return Material(
       color: AppColors.surfaceRaised,
@@ -115,6 +116,15 @@ class _HistoryTile extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: text.titleMedium,
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      detail.driverName == null
+                          ? 'Driver not assigned'
+                          : '${detail.driverName} · ${detail.vehicleLabel} · ${detail.vehicleRegistration ?? ''}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.bodySmall,
                     ),
                     const SizedBox(height: 3),
                     Text(
