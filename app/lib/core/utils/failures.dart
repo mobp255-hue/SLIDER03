@@ -53,41 +53,35 @@ class AppFailure implements Exception {
       'PHONE_VERIFICATION_FAILED':
           'The phone number could not be verified. Please try again.',
       'DRIVER_RESPONSE_PENDING': 'Your selected driver has not responded yet. Please wait for the response or expiry.',
-      'DRIVER_NOT_AVAILABLE': 'That driver is no longer available. Please choose another driver.',
+      'DRIVER_NOT_AVAILABLE':
+          'That driver is no longer available. Please choose another driver.',
       'DRIVER_LOCATION_STALE_OR_TOO_FAR': 'That driver is no longer nearby. Please choose another available driver.',
-      'DRIVER_VEHICLE_CAPACITY_UNAVAILABLE': 'That vehicle cannot accommodate your passenger count.',
+      'DRIVER_VEHICLE_CAPACITY_UNAVAILABLE':
+          'That vehicle cannot accommodate your passenger count.',
       'DRIVER_ALREADY_RESERVED_OR_BOOKING_ASSIGNED': 'That driver or ride has just been reserved. Refresh and choose again.',
-      'DRIVER_OFFER_EXPIRED': 'This ride request expired before you could respond.',
-      'DRIVER_NOT_ONLINE_OR_LOCATION_STALE': 'Go online and enable precise GPS before accepting a ride.',
+      'DRIVER_OFFER_EXPIRED':
+          'This ride request expired before you could respond.',
+      'DRIVER_NOT_ONLINE_OR_LOCATION_STALE':
+          'Go online and enable precise GPS before accepting a ride.',
       'INVALID_LUGGAGE_DETAILS': 'Enter a valid number of luggage pieces and total weight in kilograms.',
       'QUOTE_EXPIRED': 'This fare quote expired. Please request a new fare.',
-      'QUOTE_NOT_FOUND':
-          'This fare quote is no longer available. Request a fresh fare and try again.',
+      'QUOTE_NOT_FOUND': 'This fare quote is no longer available. Request a fresh fare and try again.',
       'UNSUPPORTED_CURRENCY': 'Choose USD or ZAR for this booking.',
-      'RATE_LIMITED':
-          'Too many requests. Please wait a few minutes before requesting another fare or ride.',
-      'NOT_AUTHORISED':
-          'You are not authorised to perform this action. Please sign in again.',
+      'RATE_LIMITED': 'Too many requests. Please wait a few minutes before requesting another fare or ride.',
+      'NOT_AUTHORISED': 'You are not authorised to perform this action. Please sign in again.',
       'QUOTE_ALREADY_USED': 'That fare was already used for a booking.',
       'QUOTE_NOT_OWNED': 'This fare quote belongs to another account.',
       'SERVICE_UNAVAILABLE': 'This service is not available right now.',
       'SERVICE_AREA_INACTIVE': 'SLIDE is not operating in this area yet.',
-      'PICKUP_OUTSIDE_SERVICE_COVERAGE':
-          'Your pickup is outside SLIDE’s active Beitbridge service area. Move the pickup pin into an active service zone.',
-      'DROPOFF_OUTSIDE_SERVICE_COVERAGE':
-          'Your destination is outside SLIDE’s active Beitbridge service area. Choose a destination inside an active service zone.',
-      'NO_ACTIVE_SERVICE_ZONES':
-          'Bookings are temporarily unavailable in this area. Please try again later.',
-      'QUOTE_PASSENGER_COUNT_MISMATCH':
-          'The passenger count changed after the fare was calculated. Refresh the fare and try again.',
-      'EXCHANGE_RATE_UNAVAILABLE':
-          'The USD/ZAR exchange rate is temporarily unavailable. Please try again later.',
+      'PICKUP_OUTSIDE_SERVICE_COVERAGE': 'Your pickup is outside SLIDE’s active Beitbridge service area. Move the pickup pin into an active service zone.',
+      'DROPOFF_OUTSIDE_SERVICE_COVERAGE': 'Your destination is outside SLIDE’s active Beitbridge service area. Choose a destination inside an active service zone.',
+      'NO_ACTIVE_SERVICE_ZONES': 'Bookings are temporarily unavailable in this area. Please try again later.',
+      'QUOTE_PASSENGER_COUNT_MISMATCH': 'The passenger count changed after the fare was calculated. Refresh the fare and try again.',
+      'EXCHANGE_RATE_UNAVAILABLE': 'The USD/ZAR exchange rate is temporarily unavailable. Please try again later.',
       'CURRENCY_CONVERSION_UNSUPPORTED':
           'That currency conversion is not available for this trip.',
-      'ACCOUNT_SUSPENDED':
-          'This account cannot request rides. Contact SLIDE support for assistance.',
-      'PROFILE_NOT_FOUND':
-          'Your rider profile is incomplete. Sign out and back in, or contact SLIDE support.',
+      'ACCOUNT_SUSPENDED': 'This account cannot request rides. Contact SLIDE support for assistance.',
+      'PROFILE_NOT_FOUND': 'Your rider profile is incomplete. Sign out and back in, or contact SLIDE support.',
       'RATE_LIMIT_EXCEEDED':
           'Too many requests. Please wait a few minutes and try again.',
       'NO_ACTIVE_PRICING_RULE': 'Pricing is not configured for this service.',
