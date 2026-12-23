@@ -43,23 +43,24 @@ class DriverProfile {
       fullName.trim().isEmpty ? 'SLIDE driver' : fullName.trim();
 
   factory DriverProfile.fromJson(Map<String, dynamic> json) => DriverProfile(
-    id: json['id'] as String,
-    userId: json['user_id'] as String,
-    serviceAreaId: json['service_area_id'] as String,
-    status: DriverStatus.fromWire(json['status'] as String?),
-    fullName: (json['full_name'] as String?) ?? '',
-    phone: json['phone'] as String?,
-    licenceNumber: json['licence_number'] as String?,
-    isOnline: (json['is_online'] as bool?) ?? false,
-    isAvailable: (json['is_available'] as bool?) ?? false,
-    ratingAvg: (json['rating_avg'] as num?) ?? 5,
-    ratingCount: (json['rating_count'] as num?)?.toInt() ?? 0,
-    completedTrips: (json['completed_trips'] as num?)?.toInt() ?? 0,
-    rejectedReason: json['rejected_reason'] as String?,
-    suspendedReason: json['suspended_reason'] as String?,
-    approvedAt: DateTime.tryParse((json['approved_at'] as String?) ?? ''),
-    lastOnlineAt: DateTime.tryParse((json['last_online_at'] as String?) ?? ''),
-  );
+        id: json['id'] as String,
+        userId: json['user_id'] as String,
+        serviceAreaId: json['service_area_id'] as String,
+        status: DriverStatus.fromWire(json['status'] as String?),
+        fullName: (json['full_name'] as String?) ?? '',
+        phone: json['phone'] as String?,
+        licenceNumber: json['licence_number'] as String?,
+        isOnline: (json['is_online'] as bool?) ?? false,
+        isAvailable: (json['is_available'] as bool?) ?? false,
+        ratingAvg: (json['rating_avg'] as num?) ?? 5,
+        ratingCount: (json['rating_count'] as num?)?.toInt() ?? 0,
+        completedTrips: (json['completed_trips'] as num?)?.toInt() ?? 0,
+        rejectedReason: json['rejected_reason'] as String?,
+        suspendedReason: json['suspended_reason'] as String?,
+        approvedAt: DateTime.tryParse((json['approved_at'] as String?) ?? ''),
+        lastOnlineAt:
+            DateTime.tryParse((json['last_online_at'] as String?) ?? ''),
+      );
 }
 
 class Vehicle {
@@ -90,17 +91,17 @@ class Vehicle {
   String get label => '$make $model'.trim();
 
   factory Vehicle.fromJson(Map<String, dynamic> json) => Vehicle(
-    id: json['id'] as String,
-    driverId: json['driver_id'] as String,
-    make: (json['make'] as String?) ?? '',
-    model: (json['model'] as String?) ?? '',
-    colour: (json['colour'] as String?) ?? '',
-    registration: (json['registration'] as String?) ?? '',
-    seats: (json['seats'] as num?)?.toInt() ?? 4,
-    isActive: (json['is_active'] as bool?) ?? true,
-    isVerified: (json['is_verified'] as bool?) ?? false,
-    year: (json['year'] as num?)?.toInt(),
-  );
+        id: json['id'] as String,
+        driverId: json['driver_id'] as String,
+        make: (json['make'] as String?) ?? '',
+        model: (json['model'] as String?) ?? '',
+        colour: (json['colour'] as String?) ?? '',
+        registration: (json['registration'] as String?) ?? '',
+        seats: (json['seats'] as num?)?.toInt() ?? 4,
+        isActive: (json['is_active'] as bool?) ?? true,
+        isVerified: (json['is_verified'] as bool?) ?? false,
+        year: (json['year'] as num?)?.toInt(),
+      );
 }
 
 class DriverDocument {
@@ -123,14 +124,14 @@ class DriverDocument {
   final DateTime? createdAt;
 
   factory DriverDocument.fromJson(Map<String, dynamic> json) => DriverDocument(
-    id: json['id'] as String,
-    driverId: json['driver_id'] as String,
-    docType: DocumentType.fromWire(json['doc_type'] as String?),
-    storagePath: (json['storage_path'] as String?) ?? '',
-    status: DocumentStatus.fromWire(json['status'] as String?),
-    rejectionReason: json['rejection_reason'] as String?,
-    createdAt: DateTime.tryParse((json['created_at'] as String?) ?? ''),
-  );
+        id: json['id'] as String,
+        driverId: json['driver_id'] as String,
+        docType: DocumentType.fromWire(json['doc_type'] as String?),
+        storagePath: (json['storage_path'] as String?) ?? '',
+        status: DocumentStatus.fromWire(json['status'] as String?),
+        rejectionReason: json['rejection_reason'] as String?,
+        createdAt: DateTime.tryParse((json['created_at'] as String?) ?? ''),
+      );
 }
 
 class DriverEarning {
@@ -157,16 +158,16 @@ class DriverEarning {
   final String payoutStatus;
 
   factory DriverEarning.fromJson(Map<String, dynamic> json) => DriverEarning(
-    id: json['id'] as String,
-    bookingId: json['booking_id'] as String,
-    currencyCode: (json['currency_code'] as String?) ?? 'ZAR',
-    grossAmount: (json['gross_amount'] as num?) ?? 0,
-    commissionRate: (json['commission_rate'] as num?) ?? 0,
-    commissionAmount: (json['commission_amount'] as num?) ?? 0,
-    netAmount: (json['net_amount'] as num?) ?? 0,
-    earnedAt: DateTime.parse(json['earned_at'] as String),
-    payoutStatus: (json['payout_status'] as String?) ?? 'pending',
-  );
+        id: json['id'] as String,
+        bookingId: json['booking_id'] as String,
+        currencyCode: (json['currency_code'] as String?) ?? 'ZAR',
+        grossAmount: (json['gross_amount'] as num?) ?? 0,
+        commissionRate: (json['commission_rate'] as num?) ?? 0,
+        commissionAmount: (json['commission_amount'] as num?) ?? 0,
+        netAmount: (json['net_amount'] as num?) ?? 0,
+        earnedAt: DateTime.parse(json['earned_at'] as String),
+        payoutStatus: (json['payout_status'] as String?) ?? 'pending',
+      );
 }
 
 class EarningsSummary {
@@ -254,16 +255,16 @@ class Payment {
   final DateTime? createdAt;
 
   factory Payment.fromJson(Map<String, dynamic> json) => Payment(
-    id: json['id'] as String,
-    bookingId: json['booking_id'] as String,
-    method: PaymentMethod.fromWire(json['method'] as String?),
-    status: PaymentStatus.fromWire(json['status'] as String?),
-    amount: (json['amount'] as num?) ?? 0,
-    currencyCode: (json['currency_code'] as String?) ?? 'ZAR',
-    providerReference: json['provider_reference'] as String?,
-    paidAt: DateTime.tryParse((json['paid_at'] as String?) ?? ''),
-    createdAt: DateTime.tryParse((json['created_at'] as String?) ?? ''),
-  );
+        id: json['id'] as String,
+        bookingId: json['booking_id'] as String,
+        method: PaymentMethod.fromWire(json['method'] as String?),
+        status: PaymentStatus.fromWire(json['status'] as String?),
+        amount: (json['amount'] as num?) ?? 0,
+        currencyCode: (json['currency_code'] as String?) ?? 'ZAR',
+        providerReference: json['provider_reference'] as String?,
+        paidAt: DateTime.tryParse((json['paid_at'] as String?) ?? ''),
+        createdAt: DateTime.tryParse((json['created_at'] as String?) ?? ''),
+      );
 }
 
 /// A privacy-limited driver option returned only for the signed-in rider's
