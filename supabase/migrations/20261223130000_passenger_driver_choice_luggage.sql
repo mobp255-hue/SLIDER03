@@ -237,10 +237,6 @@ begin
   values(p_booking_id,'driver_selected',auth.uid(),'rider',
     jsonb_build_object('driver_id',p_driver_id,'distance_to_pickup_km',v_distance,'offer_expires_at',v_assignment.expires_at));
 
-  insert into public.notifications(user_id,type,title,body,data)
-  values(v_driver.user_id,'ride_request','New SLIDE request',
-    'A passenger selected you. Review the trip and accept or decline.',
-    jsonb_build_object('booking_id',p_booking_id,'reference',v_booking.reference));
 
   return v_assignment;
 exception when unique_violation then
