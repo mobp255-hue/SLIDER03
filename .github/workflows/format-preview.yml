@@ -1,6 +1,8 @@
 name: Temporary Dart format preview
 
 on:
+  push:
+    branches: [feat/passenger-driver-choice-history]
   pull_request:
     branches: [build/slide-platform]
 
