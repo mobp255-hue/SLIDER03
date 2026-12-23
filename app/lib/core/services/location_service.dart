@@ -118,8 +118,8 @@ class LocationService {
     if (!await ensurePermission()) return false;
     if (kIsWeb) return true;
     try {
-      return await Geolocator.getLocationAccuracy() ==
-          LocationAccuracyStatus.precise;
+      final accuracy = await Geolocator.getLocationAccuracy();
+      return accuracy == LocationAccuracyStatus.precise;
     } catch (_) {
       return true;
     }
@@ -131,7 +131,8 @@ class LocationService {
   Future<bool> ensureDriverTrackingPermission() async {
     if (!await ensurePrecisePermission()) return false;
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
-      return await Geolocator.checkPermission() == LocationPermission.always;
+      final permission = await Geolocator.checkPermission();
+      return permission == LocationPermission.always;
     }
     return true;
   }
