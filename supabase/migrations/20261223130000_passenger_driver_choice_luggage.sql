@@ -31,7 +31,7 @@ create or replace function public.create_booking(
   p_luggage_weight_kg numeric default null
 )
 returns public.bookings
-language plpgsql security definer set search_path = public, pg_temp
+language plpgsql security definer set search_path = public, extensions, pg_temp
 as $$
 declare
   v_uid uuid := auth.uid();
