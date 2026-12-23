@@ -41,8 +41,7 @@ class DriverTripHistoryScreen extends ConsumerWidget {
                 EmptyState(
                   icon: Icons.history,
                   title: 'No trip history yet',
-                  message:
-                      'Trips you accept will appear here with passenger, route and fare details.',
+                  message: 'Trips you accept will appear here with passenger, route and fare details.',
                 ),
               ],
             );
@@ -131,7 +130,10 @@ class _DriverHistoryTile extends StatelessWidget {
                     StatusPill.booking(booking.status),
                     if (booking.luggageRequired) ...[
                       const SizedBox(height: 4),
-                      Text('Luggage: ${booking.luggagePieces} piece(s) · ${booking.luggageWeightKg?.toStringAsFixed(1) ?? '—'} kg total', style: text.bodySmall),
+                      Text(
+                        'Luggage: ${booking.luggagePieces} piece(s) · ${booking.luggageWeightKg?.toStringAsFixed(1) ?? '—'} kg total',
+                        style: text.bodySmall,
+                      ),
                     ],
                   ],
                 ),
