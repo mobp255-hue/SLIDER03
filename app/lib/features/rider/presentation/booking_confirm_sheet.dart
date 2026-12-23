@@ -112,9 +112,8 @@ class _BookingConfirmSheetState extends ConsumerState<_BookingConfirmSheet> {
           code: 'PRECISE_LOCATION_REQUIRED',
         );
       }
-      final pieces = _hasLuggage
-          ? int.tryParse(_luggagePiecesController.text.trim())
-          : 0;
+      final pieces =
+          _hasLuggage ? int.tryParse(_luggagePiecesController.text.trim()) : 0;
       final weight = _hasLuggage
           ? num.tryParse(_luggageWeightController.text.trim())
           : null;
@@ -129,9 +128,7 @@ class _BookingConfirmSheetState extends ConsumerState<_BookingConfirmSheet> {
           code: 'INVALID_LUGGAGE_DETAILS',
         );
       }
-      await ref
-          .read(riderRepositoryProvider)
-          .createBooking(
+      await ref.read(riderRepositoryProvider).createBooking(
             quoteId: widget.quote.id,
             paymentMethod: PaymentMethod.cash,
             passengerCount: _passengers,
@@ -263,9 +260,8 @@ class _BookingConfirmSheetState extends ConsumerState<_BookingConfirmSheet> {
               subtitle: const Text(
                 'Tell your driver how much space is needed.',
               ),
-              onChanged: _busy
-                  ? null
-                  : (value) => setState(() => _hasLuggage = value),
+              onChanged:
+                  _busy ? null : (value) => setState(() => _hasLuggage = value),
             ),
             if (_hasLuggage) ...[
               const SizedBox(height: 8),
