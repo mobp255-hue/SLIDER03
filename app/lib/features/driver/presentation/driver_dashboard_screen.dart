@@ -46,14 +46,25 @@ class _DriverDashboardScreenState extends ConsumerState<DriverDashboardScreen> {
 
   Future<void> _resumeLocationPump() async {
     final locationService = ref.read(locationServiceProvider);
-    if (!await locationService.ensureDriverTrackingPermission()) return;
+    final repository = ref.read(driverRepositoryProvider);
+    if (!await locationService.ensureDriverTrackingPermission()) {
+      await repository.setOnline(false);
+      ref.invalidate(myDriverProvider);
+      return;
+    }
     final fix = await locationService.current(highAccuracy: true);
-    if (fix.isApproximate) return;
+    if (fix.isApproximate) {
+      await repository.setOnline(false);
+      ref.invalidate(myDriverProvider);
+      return;
+    }
     try {
-      await ref.read(driverRepositoryProvider).updateLocation(fix.point);
+      await repository.updateLocation(fix.point);
       ref.read(driverLocationPumpProvider).start();
     } catch (_) {
-      // The server rejects stale or missing fixes; the next dashboard visit retries.
+      // Do not advertise a driver whose location cannot be refreshed.
+      await repository.setOnline(false);
+      ref.invalidate(myDriverProvider);
     }
   }
 
