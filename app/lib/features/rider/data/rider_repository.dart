@@ -168,15 +168,48 @@ class RiderRepository {
     return row == null ? null : BookingDetail.fromJson(row);
   }
 
-  Future<List<Booking>> fetchHistory({int limit = 60}) async {
+  Future<List<BookingDetail>> fetchHistory({int limit = 60}) async {
     try {
       final rows = await _client
-          .from('bookings')
+          .from('v_booking_detail')
           .select()
           .eq('rider_id', _uid)
           .order('requested_at', ascending: false)
           .limit(limit);
-      return rows.map(Booking.fromJson).toList();
+      return rows.map(BookingDetail.fromJson).toList();
+    } catch (e) {
+      throw AppFailure.from(e);
+    }
+  }
+
+  Future<List<AvailableDriver>> fetchAvailableDrivers(String bookingId) async {
+    try {
+      final rows = await _client.rpc<List<dynamic>>(
+        'available_drivers_for_booking',
+        params: {'p_booking_id': bookingId},
+      );
+      return rows
+          .map((row) => AvailableDriver.fromJson(
+                Map<String, dynamic>.from(row as Map),
+              ))
+          .toList();
+    } catch (e) {
+      throw AppFailure.from(e);
+    }
+  }
+
+  Future<void> selectDriverForBooking({
+    required String bookingId,
+    required String driverId,
+  }) async {
+    try {
+      await _client.rpc<void>(
+        'select_driver_for_booking',
+        params: {
+          'p_booking_id': bookingId,
+          'p_driver_id': driverId,
+        },
+      );
     } catch (e) {
       throw AppFailure.from(e);
     }
