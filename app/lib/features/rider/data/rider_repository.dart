@@ -98,6 +98,9 @@ class RiderRepository {
     required PaymentMethod paymentMethod,
     int passengerCount = 1,
     bool driverChoice = false,
+    bool luggageRequired = false,
+    int luggagePieces = 0,
+    num? luggageWeightKg,
   }) async {
     try {
       final row = await _client.rpc<Map<String, dynamic>>(
@@ -107,6 +110,9 @@ class RiderRepository {
           'p_payment_method': paymentMethod.wire,
           'p_passenger_count': passengerCount,
           'p_driver_choice': driverChoice,
+          'p_luggage_required': luggageRequired,
+          'p_luggage_pieces': luggagePieces,
+          'p_luggage_weight_kg': luggageWeightKg,
         },
       );
       return Booking.fromJson(row);
