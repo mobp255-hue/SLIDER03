@@ -97,6 +97,7 @@ class RiderRepository {
     required String quoteId,
     required PaymentMethod paymentMethod,
     int passengerCount = 1,
+    bool driverChoice = false,
   }) async {
     try {
       final row = await _client.rpc<Map<String, dynamic>>(
@@ -105,6 +106,7 @@ class RiderRepository {
           'p_quote_id': quoteId,
           'p_payment_method': paymentMethod.wire,
           'p_passenger_count': passengerCount,
+          'p_driver_choice': driverChoice,
         },
       );
       return Booking.fromJson(row);
