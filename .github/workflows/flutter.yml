@@ -89,8 +89,17 @@ jobs:
           cache: true
       - name: Install dependencies
         run: flutter pub get
-      - name: Generate Android and iOS launcher icons
-        run: dart run flutter_launcher_icons
+      - name: Regenerate Android and iOS launcher icons from SLIDE branding
+        run: |
+          # Remove stale generated launcher resources (the repository previously
+          # contained Flutter's default blue icon) before regenerating from source.
+          rm -f android/app/src/main/res/mipmap-*/ic_launcher.png
+          dart run flutter_launcher_icons
+          test -s android/app/src/main/res/mipmap-mdpi/ic_launcher.png
+          test -s android/app/src/main/res/mipmap-hdpi/ic_launcher.png
+          test -s android/app/src/main/res/mipmap-xhdpi/ic_launcher.png
+          test -s android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png
+          test -s android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
       - name: Validate embedded Supabase configuration
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
