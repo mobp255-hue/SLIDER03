@@ -37,6 +37,17 @@ select public.select_driver_for_booking(
   :'reject_booking_id'::uuid, :'reject_driver_id'::uuid
 );
 
+-- The driver must be able to read the booking row behind the pending offer.
+reset role;
+set role authenticated;
+select set_config('test.uid', '22222222-2222-2222-2222-222222222221', false);
+select tests.assert_true(
+  exists (select 1 from public.v_booking_detail where id = :'reject_booking_id'),
+  'offered driver can read only the booking attached to their offer');
+reset role;
+set role authenticated;
+select set_config('test.uid', '11111111-1111-1111-1111-111111111112', false);
+
 select tests.assert_true(
   public.pending_driver_offer_for_booking(:'reject_booking_id'::uuid)->>'driver_name' = 'Driver One',
   'rider can see the selected driver pending response');
