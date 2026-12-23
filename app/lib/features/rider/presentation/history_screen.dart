@@ -55,7 +55,7 @@ class HistoryScreen extends ConsumerWidget {
               Text('${bookings.length} recent bookings', style: text.bodySmall),
               const SizedBox(height: 18),
               for (final booking in bookings) ...[
-                _HistoryTile(booking: booking),
+                _HistoryTile(detail: booking),
                 const SizedBox(height: 10),
               ],
             ],
@@ -67,13 +67,14 @@ class HistoryScreen extends ConsumerWidget {
 }
 
 class _HistoryTile extends StatelessWidget {
-  const _HistoryTile({required this.booking});
+  const _HistoryTile({required this.detail});
 
-  final Booking booking;
+  final BookingDetail detail;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final booking = detail.booking;
     final completed = booking.status == BookingStatus.completed;
     return Material(
       color: AppColors.surfaceRaised,
@@ -118,11 +119,27 @@ class _HistoryTile extends StatelessWidget {
                     ),
                     const SizedBox(height: 3),
                     Text(
+                      detail.driverName == null
+                          ? 'Driver not assigned'
+                          : '${detail.driverName} · ${detail.vehicleLabel} · ${detail.vehicleRegistration ?? ''}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.bodySmall,
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
                       '${Fmt.dateTime(booking.requestedAt)} · ${booking.reference}',
                       style: text.bodySmall,
                     ),
                     const SizedBox(height: 6),
                     StatusPill.booking(booking.status),
+                    if (booking.luggageRequired) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        'Luggage: ${booking.luggagePieces} piece(s) · ${booking.luggageWeightKg?.toStringAsFixed(1) ?? '—'} kg total',
+                        style: text.bodySmall,
+                      ),
+                    ],
                   ],
                 ),
               ),

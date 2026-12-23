@@ -52,6 +52,22 @@ class AppFailure implements Exception {
       'INVALID_PHONE': 'Enter a valid phone number, e.g. +263771234567.',
       'PHONE_VERIFICATION_FAILED':
           'The phone number could not be verified. Please try again.',
+      'DRIVER_RESPONSE_PENDING':
+          'Your selected driver has not responded yet. Please wait for the response or expiry.',
+      'DRIVER_NOT_AVAILABLE':
+          'That driver is no longer available. Please choose another driver.',
+      'DRIVER_LOCATION_STALE_OR_TOO_FAR':
+          'That driver is no longer nearby. Please choose another available driver.',
+      'DRIVER_VEHICLE_CAPACITY_UNAVAILABLE':
+          'That vehicle cannot accommodate your passenger count.',
+      'DRIVER_ALREADY_RESERVED_OR_BOOKING_ASSIGNED':
+          'That driver or ride has just been reserved. Refresh and choose again.',
+      'DRIVER_OFFER_EXPIRED':
+          'This ride request expired before you could respond.',
+      'DRIVER_NOT_ONLINE_OR_LOCATION_STALE':
+          'Go online and enable precise GPS before accepting a ride.',
+      'INVALID_LUGGAGE_DETAILS':
+          'Enter a valid number of luggage pieces and total weight in kilograms.',
       'QUOTE_EXPIRED': 'This fare quote expired. Please request a new fare.',
       'QUOTE_NOT_FOUND':
           'This fare quote is no longer available. Request a fresh fare and try again.',

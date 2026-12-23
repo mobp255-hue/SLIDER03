@@ -218,6 +218,7 @@ class DriverRepository {
           .select('booking_id, expires_at, distance_to_pickup_km')
           .eq('driver_id', driverId)
           .eq('status', 'offered')
+          .gt('expires_at', DateTime.now().toUtc().toIso8601String())
           .order('offered_at', ascending: false);
       if (assignments.isEmpty) return const [];
 

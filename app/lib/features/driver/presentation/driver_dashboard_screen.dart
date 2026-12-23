@@ -39,9 +39,33 @@ class _DriverDashboardScreenState extends ConsumerState<DriverDashboardScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final driver = ref.read(myDriverProvider).valueOrNull;
       if (driver?.isOnline == true) {
-        ref.read(driverLocationPumpProvider).start();
+        unawaited(_resumeLocationPump());
       }
     });
+  }
+
+  Future<void> _resumeLocationPump() async {
+    final locationService = ref.read(locationServiceProvider);
+    final repository = ref.read(driverRepositoryProvider);
+    if (!await locationService.ensureDriverTrackingPermission()) {
+      await repository.setOnline(false);
+      ref.invalidate(myDriverProvider);
+      return;
+    }
+    final fix = await locationService.current(highAccuracy: true);
+    if (fix.isApproximate) {
+      await repository.setOnline(false);
+      ref.invalidate(myDriverProvider);
+      return;
+    }
+    try {
+      await repository.updateLocation(fix.point);
+      ref.read(driverLocationPumpProvider).start();
+    } catch (_) {
+      // Do not advertise a driver whose location cannot be refreshed.
+      await repository.setOnline(false);
+      ref.invalidate(myDriverProvider);
+    }
   }
 
   Future<void> _toggleOnline(bool online) async {
@@ -50,15 +74,37 @@ class _DriverDashboardScreenState extends ConsumerState<DriverDashboardScreen> {
       _error = null;
     });
     try {
-      await ref.read(driverRepositoryProvider).setOnline(online);
-      ref.invalidate(myDriverProvider);
-      ref.invalidate(driverOffersProvider);
+      final repository = ref.read(driverRepositoryProvider);
       final pump = ref.read(driverLocationPumpProvider);
       if (online) {
+        final locationService = ref.read(locationServiceProvider);
+        if (!await locationService.ensureDriverTrackingPermission()) {
+          throw const AppFailure(
+            'Allow location access while you are online. On iPhone, set SLIDE location to Always in Settings; on Android, allow precise location.',
+            code: 'LOCATION_PERMISSION_REQUIRED',
+          );
+        }
+        final fix = await locationService.current(highAccuracy: true);
+        if (fix.isApproximate) {
+          throw const AppFailure(
+            'Precise GPS is unavailable. Turn on device location and try again.',
+            code: 'PRECISE_LOCATION_REQUIRED',
+          );
+        }
+        await repository.setOnline(true);
+        try {
+          await repository.updateLocation(fix.point);
+        } catch (_) {
+          await repository.setOnline(false);
+          rethrow;
+        }
         pump.start();
       } else {
+        await repository.setOnline(false);
         pump.stop();
       }
+      ref.invalidate(myDriverProvider);
+      ref.invalidate(driverOffersProvider);
     } on AppFailure catch (e) {
       setState(() => _error = e.message);
     } catch (e) {
@@ -97,10 +143,7 @@ class _DriverDashboardScreenState extends ConsumerState<DriverDashboardScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'Good ${_partOfDay()},',
-                      style: text.bodySmall,
-                    ),
+                    Text('Good ${_partOfDay()},', style: text.bodySmall),
                     Text(
                       (driver?.displayName ??
                               session?.profile.displayName ??
@@ -114,8 +157,10 @@ class _DriverDashboardScreenState extends ConsumerState<DriverDashboardScreen> {
               ),
               if (driver != null)
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.surfaceRaised,
                     borderRadius: BorderRadius.circular(14),
@@ -179,8 +224,10 @@ class _DriverDashboardScreenState extends ConsumerState<DriverDashboardScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text('Waiting for a SLIDE',
-                                  style: text.titleMedium),
+                              Text(
+                                'Waiting for a SLIDE',
+                                style: text.titleMedium,
+                              ),
                               const SizedBox(height: 2),
                               Text(
                                 'Stay online. Requests appear here instantly.',
@@ -213,8 +260,10 @@ class _DriverDashboardScreenState extends ConsumerState<DriverDashboardScreen> {
             error: (e, _) => InlineError(AppFailure.from(e).message),
             data: (list) {
               if (list.isEmpty) {
-                return Text('No active trip. You are available.',
-                    style: text.bodySmall);
+                return Text(
+                  'No active trip. You are available.',
+                  style: text.bodySmall,
+                );
               }
               return Column(
                 children: [
@@ -317,10 +366,7 @@ class _EarningsStrip extends StatelessWidget {
         ),
         const SizedBox(width: 10),
         Expanded(
-          child: _Metric(
-            label: 'Trips',
-            value: '${summary.tripCount}',
-          ),
+          child: _Metric(label: 'Trips', value: '${summary.tripCount}'),
         ),
       ],
     );
@@ -474,16 +520,14 @@ class _OfferCardState extends State<_OfferCard> {
             '${booking.passengerCount} passenger${booking.passengerCount == 1 ? '' : 's'}',
             style: text.bodySmall,
           ),
+          if (booking.luggageRequired) ...[
+            const SizedBox(height: 5),
+            Text(
+              'Luggage: ${booking.luggagePieces} piece(s) · ${booking.luggageWeightKg?.toStringAsFixed(1) ?? 'Weight not provided'} kg total',
+              style: text.bodySmall?.copyWith(color: AppColors.warning),
+            ),
+          ],
           const SizedBox(height: 12),
-          LinearProgressIndicator(
-            value: widget.offer.expiresAt == null
-                ? null
-                : (_remaining.inMilliseconds /
-                        const Duration(seconds: 30).inMilliseconds)
-                    .clamp(0.0, 1.0),
-            minHeight: 3,
-            backgroundColor: AppColors.surfaceHigh,
-          ),
           const SizedBox(height: 12),
           Row(
             children: [
@@ -540,9 +584,13 @@ class _ActiveTripCard extends StatelessWidget {
                   children: [
                     StatusPill.booking(booking.status),
                     const SizedBox(width: 8),
-                    Text(booking.reference,
-                        style: const TextStyle(
-                            fontSize: 11, color: AppColors.textMuted)),
+                    Text(
+                      booking.reference,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: AppColors.textMuted,
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 6),
@@ -556,7 +604,9 @@ class _ActiveTripCard extends StatelessWidget {
                 Text(
                   '${detail.riderName ?? 'Rider'} · ${Money.format(booking.fareTotal, booking.currencyCode)}',
                   style: const TextStyle(
-                      fontSize: 12, color: AppColors.textSecondary),
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
+                  ),
                 ),
               ],
             ),

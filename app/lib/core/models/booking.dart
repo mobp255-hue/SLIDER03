@@ -105,6 +105,9 @@ class Booking {
     this.cancelledAt,
     this.cancellationReason,
     this.dispatchMode,
+    this.luggageRequired = false,
+    this.luggagePieces = 0,
+    this.luggageWeightKg,
   });
 
   final String id;
@@ -132,6 +135,9 @@ class Booking {
   final DateTime? cancelledAt;
   final String? cancellationReason;
   final String? dispatchMode;
+  final bool luggageRequired;
+  final int luggagePieces;
+  final num? luggageWeightKg;
 
   bool get isActive => status.isActive;
 
@@ -162,6 +168,9 @@ class Booking {
         cancelledAt: DateTime.tryParse((json['cancelled_at'] as String?) ?? ''),
         cancellationReason: json['cancellation_reason'] as String?,
         dispatchMode: json['dispatch_mode'] as String?,
+        luggageRequired: (json['luggage_required'] as bool?) ?? false,
+        luggagePieces: (json['luggage_pieces'] as num?)?.toInt() ?? 0,
+        luggageWeightKg: json['luggage_weight_kg'] as num?,
       );
 }
 

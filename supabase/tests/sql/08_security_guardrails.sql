@@ -15,7 +15,7 @@ select tests.assert_true(
 select tests.assert_true(
   not has_function_privilege(
     'anon',
-    'public.create_booking(uuid,text,integer)',
+    'public.create_booking(uuid,text,integer,boolean,boolean,integer,numeric)',
     'EXECUTE'
   ),
   'anonymous callers cannot execute the booking RPC'
@@ -23,7 +23,7 @@ select tests.assert_true(
 select tests.assert_true(
   has_function_privilege(
     'authenticated',
-    'public.create_booking(uuid,text,integer)',
+    'public.create_booking(uuid,text,integer,boolean,boolean,integer,numeric)',
     'EXECUTE'
   ),
   'signed-in riders retain permission to execute the booking RPC'

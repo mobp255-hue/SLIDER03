@@ -204,8 +204,9 @@ class EarningsSummary {
   }) {
     final now = DateTime.now();
     final startOfDay = DateTime(now.year, now.month, now.day);
-    final startOfWeek =
-        startOfDay.subtract(Duration(days: startOfDay.weekday - 1));
+    final startOfWeek = startOfDay.subtract(
+      Duration(days: startOfDay.weekday - 1),
+    );
     final startOfMonth = DateTime(now.year, now.month, 1);
 
     num today = 0, week = 0, month = 0, total = 0;
@@ -263,5 +264,75 @@ class Payment {
         providerReference: json['provider_reference'] as String?,
         paidAt: DateTime.tryParse((json['paid_at'] as String?) ?? ''),
         createdAt: DateTime.tryParse((json['created_at'] as String?) ?? ''),
+      );
+}
+
+/// A privacy-limited driver option returned only for the signed-in rider's
+/// own unassigned booking.
+class AvailableDriver {
+  const AvailableDriver({
+    required this.id,
+    required this.name,
+    required this.rating,
+    required this.ratingCount,
+    required this.completedTrips,
+    required this.vehicleMake,
+    required this.vehicleModel,
+    required this.vehicleColour,
+    required this.vehicleRegistration,
+    required this.vehicleSeats,
+    required this.distanceKm,
+    this.etaMinutes = 0,
+    this.avatarUrl,
+  });
+
+  final String id;
+  final String name;
+  final num rating;
+  final int ratingCount;
+  final int completedTrips;
+  final String vehicleMake;
+  final String vehicleModel;
+  final String vehicleColour;
+  final String vehicleRegistration;
+  final int vehicleSeats;
+  final num distanceKm;
+  final int etaMinutes;
+  final String? avatarUrl;
+
+  String get vehicleLabel => '$vehicleMake $vehicleModel'.trim();
+
+  factory AvailableDriver.fromJson(Map<String, dynamic> json) =>
+      AvailableDriver(
+        id: json['driver_id'] as String,
+        name: (json['driver_name'] as String?) ?? 'SLIDE driver',
+        rating: (json['rating_avg'] as num?) ?? 0,
+        ratingCount: (json['rating_count'] as num?)?.toInt() ?? 0,
+        completedTrips: (json['completed_trips'] as num?)?.toInt() ?? 0,
+        vehicleMake: (json['vehicle_make'] as String?) ?? '',
+        vehicleModel: (json['vehicle_model'] as String?) ?? '',
+        vehicleColour: (json['vehicle_colour'] as String?) ?? '',
+        vehicleRegistration: (json['vehicle_registration'] as String?) ?? '',
+        vehicleSeats: (json['vehicle_seats'] as num?)?.toInt() ?? 0,
+        distanceKm: (json['distance_km'] as num?) ?? 0,
+        etaMinutes: (json['eta_minutes'] as num?)?.toInt() ?? 0,
+        avatarUrl: json['avatar_url'] as String?,
+      );
+}
+
+class PendingDriverOffer {
+  const PendingDriverOffer({
+    required this.driverName,
+    required this.vehicleLabel,
+    required this.expiresAt,
+  });
+  final String driverName;
+  final String vehicleLabel;
+  final DateTime? expiresAt;
+  factory PendingDriverOffer.fromJson(Map<String, dynamic> json) =>
+      PendingDriverOffer(
+        driverName: (json['driver_name'] as String?) ?? 'SLIDE driver',
+        vehicleLabel: (json['vehicle_label'] as String?) ?? 'Vehicle',
+        expiresAt: DateTime.tryParse((json['expires_at'] as String?) ?? ''),
       );
 }
