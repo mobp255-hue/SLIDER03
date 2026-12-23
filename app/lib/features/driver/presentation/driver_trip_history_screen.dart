@@ -41,7 +41,8 @@ class DriverTripHistoryScreen extends ConsumerWidget {
                 EmptyState(
                   icon: Icons.history,
                   title: 'No trip history yet',
-                  message: 'Trips you accept will appear here with passenger, route and fare details.',
+                  message:
+                      'Trips you accept will appear here with passenger, route and fare details.',
                 ),
               ],
             );
