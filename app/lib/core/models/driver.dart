@@ -319,3 +319,15 @@ class AvailableDriver {
         avatarUrl: json['avatar_url'] as String?,
       );
 }
+
+class PendingDriverOffer {
+  const PendingDriverOffer({required this.driverName, required this.vehicleLabel, required this.expiresAt});
+  final String driverName;
+  final String vehicleLabel;
+  final DateTime? expiresAt;
+  factory PendingDriverOffer.fromJson(Map<String, dynamic> json) => PendingDriverOffer(
+    driverName: (json['driver_name'] as String?) ?? 'SLIDE driver',
+    vehicleLabel: (json['vehicle_label'] as String?) ?? 'Vehicle',
+    expiresAt: DateTime.tryParse((json['expires_at'] as String?) ?? ''),
+  );
+}
