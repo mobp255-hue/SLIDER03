@@ -282,6 +282,7 @@ class AvailableDriver {
     required this.vehicleRegistration,
     required this.vehicleSeats,
     required this.distanceKm,
+    this.etaMinutes = 0,
     this.avatarUrl,
   });
 
@@ -296,6 +297,7 @@ class AvailableDriver {
   final String vehicleRegistration;
   final int vehicleSeats;
   final num distanceKm;
+  final int etaMinutes;
   final String? avatarUrl;
 
   String get vehicleLabel => '$vehicleMake $vehicleModel'.trim();
@@ -313,6 +315,7 @@ class AvailableDriver {
         vehicleRegistration: (json['vehicle_registration'] as String?) ?? '',
         vehicleSeats: (json['vehicle_seats'] as num?)?.toInt() ?? 0,
         distanceKm: (json['distance_km'] as num?) ?? 0,
+        etaMinutes: (json['eta_minutes'] as num?)?.toInt() ?? 0,
         avatarUrl: json['avatar_url'] as String?,
       );
 }
