@@ -1,6 +1,5 @@
 -- Passenger-selected driver offers, consent-based live-location matching and luggage details.
--- This migration is intentionally committed to the feature branch only; it is not
--- applied to the live Supabase project by this change.
+-- This migration is tracked in the feature branch and applied to the Slide Supabase project.
 
 alter table public.bookings
   add column if not exists luggage_required boolean not null default false,
