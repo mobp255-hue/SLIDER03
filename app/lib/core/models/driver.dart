@@ -265,3 +265,54 @@ class Payment {
         createdAt: DateTime.tryParse((json['created_at'] as String?) ?? ''),
       );
 }
+
+
+/// A privacy-limited driver option returned only for the signed-in rider's
+/// own unassigned booking.
+class AvailableDriver {
+  const AvailableDriver({
+    required this.id,
+    required this.name,
+    required this.rating,
+    required this.ratingCount,
+    required this.completedTrips,
+    required this.vehicleMake,
+    required this.vehicleModel,
+    required this.vehicleColour,
+    required this.vehicleRegistration,
+    required this.vehicleSeats,
+    required this.distanceKm,
+    this.avatarUrl,
+  });
+
+  final String id;
+  final String name;
+  final num rating;
+  final int ratingCount;
+  final int completedTrips;
+  final String vehicleMake;
+  final String vehicleModel;
+  final String vehicleColour;
+  final String vehicleRegistration;
+  final int vehicleSeats;
+  final num distanceKm;
+  final String? avatarUrl;
+
+  String get vehicleLabel => '$vehicleMake $vehicleModel'.trim();
+
+  factory AvailableDriver.fromJson(Map<String, dynamic> json) =>
+      AvailableDriver(
+        id: json['driver_id'] as String,
+        name: (json['driver_name'] as String?) ?? 'SLIDE driver',
+        rating: (json['rating_avg'] as num?) ?? 0,
+        ratingCount: (json['rating_count'] as num?)?.toInt() ?? 0,
+        completedTrips: (json['completed_trips'] as num?)?.toInt() ?? 0,
+        vehicleMake: (json['vehicle_make'] as String?) ?? '',
+        vehicleModel: (json['vehicle_model'] as String?) ?? '',
+        vehicleColour: (json['vehicle_colour'] as String?) ?? '',
+        vehicleRegistration: (json['vehicle_registration'] as String?) ?? '',
+        vehicleSeats: (json['vehicle_seats'] as num?)?.toInt() ?? 0,
+        distanceKm: (json['distance_km'] as num?) ?? 0,
+        avatarUrl: json['avatar_url'] as String?,
+      );
+}
