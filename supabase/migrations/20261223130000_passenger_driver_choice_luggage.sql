@@ -221,6 +221,9 @@ begin
   if exists (select 1 from public.driver_assignments da where da.driver_id=p_driver_id and da.status in ('offered','accepted')) then
     raise exception 'DRIVER_ALREADY_RESERVED' using errcode = 'unique_violation';
   end if;
+  if exists (select 1 from public.driver_assignments da where da.booking_id=p_booking_id and da.status='offered' and (da.expires_at is null or da.expires_at > now())) then
+    raise exception 'DRIVER_RESPONSE_PENDING' using errcode = 'unique_violation';
+  end if;
   if exists (select 1 from public.driver_assignments da where da.booking_id=p_booking_id and da.status='accepted') then
     raise exception 'BOOKING_ALREADY_ASSIGNED' using errcode = 'unique_violation';
   end if;
@@ -300,6 +303,40 @@ drop trigger if exists trg_notify_rider_driver_rejection on public.driver_assign
 create trigger trg_notify_rider_driver_rejection
 after update of status on public.driver_assignments
 for each row execute function public.notify_rider_driver_rejection();
+
+
+create or replace function public.pending_driver_offer_for_booking(p_booking_id uuid)
+returns jsonb
+language plpgsql security definer set search_path = public, pg_temp
+as $
+declare v_booking public.bookings; v_result jsonb;
+begin
+  select * into v_booking from public.bookings where id=p_booking_id;
+  if not found then raise exception 'BOOKING_NOT_FOUND' using errcode = 'no_data_found'; end if;
+  if v_booking.rider_id <> auth.uid() then raise exception 'NOT_AUTHORISED' using errcode = 'insufficient_privilege'; end if;
+
+  select jsonb_build_object(
+    'driver_name', coalesce(nullif(dp.full_name,''),'SLIDE driver'),
+    'vehicle_label', trim(v.make || ' ' || v.model),
+    'vehicle_colour', v.colour,
+    'vehicle_registration', v.registration,
+    'expires_at', da.expires_at
+  ) into v_result
+  from public.driver_assignments da
+  join public.driver_profiles dp on dp.id=da.driver_id
+  left join lateral (
+    select vv.* from public.vehicles vv where vv.driver_id=dp.id and vv.is_active and vv.is_verified
+    order by vv.created_at desc limit 1
+  ) v on true
+  where da.booking_id=p_booking_id and da.status='offered'
+    and (da.expires_at is null or da.expires_at > now())
+  order by da.offered_at desc limit 1;
+  return v_result;
+end;
+$;
+
+revoke all on function public.pending_driver_offer_for_booking(uuid) from public, anon;
+grant execute on function public.pending_driver_offer_for_booking(uuid) to authenticated;
 
 revoke all on function public.available_drivers_for_booking(uuid) from public, anon;
 revoke all on function public.select_driver_for_booking(uuid,uuid) from public, anon;
