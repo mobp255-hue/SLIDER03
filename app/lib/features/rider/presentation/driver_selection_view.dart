@@ -269,7 +269,7 @@ class _DriverChoiceCard extends StatelessWidget {
                 ),
               ),
               Text(
-                '${Fmt.distanceKm(driver.distanceKm)} away · ${driver.etaMinutes} min ETA',
+                '${Fmt.distanceKm(driver.distanceKm)} away · ≈${driver.etaMinutes} min ETA',
                 style: text.labelSmall,
               ),
             ],
