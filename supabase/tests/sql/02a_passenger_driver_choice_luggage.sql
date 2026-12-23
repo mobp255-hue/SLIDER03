@@ -120,6 +120,6 @@ set role authenticated;
 select set_config('test.uid', '22222222-2222-2222-2222-222222222221', false);
 select public.driver_arrived(:'accept_booking_id'::uuid);
 select public.start_trip(:'accept_booking_id'::uuid, -22.2160, 29.9990);
-select public.complete_trip(:'accept_booking_id'::uuid, 40);
+select public.complete_trip(:'accept_booking_id'::uuid, (select fare_total from public.bookings where id = :'accept_booking_id'::uuid));
 
 reset role;
