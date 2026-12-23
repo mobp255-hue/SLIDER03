@@ -9,6 +9,7 @@ import '../state/driver_state.dart';
 import 'driver_dashboard_screen.dart';
 import 'driver_earnings_screen.dart';
 import 'driver_profile_screen.dart';
+import 'driver_trip_history_screen.dart';
 import 'driver_trip_screen.dart';
 
 class DriverShell extends ConsumerStatefulWidget {
@@ -37,6 +38,7 @@ class _DriverShellState extends ConsumerState<DriverShell> {
                 children: const [
                   DriverDashboardScreen(),
                   DriverEarningsScreen(),
+                  DriverTripHistoryScreen(),
                   DriverProfileScreen(),
                 ],
               ),
@@ -61,6 +63,11 @@ class _DriverShellState extends ConsumerState<DriverShell> {
             icon: Icon(Icons.payments_outlined),
             selectedIcon: Icon(Icons.payments),
             label: 'Earnings',
+          ),
+          const NavigationDestination(
+            icon: Icon(Icons.history_outlined),
+            selectedIcon: Icon(Icons.history),
+            label: 'History',
           ),
           const NavigationDestination(
             icon: Icon(Icons.person_outline),
