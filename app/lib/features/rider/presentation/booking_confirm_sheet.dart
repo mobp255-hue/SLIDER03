@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/models/booking.dart';
 import '../../../core/models/catalogue.dart';
 import '../../../core/models/enums.dart';
+import '../../../core/services/location_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/failures.dart';
 import '../../../core/utils/formatters.dart';
@@ -57,8 +58,11 @@ class _BookingConfirmSheet extends ConsumerStatefulWidget {
 
 class _BookingConfirmSheetState extends ConsumerState<_BookingConfirmSheet> {
   bool _busy = false;
+  bool _hasLuggage = false;
   String? _error;
   late int _passengers;
+  late final TextEditingController _luggagePiecesController;
+  late final TextEditingController _luggageWeightController;
   Timer? _ticker;
   Duration _remaining = Duration.zero;
 
@@ -66,6 +70,8 @@ class _BookingConfirmSheetState extends ConsumerState<_BookingConfirmSheet> {
   void initState() {
     super.initState();
     _passengers = widget.quote.passengerCount;
+    _luggagePiecesController = TextEditingController(text: '1');
+    _luggageWeightController = TextEditingController();
     _remaining = widget.quote.remaining;
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) return;
@@ -76,6 +82,8 @@ class _BookingConfirmSheetState extends ConsumerState<_BookingConfirmSheet> {
   @override
   void dispose() {
     _ticker?.cancel();
+    _luggagePiecesController.dispose();
+    _luggageWeightController.dispose();
     super.dispose();
   }
 
@@ -89,11 +97,28 @@ class _BookingConfirmSheetState extends ConsumerState<_BookingConfirmSheet> {
       _error = null;
     });
     try {
+      final locationService = ref.read(locationServiceProvider);
+      final permitted = await locationService.ensurePermission();
+      if (!permitted) {
+        throw const AppFailure('Enable location permission to request a nearby SLIDE driver.', code: 'LOCATION_PERMISSION_REQUIRED');
+      }
+      final passengerFix = await locationService.current(highAccuracy: true);
+      if (passengerFix.isApproximate) {
+        throw const AppFailure('Your precise location is unavailable. Turn on device location and try again.', code: 'PRECISE_LOCATION_REQUIRED');
+      }
+      final pieces = _hasLuggage ? int.tryParse(_luggagePiecesController.text.trim()) : 0;
+      final weight = _hasLuggage ? num.tryParse(_luggageWeightController.text.trim()) : null;
+      if (_hasLuggage && (pieces == null || pieces < 1 || pieces > 20 || weight == null || weight <= 0)) {
+        throw const AppFailure('Enter the number of luggage pieces (1–20) and the total weight in kg.', code: 'INVALID_LUGGAGE_DETAILS');
+      }
       await ref.read(riderRepositoryProvider).createBooking(
             quoteId: widget.quote.id,
             paymentMethod: PaymentMethod.cash,
             passengerCount: _passengers,
             driverChoice: true,
+            luggageRequired: _hasLuggage,
+            luggagePieces: pieces ?? 0,
+            luggageWeightKg: weight,
           );
       ref.invalidate(activeBookingProvider);
       ref.invalidate(bookingHistoryProvider);
@@ -202,6 +227,32 @@ class _BookingConfirmSheetState extends ConsumerState<_BookingConfirmSheet> {
               '$_passengers ${_passengers == 1 ? 'passenger' : 'passengers'}',
               style: text.titleMedium,
             ),
+            const SizedBox(height: 16),
+            const SectionLabel('Luggage (optional)'),
+            SwitchListTile.adaptive(
+              contentPadding: EdgeInsets.zero,
+              value: _hasLuggage,
+              activeColor: AppColors.lime,
+              title: const Text('I have luggage'),
+              subtitle: const Text('Tell your driver how much space is needed.'),
+              onChanged: _busy ? null : (value) => setState(() => _hasLuggage = value),
+            ),
+            if (_hasLuggage) ...[
+              const SizedBox(height: 8),
+              TextField(
+                controller: _luggagePiecesController,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(labelText: 'Number of luggage pieces', hintText: 'e.g. 2'),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: _luggageWeightController,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                decoration: const InputDecoration(labelText: 'Total luggage weight (kg)', hintText: 'e.g. 10'),
+              ),
+              const SizedBox(height: 6),
+              Text('Enter the combined weight of all luggage.', style: text.bodySmall),
+            ],
             if (_error != null) ...[
               const SizedBox(height: 16),
               InlineError(_error!),
