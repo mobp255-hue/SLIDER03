@@ -287,6 +287,11 @@ final availableDriversProvider =
   return ref.watch(riderRepositoryProvider).fetchAvailableDrivers(bookingId);
 });
 
+final pendingDriverOfferProvider =
+    FutureProvider.family<PendingDriverOffer?, String>((ref, bookingId) {
+  return ref.watch(riderRepositoryProvider).fetchPendingDriverOffer(bookingId);
+});
+
 final bookingDetailProvider = FutureProvider.family<BookingDetail?, String>((
   ref,
   id,
