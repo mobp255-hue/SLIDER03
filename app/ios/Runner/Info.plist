@@ -17,6 +17,10 @@
 <string>SLIDE uses your location to set your pickup point and to show drivers and riders their trip route.</string>
 <key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 <string>SLIDE shares a driver's location with the assigned rider while the driver is online.</string>
+<key>UIBackgroundModes</key>
+<array>
+  <string>location</string>
+</array>
 <key>NSCameraUsageDescription</key>
 <string>SLIDE uses the camera to photograph driver documents and profile pictures.</string>
 <key>NSPhotoLibraryUsageDescription</key>
