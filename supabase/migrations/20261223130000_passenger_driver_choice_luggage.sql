@@ -367,6 +367,48 @@ $func$;
 revoke all on function public.pending_driver_offer_for_booking(uuid) from public, anon;
 grant execute on function public.pending_driver_offer_for_booking(uuid) to authenticated;
 
+
+-- A passenger-selected driver rejection must not call dispatch_booking(): that
+-- RPC intentionally authorizes only the rider/admin/service role. Manual mode
+-- returns to the rider's selection screen and waits for their next choice.
+create or replace function public.reject_booking(p_booking_id uuid, p_reason text default null)
+returns public.bookings
+language plpgsql security definer set search_path = public, pg_temp
+as $reject$
+declare
+  v_driver_id uuid := public.current_driver_id();
+  v_booking public.bookings;
+  v_changed integer;
+begin
+  if v_driver_id is null then
+    raise exception 'DRIVER_PROFILE_REQUIRED' using errcode = 'insufficient_privilege';
+  end if;
+
+  select * into v_booking from public.bookings where id=p_booking_id for update;
+  if not found then raise exception 'BOOKING_NOT_FOUND' using errcode = 'no_data_found'; end if;
+
+  update public.driver_assignments
+     set status='rejected', responded_at=now()
+   where booking_id=p_booking_id and driver_id=v_driver_id and status='offered';
+  get diagnostics v_changed = row_count;
+  if v_changed = 0 then
+    raise exception 'NO_OFFER_FOR_DRIVER' using errcode = 'insufficient_privilege';
+  end if;
+
+  insert into public.booking_events(booking_id,event_type,actor_role,payload)
+  values(p_booking_id,'driver_rejected','driver',
+    jsonb_build_object('driver_id',v_driver_id,'reason',p_reason));
+
+  if v_booking.dispatch_mode = 'manual' then
+    return v_booking;
+  end if;
+  return public.dispatch_booking(p_booking_id);
+end;
+$reject$;
+
+revoke all on function public.reject_booking(uuid,text) from public, anon;
+grant execute on function public.reject_booking(uuid,text) to authenticated;
+
 revoke all on function public.available_drivers_for_booking(uuid) from public, anon;
 revoke all on function public.select_driver_for_booking(uuid,uuid) from public, anon;
 revoke all on function public.create_booking(uuid,text,integer,boolean,boolean,integer,numeric) from public, anon;
