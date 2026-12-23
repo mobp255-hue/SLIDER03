@@ -40,11 +40,23 @@ class _DriverDashboardScreenState extends ConsumerState<DriverDashboardScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final driver = ref.read(myDriverProvider).valueOrNull;
       if (driver?.isOnline == true) {
-        ref.read(driverLocationPumpProvider).start();
+        unawaited(_resumeLocationPump());
       }
     });
   }
 
+  Future<void> _resumeLocationPump() async {
+    final locationService = ref.read(locationServiceProvider);
+    if (!await locationService.ensurePermission()) return;
+    final fix = await locationService.current(highAccuracy: true);
+    if (fix.isApproximate) return;
+    try {
+      await ref.read(driverRepositoryProvider).updateLocation(fix.point);
+      ref.read(driverLocationPumpProvider).start();
+    } catch (_) {
+      // The server rejects stale or missing fixes; the next dashboard visit retries.
+    }
+  }
   Future<void> _toggleOnline(bool online) async {
     setState(() {
       _toggling = true;
