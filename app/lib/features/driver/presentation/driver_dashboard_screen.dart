@@ -67,7 +67,7 @@ class _DriverDashboardScreenState extends ConsumerState<DriverDashboardScreen> {
       final pump = ref.read(driverLocationPumpProvider);
       if (online) {
         final locationService = ref.read(locationServiceProvider);
-        if (!await locationService.ensurePermission()) {
+        if (!await locationService.ensureDriverTrackingPermission()) {
           throw const AppFailure(
             'Allow location access while you are online. On iPhone, set SLIDE location to Always in Settings; on Android, allow precise location.',
             code: 'LOCATION_PERMISSION_REQUIRED',
