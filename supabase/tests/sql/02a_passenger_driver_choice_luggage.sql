@@ -69,9 +69,10 @@ select public.cancel_booking(:'reject_booking_id'::uuid, 'Passenger will choose 
 set role authenticated;
 select set_config('test.uid', '11111111-1111-1111-1111-111111111112', false);
 select id as accept_quote_id
-from public.quote_fare(
+from public.quote_fare_v2(
   (select id from public.services where code = 'solo_local'),
-  -22.2167, 30.0000, -22.2085, 30.0169
+  -22.2167, 30.0000, -22.2085, 30.0169,
+  null, null, 2, 'ZAR'
 ) \gset
 select id as accept_booking_id
 from public.create_booking(:'accept_quote_id'::uuid, 'cash', 2, true, true, 1, 10.0) \gset
