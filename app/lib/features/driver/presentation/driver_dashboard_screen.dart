@@ -6,6 +6,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/models/booking.dart';
+import '../../../core/services/location_service.dart';
 import '../../../core/models/driver.dart';
 import '../../../core/services/location_service.dart';
 import '../../../core/theme/app_colors.dart';
@@ -268,8 +269,7 @@ class _DriverDashboardScreenState extends ConsumerState<DriverDashboardScreen> {
           const SizedBox(height: 20),
           const SectionLabel('Your area'),
           SlideMap(
-            centre:
-                location?.point ??
+            centre: location?.point ??
                 LatLng(
                   (driver?.isOnline ?? false) ? -22.2167 : -22.2167,
                   30.0000,
