@@ -57,6 +57,7 @@ class _DriverDashboardScreenState extends ConsumerState<DriverDashboardScreen> {
       // The server rejects stale or missing fixes; the next dashboard visit retries.
     }
   }
+
   Future<void> _toggleOnline(bool online) async {
     setState(() {
       _toggling = true;
@@ -68,11 +69,17 @@ class _DriverDashboardScreenState extends ConsumerState<DriverDashboardScreen> {
       if (online) {
         final locationService = ref.read(locationServiceProvider);
         if (!await locationService.ensurePermission()) {
-          throw const AppFailure('Allow location access before going online so passengers can find your vehicle.', code: 'LOCATION_PERMISSION_REQUIRED');
+          throw const AppFailure(
+            'Allow location access before going online so passengers can find your vehicle.',
+            code: 'LOCATION_PERMISSION_REQUIRED',
+          );
         }
         final fix = await locationService.current(highAccuracy: true);
         if (fix.isApproximate) {
-          throw const AppFailure('Precise GPS is unavailable. Turn on device location and try again.', code: 'PRECISE_LOCATION_REQUIRED');
+          throw const AppFailure(
+            'Precise GPS is unavailable. Turn on device location and try again.',
+            code: 'PRECISE_LOCATION_REQUIRED',
+          );
         }
         await repository.setOnline(true);
         try {
@@ -126,10 +133,7 @@ class _DriverDashboardScreenState extends ConsumerState<DriverDashboardScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'Good ${_partOfDay()},',
-                      style: text.bodySmall,
-                    ),
+                    Text('Good ${_partOfDay()},', style: text.bodySmall),
                     Text(
                       (driver?.displayName ??
                               session?.profile.displayName ??
@@ -143,8 +147,10 @@ class _DriverDashboardScreenState extends ConsumerState<DriverDashboardScreen> {
               ),
               if (driver != null)
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.surfaceRaised,
                     borderRadius: BorderRadius.circular(14),
@@ -208,8 +214,10 @@ class _DriverDashboardScreenState extends ConsumerState<DriverDashboardScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text('Waiting for a SLIDE',
-                                  style: text.titleMedium),
+                              Text(
+                                'Waiting for a SLIDE',
+                                style: text.titleMedium,
+                              ),
                               const SizedBox(height: 2),
                               Text(
                                 'Stay online. Requests appear here instantly.',
@@ -242,8 +250,10 @@ class _DriverDashboardScreenState extends ConsumerState<DriverDashboardScreen> {
             error: (e, _) => InlineError(AppFailure.from(e).message),
             data: (list) {
               if (list.isEmpty) {
-                return Text('No active trip. You are available.',
-                    style: text.bodySmall);
+                return Text(
+                  'No active trip. You are available.',
+                  style: text.bodySmall,
+                );
               }
               return Column(
                 children: [
@@ -259,7 +269,8 @@ class _DriverDashboardScreenState extends ConsumerState<DriverDashboardScreen> {
           const SizedBox(height: 20),
           const SectionLabel('Your area'),
           SlideMap(
-            centre: location?.point ??
+            centre:
+                location?.point ??
                 LatLng(
                   (driver?.isOnline ?? false) ? -22.2167 : -22.2167,
                   30.0000,
@@ -346,10 +357,7 @@ class _EarningsStrip extends StatelessWidget {
         ),
         const SizedBox(width: 10),
         Expanded(
-          child: _Metric(
-            label: 'Trips',
-            value: '${summary.tripCount}',
-          ),
+          child: _Metric(label: 'Trips', value: '${summary.tripCount}'),
         ),
       ],
     );
@@ -567,9 +575,13 @@ class _ActiveTripCard extends StatelessWidget {
                   children: [
                     StatusPill.booking(booking.status),
                     const SizedBox(width: 8),
-                    Text(booking.reference,
-                        style: const TextStyle(
-                            fontSize: 11, color: AppColors.textMuted)),
+                    Text(
+                      booking.reference,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: AppColors.textMuted,
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 6),
@@ -583,7 +595,9 @@ class _ActiveTripCard extends StatelessWidget {
                 Text(
                   '${detail.riderName ?? 'Rider'} · ${Money.format(booking.fareTotal, booking.currencyCode)}',
                   style: const TextStyle(
-                      fontSize: 12, color: AppColors.textSecondary),
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
+                  ),
                 ),
               ],
             ),
