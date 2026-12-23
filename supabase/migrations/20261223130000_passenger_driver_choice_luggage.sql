@@ -266,7 +266,7 @@ from public.bookings b
 left join public.profiles rp on rp.id = b.rider_id
 left join lateral (
   select da.driver_id from public.driver_assignments da
-  where da.booking_id = b.id and da.status in ('accepted', 'completed')
+  where da.booking_id = b.id and da.status in ('accepted', 'completed', 'cancelled')
   order by da.offered_at desc limit 1
 ) a on true
 left join public.driver_profiles dp on dp.id = a.driver_id
