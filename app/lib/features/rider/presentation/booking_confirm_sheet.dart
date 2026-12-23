@@ -98,7 +98,7 @@ class _BookingConfirmSheetState extends ConsumerState<_BookingConfirmSheet> {
     });
     try {
       final locationService = ref.read(locationServiceProvider);
-      final permitted = await locationService.ensurePermission();
+      final permitted = await locationService.ensurePrecisePermission();
       if (!permitted) {
         throw const AppFailure(
           'Enable location permission to request a nearby SLIDE driver.',
