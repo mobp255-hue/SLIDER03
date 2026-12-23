@@ -74,14 +74,54 @@ class LocationService {
     }
   }
 
-  /// Continuous fixes for driver mode. Emits nothing if permission is missing.
+  /// Continuous fixes for driver mode. Android uses a foreground location
+  /// service with a persistent notification so updates can continue while the
+  /// driver app is backgrounded. The stream is cancelled when the driver goes
+  /// offline.
   Stream<LatLng> stream({int distanceFilterM = 15}) {
-    return Geolocator.getPositionStream(
-      locationSettings: LocationSettings(
+    final LocationSettings settings;
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+      settings = AndroidSettings(
         accuracy: LocationAccuracy.high,
         distanceFilter: distanceFilterM,
-      ),
-    ).map((p) => LatLng(p.latitude, p.longitude));
+        intervalDuration: const Duration(seconds: 12),
+        foregroundNotificationConfig: const ForegroundNotificationConfig(
+          notificationTitle: 'SLIDE driver is online',
+          notificationText:
+              'Your location is shared with riders while you are online.',
+          notificationChannelName: 'Driver location',
+          enableWakeLock: true,
+          setOngoing: true,
+        ),
+      );
+    } else if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
+      settings = AppleSettings(
+        accuracy: LocationAccuracy.high,
+        activityType: ActivityType.automotiveNavigation,
+        distanceFilter: distanceFilterM,
+        pauseLocationUpdatesAutomatically: false,
+        showBackgroundLocationIndicator: true,
+      );
+    } else {
+      settings = LocationSettings(
+        accuracy: LocationAccuracy.high,
+        distanceFilter: distanceFilterM,
+      );
+    }
+
+    return Geolocator.getPositionStream(locationSettings: settings)
+        .map((p) => LatLng(p.latitude, p.longitude));
+  }
+
+  /// Drivers need an OS permission that supports ongoing location while online.
+  /// Android starts its foreground service while the app is visible. iOS
+  /// background navigation requires the user to grant Always location access.
+  Future<bool> ensureDriverTrackingPermission() async {
+    if (!await ensurePermission()) return false;
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
+      return await Geolocator.checkPermission() == LocationPermission.always;
+    }
+    return true;
   }
 
   Future<bool> ensurePermission() async {
