@@ -129,6 +129,10 @@ class _DriverHistoryTile extends StatelessWidget {
                     ),
                     const SizedBox(height: 6),
                     StatusPill.booking(booking.status),
+                    if (booking.luggageRequired) ...[
+                      const SizedBox(height: 4),
+                      Text('Luggage: ${booking.luggagePieces} piece(s) · ${booking.luggageWeightKg?.toStringAsFixed(1) ?? '—'} kg total', style: text.bodySmall),
+                    ],
                   ],
                 ),
               ),
