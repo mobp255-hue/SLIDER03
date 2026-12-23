@@ -116,22 +116,6 @@ begin
 end;
 $$;
 
--- Preserve the historical three-argument signature for older SQL clients
--- and security checks. It has no defaults, so one- and two-argument calls
--- resolve unambiguously to the extended function above.
-create or replace function public.create_booking(
-  p_quote_id uuid,
-  p_payment_method text,
-  p_passenger_count integer
-)
-returns public.bookings
-language sql security definer set search_path = public, extensions, pg_temp
-as $compat$
-  select public.create_booking(
-    p_quote_id, p_payment_method, p_passenger_count, false, false, 0, null
-  );
-$compat$;
-
 create or replace function public.available_drivers_for_booking(p_booking_id uuid)
 returns table (
   driver_id uuid,
@@ -386,8 +370,6 @@ grant execute on function public.pending_driver_offer_for_booking(uuid) to authe
 revoke all on function public.available_drivers_for_booking(uuid) from public, anon;
 revoke all on function public.select_driver_for_booking(uuid,uuid) from public, anon;
 revoke all on function public.create_booking(uuid,text,integer,boolean,boolean,integer,numeric) from public, anon;
-revoke all on function public.create_booking(uuid,text,integer) from public, anon;
 grant execute on function public.available_drivers_for_booking(uuid) to authenticated;
 grant execute on function public.select_driver_for_booking(uuid,uuid) to authenticated;
 grant execute on function public.create_booking(uuid,text,integer,boolean,boolean,integer,numeric) to authenticated;
-grant execute on function public.create_booking(uuid,text,integer) to authenticated;
