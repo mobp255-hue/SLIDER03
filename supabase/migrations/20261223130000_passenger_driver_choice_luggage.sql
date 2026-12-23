@@ -337,7 +337,7 @@ for each row execute function public.notify_rider_driver_rejection();
 create or replace function public.pending_driver_offer_for_booking(p_booking_id uuid)
 returns jsonb
 language plpgsql security definer set search_path = public, pg_temp
-as $
+as $func$
 declare v_booking public.bookings; v_result jsonb;
 begin
   select * into v_booking from public.bookings where id=p_booking_id;
@@ -362,7 +362,7 @@ begin
   order by da.offered_at desc limit 1;
   return v_result;
 end;
-$;
+$func$;
 
 revoke all on function public.pending_driver_offer_for_booking(uuid) from public, anon;
 grant execute on function public.pending_driver_offer_for_booking(uuid) to authenticated;
