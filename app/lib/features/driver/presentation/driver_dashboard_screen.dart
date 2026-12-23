@@ -46,7 +46,7 @@ class _DriverDashboardScreenState extends ConsumerState<DriverDashboardScreen> {
 
   Future<void> _resumeLocationPump() async {
     final locationService = ref.read(locationServiceProvider);
-    if (!await locationService.ensurePermission()) return;
+    if (!await locationService.ensureDriverTrackingPermission()) return;
     final fix = await locationService.current(highAccuracy: true);
     if (fix.isApproximate) return;
     try {
@@ -69,7 +69,7 @@ class _DriverDashboardScreenState extends ConsumerState<DriverDashboardScreen> {
         final locationService = ref.read(locationServiceProvider);
         if (!await locationService.ensurePermission()) {
           throw const AppFailure(
-            'Allow location access before going online so passengers can find your vehicle.',
+            'Allow location access while you are online. On iPhone, set SLIDE location to Always in Settings; on Android, allow precise location.',
             code: 'LOCATION_PERMISSION_REQUIRED',
           );
         }
