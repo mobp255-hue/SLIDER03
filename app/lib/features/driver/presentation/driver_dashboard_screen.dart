@@ -6,7 +6,6 @@ import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/models/booking.dart';
-import '../../../core/services/location_service.dart';
 import '../../../core/models/driver.dart';
 import '../../../core/services/location_service.dart';
 import '../../../core/theme/app_colors.dart';
