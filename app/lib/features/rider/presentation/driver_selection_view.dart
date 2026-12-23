@@ -64,22 +64,27 @@ class _DriverSelectionViewState extends ConsumerState<DriverSelectionView> {
         message: 'We are checking for online drivers. This list refreshes automatically every few seconds.',
       );
     }
-    return Column(children: [
-      for (final driver in items) ...[
-        _DriverChoiceCard(
-          driver: driver,
-          loading: _selectingDriverId == driver.id,
-          disabled: _selectingDriverId != null,
-          onChoose: () => _choose(driver),
-        ),
-        const SizedBox(height: 10),
+    return Column(
+      children: [
+        for (final driver in items) ...[
+          _DriverChoiceCard(
+            driver: driver,
+            loading: _selectingDriverId == driver.id,
+            disabled: _selectingDriverId != null,
+            onChoose: () => _choose(driver),
+          ),
+          const SizedBox(height: 10),
+        ],
       ],
-    ]);
+    );
   }
+
   Future<void> _choose(AvailableDriver driver) async {
     setState(() => _selectingDriverId = driver.id);
     try {
-      await ref.read(riderRepositoryProvider).selectDriverForBooking(
+      await ref
+          .read(riderRepositoryProvider)
+          .selectDriverForBooking(
             bookingId: widget.detail.booking.id,
             driverId: driver.id,
           );
@@ -89,7 +94,11 @@ class _DriverSelectionViewState extends ConsumerState<DriverSelectionView> {
       ref.invalidate(pendingDriverOfferProvider(widget.detail.booking.id));
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Request sent to ${driver.name}. Waiting for the driver to approve or decline.')),
+          SnackBar(
+            content: Text(
+              'Request sent to ${driver.name}. Waiting for the driver to approve or decline.',
+            ),
+          ),
         );
       }
     } on AppFailure catch (e) {
@@ -100,9 +109,8 @@ class _DriverSelectionViewState extends ConsumerState<DriverSelectionView> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppFailure.from(e).message)),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(AppFailure.from(e).message)));
       }
     } finally {
       if (mounted) setState(() => _selectingDriverId = null);
@@ -139,10 +147,7 @@ class _DriverSelectionViewState extends ConsumerState<DriverSelectionView> {
                     const Icon(Icons.route, color: AppColors.lime, size: 18),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: Text(
-                        booking.reference,
-                        style: text.titleMedium,
-                      ),
+                      child: Text(booking.reference, style: text.titleMedium),
                     ),
                     Text(
                       Money.format(booking.fareTotal, booking.currencyCode),
@@ -154,11 +159,15 @@ class _DriverSelectionViewState extends ConsumerState<DriverSelectionView> {
                   ],
                 ),
                 const SizedBox(height: 10),
-                Text('Pickup: ${booking.pickupAddress ?? 'Selected location'}',
-                    style: text.bodySmall),
+                Text(
+                  'Pickup: ${booking.pickupAddress ?? 'Selected location'}',
+                  style: text.bodySmall,
+                ),
                 const SizedBox(height: 4),
-                Text('Drop-off: ${booking.dropoffAddress ?? 'Selected location'}',
-                    style: text.bodySmall),
+                Text(
+                  'Drop-off: ${booking.dropoffAddress ?? 'Selected location'}',
+                  style: text.bodySmall,
+                ),
                 const SizedBox(height: 4),
                 Text(
                   '${booking.passengerCount} passenger${booking.passengerCount == 1 ? '' : 's'} · ${Fmt.distanceKm(booking.distanceKm)}',
@@ -181,28 +190,53 @@ class _DriverSelectionViewState extends ConsumerState<DriverSelectionView> {
           pending.when(
             loading: () => const SizedBox.shrink(),
             error: (_, __) => drivers.when(
-              loading: () => const LoadingView(message: 'Finding nearby drivers…'),
-              error: (e, _) => ErrorView(message: AppFailure.from(e).message, onRetry: _refresh),
+              loading: () =>
+                  const LoadingView(message: 'Finding nearby drivers…'),
+              error: (e, _) => ErrorView(
+                message: AppFailure.from(e).message,
+                onRetry: _refresh,
+              ),
               data: (items) => _buildDriverChoices(items),
             ),
             data: (offer) {
               if (offer == null) {
                 return drivers.when(
-                  loading: () => const Padding(padding: EdgeInsets.symmetric(vertical: 24), child: LoadingView(message: 'Finding nearby drivers…')),
-                  error: (e, _) => ErrorView(message: AppFailure.from(e).message, onRetry: _refresh),
+                  loading: () => const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 24),
+                    child: LoadingView(message: 'Finding nearby drivers…'),
+                  ),
+                  error: (e, _) => ErrorView(
+                    message: AppFailure.from(e).message,
+                    onRetry: _refresh,
+                  ),
                   data: (items) => _buildDriverChoices(items),
                 );
               }
               return SlideCard(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Icon(Icons.hourglass_top, color: AppColors.lime, size: 28),
-                  const SizedBox(height: 10),
-                  Text('Waiting for ${offer.driverName}', style: text.titleMedium),
-                  const SizedBox(height: 4),
-                  Text('${offer.vehicleLabel} · The driver has 60 seconds to approve or decline.', style: text.bodySmall),
-                  const SizedBox(height: 8),
-                  const Text('We will refresh this screen automatically if the driver declines or the request expires.'),
-                ]),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Icon(
+                      Icons.hourglass_top,
+                      color: AppColors.lime,
+                      size: 28,
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      'Waiting for ${offer.driverName}',
+                      style: text.titleMedium,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${offer.vehicleLabel} · The driver has 60 seconds to approve or decline.',
+                      style: text.bodySmall,
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'We will refresh this screen automatically if the driver declines or the request expires.',
+                    ),
+                  ],
+                ),
               );
             },
           ),
