@@ -9,6 +9,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_web_plugins:
+    sdk: flutter
   # Flutter 3.50 moved Material widgets into this package.
   material_ui: ^1.12.0
 

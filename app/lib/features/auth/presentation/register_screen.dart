@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/config/app_config.dart';
 import '../../../core/utils/failures.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/feedback.dart';
@@ -133,9 +134,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   }
 
   Future<void> _openPolicy(String page) async {
-    final uri = Uri.parse(
-      'https://mobp255-hue.github.io/SLIDER03/$page',
-    );
+    final uri = AppConfig.webUrl(page);
     final opened = await launchUrl(
       uri,
       mode: LaunchMode.externalApplication,

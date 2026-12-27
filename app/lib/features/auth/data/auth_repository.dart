@@ -27,7 +27,7 @@ class AuthRepository {
   // rejecting registration when the custom app URI has not been added to the
   // Supabase Auth redirect allow-list. Web keeps its explicit Pages route.
   String? get _signupRedirectTo {
-    if (kIsWeb) return 'https://mobp255-hue.github.io/SLIDER03/login';
+    if (kIsWeb) return AppConfig.webUrl('login').toString();
     return null;
   }
 
@@ -36,7 +36,7 @@ class AuthRepository {
   // not a hash fragment (which would leave GoRouter on the home route).
   String get _passwordRedirectTo {
     if (kIsWeb) {
-      return 'https://mobp255-hue.github.io/SLIDER03/update-password';
+      return AppConfig.webUrl('update-password').toString();
     }
     return 'com.slide.slide://login-callback/update-password';
   }
@@ -100,7 +100,9 @@ class AuthRepository {
 
       await _client.auth.signInWithOAuth(
         OAuthProvider.google,
-        redirectTo: kIsWeb ? null : 'com.slide.slide://login-callback/',
+        redirectTo: kIsWeb
+            ? AppConfig.webUrl('login').toString()
+            : 'com.slide.slide://login-callback/',
       );
     } catch (e) {
       throw AppFailure.from(e);

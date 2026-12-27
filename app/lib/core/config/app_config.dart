@@ -8,6 +8,20 @@ class AppConfig {
   static const String environment =
       String.fromEnvironment('APP_ENV', defaultValue: 'development');
 
+  /// Compile-time canonical web host including any subpath. Existing GitHub
+  /// Pages and native policy links retain their prior URL by default. A new
+  /// host must be explicitly allowed in Supabase Auth before OAuth/reset tests.
+  static const String webBaseUrl = String.fromEnvironment(
+    'WEB_BASE_URL',
+    defaultValue: 'https://mobp255-hue.github.io/SLIDER03/',
+  );
+
+  static Uri webUrl(String path) {
+    final base = webBaseUrl.endsWith('/') ? webBaseUrl : '$webBaseUrl/';
+    return Uri.parse(base)
+        .resolve(path.startsWith('/') ? path.substring(1) : path);
+  }
+
   static const String supabaseUrl = String.fromEnvironment('SUPABASE_URL');
   static const String supabaseAnonKey =
       String.fromEnvironment('SUPABASE_ANON_KEY');
