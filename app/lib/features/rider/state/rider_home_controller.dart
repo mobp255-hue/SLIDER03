@@ -11,25 +11,43 @@ import '../../../core/models/driver.dart';
 import '../../../core/models/enums.dart';
 import '../../../core/models/misc.dart';
 import '../../../core/supabase/supabase_providers.dart';
+import '../../../core/services/resilient_poll.dart';
 import '../../../core/utils/failures.dart';
 import '../data/rider_repository.dart';
 
 final riderRepositoryProvider = Provider<RiderRepository>((ref) {
-  return RiderRepository(ref.watch(supabaseProvider));
+  // Invalidate all dependent account reads and streams when the user changes.
+  final userId = ref.watch(currentUserProvider.select((user) => user?.id));
+  return RiderRepository(ref.watch(supabaseProvider), userId: userId);
 });
 
-final serviceAreaProvider = FutureProvider<ServiceArea?>((ref) {
-  return ref.watch(riderRepositoryProvider).fetchActiveArea();
+final serviceAreasProvider = FutureProvider<List<ServiceArea>>((ref) {
+  return ref.watch(riderRepositoryProvider).fetchActiveAreas();
 });
+
+final serviceCoverageProvider = FutureProvider<ServiceCoverage>((ref) {
+  return ref.watch(riderRepositoryProvider).fetchCoverage();
+});
+
+final riderServiceAreaProvider = FutureProvider<ServiceArea?>((ref) async {
+  final pickup = ref.watch(riderHomeProvider.select((state) => state.pickup));
+  final coverage = await ref.watch(serviceCoverageProvider.future);
+  return coverage.areaFor(pickup);
+});
+
+final servicesForAreaProvider =
+    FutureProvider.family<List<SlideService>, String>(
+  (ref, areaId) => ref.watch(riderRepositoryProvider).fetchServices(areaId),
+);
 
 final servicesProvider = FutureProvider<List<SlideService>>((ref) async {
-  final area = await ref.watch(serviceAreaProvider.future);
+  final area = await ref.watch(riderServiceAreaProvider.future);
   if (area == null) return const [];
-  return ref.watch(riderRepositoryProvider).fetchServices(area.id);
+  return ref.watch(servicesForAreaProvider(area.id).future);
 });
 
 final pricingProvider = FutureProvider<List<PricingRule>>((ref) async {
-  final area = await ref.watch(serviceAreaProvider.future);
+  final area = await ref.watch(riderServiceAreaProvider.future);
   if (area == null) return const [];
   return ref.watch(riderRepositoryProvider).fetchPricing(area.id);
 });
@@ -41,7 +59,7 @@ final platformSettingsProvider = FutureProvider<PlatformSettings>((ref) {
 class HomeState {
   const HomeState({
     required this.pickup,
-    this.pickupLabel = 'Current location',
+    this.pickupLabel = 'Default pickup – set your location',
     this.dropoff,
     this.dropoffLabel,
     this.quotes = const {},
@@ -104,6 +122,7 @@ class HomeState {
 
 final riderHomeProvider = StateNotifierProvider<RiderHomeController, HomeState>(
   (ref) {
+    ref.watch(currentUserProvider.select((user) => user?.id));
     return RiderHomeController(ref);
   },
 );
@@ -120,7 +139,13 @@ class RiderHomeController extends StateNotifier<HomeState> {
   int _quoteRequestVersion = 0;
 
   void setPickup(LatLng point, {String label = 'Current location'}) {
-    state = state.copyWith(pickup: point, pickupLabel: label);
+    state = state.copyWith(
+      pickup: point,
+      pickupLabel: label,
+      quotes: const {},
+      clearError: true,
+      clearSelection: true,
+    );
     if (state.dropoff != null) {
       unawaited(refreshQuotes());
     }
@@ -192,10 +217,39 @@ class RiderHomeController extends StateNotifier<HomeState> {
     final dropoff = snapshot.dropoff;
     if (dropoff == null) return;
 
-    final services = ref.read(servicesProvider).valueOrNull ?? const [];
-    if (services.isEmpty) return;
-
     state = state.copyWith(quoting: true, quotes: const {}, clearError: true);
+    List<SlideService> services;
+    try {
+      final coverage = await ref.read(serviceCoverageProvider.future);
+      if (!mounted || requestVersion != _quoteRequestVersion) return;
+      final area = coverage.areaFor(snapshot.pickup);
+      if (area == null) {
+        state = state.copyWith(
+          quoting: false,
+          clearSelection: true,
+          quoteError: 'Your pickup is outside SLIDE’s active service coverage.',
+        );
+        return;
+      }
+      services = await ref.read(servicesForAreaProvider(area.id).future);
+      if (!mounted || requestVersion != _quoteRequestVersion) return;
+      if (services.isEmpty) {
+        state = state.copyWith(
+          quoting: false,
+          clearSelection: true,
+          quoteError: 'No active ride services are configured for this area.',
+        );
+        return;
+      }
+    } catch (e) {
+      if (!mounted || requestVersion != _quoteRequestVersion) return;
+      state = state.copyWith(
+        quoting: false,
+        clearSelection: true,
+        quoteError: AppFailure.from(e).message,
+      );
+      return;
+    }
     final repo = ref.read(riderRepositoryProvider);
     final results = <String, FareQuote>{};
     String? firstError;
@@ -232,6 +286,7 @@ class RiderHomeController extends StateNotifier<HomeState> {
       quoting: false,
       quotes: results,
       selectedServiceId: selected,
+      clearSelection: selected == null,
       quoteError: results.isEmpty ? firstError : null,
     );
   }
@@ -245,37 +300,17 @@ class RiderHomeController extends StateNotifier<HomeState> {
 /// Active booking for the signed-in rider. Realtime updates are combined with a
 /// slow poll so a dropped socket, app resume or reconnect still converges.
 final activeBookingProvider = StreamProvider<BookingDetail?>((ref) async* {
-  final user = ref.watch(currentUserProvider);
+  final user = ref.watch(currentUserProvider.select((user) => user?.id));
   if (user == null) {
     yield null;
     return;
   }
   final repo = ref.watch(riderRepositoryProvider);
-  yield await repo.fetchCurrentBooking();
-
-  final controller = StreamController<void>();
-  final subscription = repo.bookingChanges().listen(
-        (_) => controller.add(null),
-        onError: (_) {},
-      );
-  final timer = Timer.periodic(
-    const Duration(seconds: 15),
-    (_) => controller.add(null),
+  yield* resilientPoll(
+    fetch: repo.fetchCurrentBooking,
+    changes: repo.bookingChanges,
+    interval: const Duration(seconds: 15),
   );
-
-  ref.onDispose(() {
-    timer.cancel();
-    subscription.cancel();
-    controller.close();
-  });
-
-  await for (final _ in controller.stream) {
-    try {
-      yield await repo.fetchCurrentBooking();
-    } catch (_) {
-      // Keep the last known state while offline.
-    }
-  }
 });
 
 final bookingHistoryProvider = FutureProvider<List<BookingDetail>>((ref) {
@@ -328,6 +363,17 @@ final enabledPaymentMethodsProvider = Provider<List<PaymentMethod>>((ref) {
 
 /// Terminal trips stay on screen until the rider acknowledges them. Dismissal
 /// is per-session: the booking itself remains in history on the server.
-final dismissedBookingProvider = StateProvider<Set<String>>(
-  (ref) => <String>{},
-);
+final dismissedBookingProvider = StateProvider<Set<String>>((ref) {
+  ref.watch(currentUserProvider.select((user) => user?.id));
+  return <String>{};
+});
+
+/// A dismissed receipt stays in history; only a terminal trip may be hidden.
+BookingDetail? visibleBooking(BookingDetail? detail, Set<String> dismissed) {
+  if (detail == null) return null;
+  if (detail.booking.status.isTerminal &&
+      dismissed.contains(detail.booking.id)) {
+    return null;
+  }
+  return detail;
+}

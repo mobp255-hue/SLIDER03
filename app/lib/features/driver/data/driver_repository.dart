@@ -7,11 +7,7 @@ import '../../../core/models/enums.dart';
 import '../../../core/utils/failures.dart';
 
 class DriverOffer {
-  const DriverOffer({
-    required this.detail,
-    this.expiresAt,
-    this.distanceKm,
-  });
+  const DriverOffer({required this.detail, this.expiresAt, this.distanceKm});
 
   final BookingDetail detail;
   final DateTime? expiresAt;
@@ -41,15 +37,19 @@ class SharedPassenger {
 }
 
 class DriverRepository {
-  DriverRepository(this._client);
+  DriverRepository(this._client, {required String? userId}) : _userId = userId;
 
   final SupabaseClient _client;
+  final String? _userId;
+
+  bool get isCurrentSession =>
+      _userId != null && _client.auth.currentUser?.id == _userId;
 
   String get _uid {
-    final user = _client.auth.currentUser;
-    if (user == null)
+    if (!isCurrentSession) {
       throw const AppFailure('Please sign in.', code: 'AUTH_REQUIRED');
-    return user.id;
+    }
+    return _userId!;
   }
 
   Future<DriverProfile?> fetchMyProfile() async {
@@ -190,22 +190,36 @@ class DriverRepository {
 
   Future<void> setOnline(bool online) async {
     try {
-      await _client
-          .rpc<void>('set_driver_online', params: {'p_online': online});
+      if (!isCurrentSession) {
+        throw const AppFailure('Please sign in.', code: 'AUTH_REQUIRED');
+      }
+      await _client.rpc<void>(
+        'set_driver_online',
+        params: {'p_online': online},
+      );
     } catch (e) {
       throw AppFailure.from(e);
     }
   }
 
-  Future<void> updateLocation(LatLng point,
-      {double? heading, double? speed}) async {
+  Future<void> updateLocation(
+    LatLng point, {
+    double? heading,
+    double? speed,
+  }) async {
     try {
-      await _client.rpc<void>('update_driver_location', params: {
-        'p_lat': point.latitude,
-        'p_lng': point.longitude,
-        'p_heading': heading,
-        'p_speed_kph': speed,
-      });
+      if (!isCurrentSession) {
+        throw const AppFailure('Please sign in.', code: 'AUTH_REQUIRED');
+      }
+      await _client.rpc<void>(
+        'update_driver_location',
+        params: {
+          'p_lat': point.latitude,
+          'p_lng': point.longitude,
+          'p_heading': heading,
+          'p_speed_kph': speed,
+        },
+      );
     } catch (e) {
       throw AppFailure.from(e);
     }
@@ -269,8 +283,10 @@ class DriverRepository {
 
   Future<void> accept(String bookingId) async {
     try {
-      await _client
-          .rpc<void>('accept_booking', params: {'p_booking_id': bookingId});
+      await _client.rpc<void>(
+        'accept_booking',
+        params: {'p_booking_id': bookingId},
+      );
     } catch (e) {
       throw AppFailure.from(e);
     }
@@ -278,10 +294,13 @@ class DriverRepository {
 
   Future<void> reject(String bookingId, {String? reason}) async {
     try {
-      await _client.rpc<void>('reject_booking', params: {
-        'p_booking_id': bookingId,
-        'p_reason': reason ?? 'Driver declined',
-      });
+      await _client.rpc<void>(
+        'reject_booking',
+        params: {
+          'p_booking_id': bookingId,
+          'p_reason': reason ?? 'Driver declined',
+        },
+      );
     } catch (e) {
       throw AppFailure.from(e);
     }
@@ -289,8 +308,10 @@ class DriverRepository {
 
   Future<void> markArrived(String bookingId) async {
     try {
-      await _client
-          .rpc<void>('driver_arrived', params: {'p_booking_id': bookingId});
+      await _client.rpc<void>(
+        'driver_arrived',
+        params: {'p_booking_id': bookingId},
+      );
     } catch (e) {
       throw AppFailure.from(e);
     }
@@ -298,11 +319,14 @@ class DriverRepository {
 
   Future<void> startTrip(String bookingId, LatLng point) async {
     try {
-      await _client.rpc<void>('start_trip', params: {
-        'p_booking_id': bookingId,
-        'p_lat': point.latitude,
-        'p_lng': point.longitude,
-      });
+      await _client.rpc<void>(
+        'start_trip',
+        params: {
+          'p_booking_id': bookingId,
+          'p_lat': point.latitude,
+          'p_lng': point.longitude,
+        },
+      );
     } catch (e) {
       throw AppFailure.from(e);
     }
@@ -314,19 +338,24 @@ class DriverRepository {
     LatLng? point,
   }) async {
     try {
-      await _client.rpc<void>('complete_trip', params: {
-        'p_booking_id': bookingId,
-        'p_cash_amount': cashAmount,
-        'p_lat': point?.latitude,
-        'p_lng': point?.longitude,
-      });
+      await _client.rpc<void>(
+        'complete_trip',
+        params: {
+          'p_booking_id': bookingId,
+          'p_cash_amount': cashAmount,
+          'p_lat': point?.latitude,
+          'p_lng': point?.longitude,
+        },
+      );
     } catch (e) {
       throw AppFailure.from(e);
     }
   }
 
-  Future<List<DriverEarning>> fetchEarnings(String driverId,
-      {int limit = 200}) async {
+  Future<List<DriverEarning>> fetchEarnings(
+    String driverId, {
+    int limit = 200,
+  }) async {
     final rows = await _client
         .from('driver_earnings')
         .select()
@@ -336,8 +365,10 @@ class DriverRepository {
     return rows.map(DriverEarning.fromJson).toList();
   }
 
-  Future<List<BookingDetail>> fetchTripHistory(String driverId,
-      {int limit = 60}) async {
+  Future<List<BookingDetail>> fetchTripHistory(
+    String driverId, {
+    int limit = 60,
+  }) async {
     final rows = await _client
         .from('v_booking_detail')
         .select()
@@ -358,7 +389,8 @@ class DriverRepository {
     final rows = await _client
         .from('shared_trip_passengers')
         .select(
-            'booking_id, seat_number, status, bookings(rider_id, dropoff_address, profiles(full_name))')
+          'booking_id, seat_number, status, bookings(rider_id, dropoff_address, profiles(full_name))',
+        )
         .eq('trip_id', link['trip_id'] as String)
         .order('seat_number');
     return rows.map((row) {

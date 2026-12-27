@@ -13,6 +13,7 @@ class AppFailure implements Exception {
 
   /// Maps backend and network errors to messages a rider or driver can act on.
   static AppFailure from(Object error) {
+    if (error is AppFailure) return error;
     final raw = error.toString();
 
     if (error is AuthException) {
@@ -81,9 +82,9 @@ class AppFailure implements Exception {
       'SERVICE_UNAVAILABLE': 'This service is not available right now.',
       'SERVICE_AREA_INACTIVE': 'SLIDE is not operating in this area yet.',
       'PICKUP_OUTSIDE_SERVICE_COVERAGE':
-          'Your pickup is outside SLIDE’s active Beitbridge service area. Move the pickup pin into an active service zone.',
+          'Your pickup is outside SLIDE’s active service coverage. Move the pickup pin into an active service zone.',
       'DROPOFF_OUTSIDE_SERVICE_COVERAGE':
-          'Your destination is outside SLIDE’s active Beitbridge service area. Choose a destination inside an active service zone.',
+          'Your destination is outside SLIDE’s active service coverage. Choose a destination inside an active service zone.',
       'NO_ACTIVE_SERVICE_ZONES':
           'Bookings are temporarily unavailable in this area. Please try again later.',
       'QUOTE_PASSENGER_COUNT_MISMATCH':

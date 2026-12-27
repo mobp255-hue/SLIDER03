@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/models/booking.dart';
@@ -32,20 +33,39 @@ class RiderHomeScreen extends ConsumerStatefulWidget {
 
 class _RiderHomeScreenState extends ConsumerState<RiderHomeScreen> {
   bool _appliedDeviceLocation = false;
+  bool _settingPickup = false;
 
   @override
   Widget build(BuildContext context) {
     final active = ref.watch(activeBookingProvider);
-    final activeBooking = active.valueOrNull;
+    // First establish that the user has no outstanding trip. An unavailable
+    // connection is not evidence that it is safe to book another ride.
+    if (!active.hasValue || active.isReloading) {
+      if (active.hasError) {
+        return ErrorView(
+          message:
+              'Could not check your current ride. ${AppFailure.from(active.error!).message}',
+          onRetry: () => ref.invalidate(activeBookingProvider),
+        );
+      }
+      return const LoadingView(message: 'Checking your current ride…');
+    }
+    final activeBooking = visibleBooking(
+      active.valueOrNull,
+      ref.watch(dismissedBookingProvider),
+    );
 
-    // App-restart recovery: an unfinished trip is restored from the server and
-    // shown immediately instead of dropping the rider back on the search screen.
+    // App-restart recovery: a current trip is restored from the server.
     if (activeBooking != null) {
       final booking = activeBooking.booking;
-      if (booking.dispatchMode == 'manual' && activeBooking.driverId == null) {
-        return DriverSelectionView(detail: activeBooking);
+      if (booking.status.isActive &&
+          booking.dispatchMode == 'manual' &&
+          activeBooking.driverId == null) {
+        return DriverSelectionView(
+            key: ValueKey(booking.id), detail: activeBooking);
       }
-      return ActiveTripView(detail: activeBooking, embedded: true);
+      return ActiveTripView(
+          key: ValueKey(booking.id), detail: activeBooking, embedded: true);
     }
 
     ref.listen<AsyncValue<LocationFix>>(currentLocationProvider, (_, next) {
@@ -57,6 +77,7 @@ class _RiderHomeScreenState extends ConsumerState<RiderHomeScreen> {
     });
 
     final state = ref.watch(riderHomeProvider);
+    final area = ref.watch(riderServiceAreaProvider).valueOrNull;
     final session = ref.watch(sessionProvider).valueOrNull;
     final firstName = (session?.profile.displayName ?? '').split(' ').first;
 
@@ -73,9 +94,16 @@ class _RiderHomeScreenState extends ConsumerState<RiderHomeScreen> {
                     zoom: state.dropoff == null ? 14.2 : 13.2,
                     rounded: 0,
                     padding: EdgeInsets.zero,
-                    onTap: (point) => ref
-                        .read(riderHomeProvider.notifier)
-                        .setDropoff(point, label: 'Pin on map'),
+                    onTap: (point) {
+                      _appliedDeviceLocation = true;
+                      final controller = ref.read(riderHomeProvider.notifier);
+                      if (_settingPickup) {
+                        controller.setPickup(point, label: 'Pickup pin');
+                        setState(() => _settingPickup = false);
+                      } else {
+                        controller.setDropoff(point, label: 'Pin on map');
+                      }
+                    },
                     markers: [
                       MapMarkerSpec(
                         point: state.pickup,
@@ -127,7 +155,7 @@ class _RiderHomeScreenState extends ConsumerState<RiderHomeScreen> {
                                 const SizedBox(width: 8),
                                 Expanded(
                                   child: Text(
-                                    'BEITBRIDGE · ${state.pickupLabel.toUpperCase()}',
+                                    '${(area?.name ?? 'SLIDE').toUpperCase()} · ${state.pickupLabel.toUpperCase()}',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
@@ -151,6 +179,20 @@ class _RiderHomeScreenState extends ConsumerState<RiderHomeScreen> {
                     ),
                   ),
                   Positioned(
+                    left: 16,
+                    bottom: 26,
+                    child: FilledButton.tonalIcon(
+                      onPressed: () {
+                        _appliedDeviceLocation = true;
+                        setState(() => _settingPickup = !_settingPickup);
+                      },
+                      icon: const Icon(Icons.edit_location_alt_outlined),
+                      label: Text(
+                        _settingPickup ? 'Tap map for pickup' : 'Set pickup',
+                      ),
+                    ),
+                  ),
+                  Positioned(
                     right: 16,
                     bottom: 16,
                     child: _RoundButton(
@@ -171,16 +213,40 @@ class _RiderHomeScreenState extends ConsumerState<RiderHomeScreen> {
                           }
                           return;
                         }
+                        if (!mounted) return;
+                        _appliedDeviceLocation = true;
                         ref
                             .read(riderHomeProvider.notifier)
                             .setPickup(fix.point);
+                        setState(() => _settingPickup = false);
                       },
                     ),
                   ),
                 ],
               ),
             ),
-            Expanded(flex: 6, child: _BookingPanel(firstName: firstName)),
+            Expanded(
+              flex: 6,
+              child: _BookingPanel(
+                firstName: firstName,
+                onAreaSelected: (coverage, selected) {
+                  _appliedDeviceLocation = true;
+                  final controller = ref.read(riderHomeProvider.notifier);
+                  controller.clearDropoff();
+                  final zones = coverage.zones.where(
+                    (z) => z.areaId == selected.id,
+                  );
+                  final centre = zones.isEmpty
+                      ? LatLng(selected.centreLat, selected.centreLng)
+                      : zones.first.centre;
+                  controller.setPickup(
+                    centre,
+                    label: '${selected.name} – move pickup pin',
+                  );
+                  setState(() => _settingPickup = true);
+                },
+              ),
+            ),
           ],
         ),
       ],
@@ -212,14 +278,17 @@ class _RoundButton extends StatelessWidget {
 }
 
 class _BookingPanel extends ConsumerWidget {
-  const _BookingPanel({required this.firstName});
+  const _BookingPanel({required this.firstName, required this.onAreaSelected});
 
   final String firstName;
+  final void Function(ServiceCoverage, ServiceArea) onAreaSelected;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(riderHomeProvider);
     final services = ref.watch(servicesProvider);
+    final coverageAsync = ref.watch(serviceCoverageProvider);
+    final area = ref.watch(riderServiceAreaProvider).valueOrNull;
     final saved = ref.watch(savedPlacesProvider).valueOrNull ?? const [];
     final text = Theme.of(context).textTheme;
 
@@ -254,10 +323,55 @@ class _BookingPanel extends ConsumerWidget {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
               children: [
+                coverageAsync.when(
+                  loading: () => const LinearProgressIndicator(minHeight: 2),
+                  error: (e, _) => ErrorView(
+                    message: AppFailure.from(e).message,
+                    onRetry: () {
+                      ref.invalidate(serviceCoverageProvider);
+                      ref.read(riderHomeProvider.notifier).refreshQuotes();
+                    },
+                  ),
+                  data: (coverage) {
+                    final available = coverage.areas
+                        .where(
+                          (a) =>
+                              coverage.zones.any((zone) => zone.areaId == a.id),
+                        )
+                        .toList();
+                    if (available.isEmpty) {
+                      return const InlineError(
+                        'No active service areas are available yet.',
+                      );
+                    }
+                    return DropdownButton<String>(
+                      isExpanded: true,
+                      value: available.any((a) => a.id == area?.id)
+                          ? area?.id
+                          : null,
+                      hint: const Text('Choose a service area'),
+                      items: [
+                        for (final a in available)
+                          DropdownMenuItem(value: a.id, child: Text(a.name)),
+                      ],
+                      onChanged: (id) {
+                        if (id == null) return;
+                        onAreaSelected(
+                          coverage,
+                          available.firstWhere((a) => a.id == id),
+                        );
+                      },
+                    );
+                  },
+                ),
                 _LocationFields(state: state),
                 const SizedBox(height: 14),
                 if (state.dropoff == null)
-                  _DestinationPicker(saved: saved)
+                  _DestinationPicker(
+                    saved: saved,
+                    showBeitbridgeLandmarks:
+                        area?.code.toLowerCase() == 'beitbridge',
+                  )
                 else ...[
                   const SectionLabel('Choose your SLIDE'),
                   services.when(
@@ -267,7 +381,11 @@ class _BookingPanel extends ConsumerWidget {
                     ),
                     error: (e, _) => ErrorView(
                       message: AppFailure.from(e).message,
-                      onRetry: () => ref.invalidate(servicesProvider),
+                      onRetry: () {
+                        ref.invalidate(serviceCoverageProvider);
+                        ref.invalidate(servicesForAreaProvider);
+                        ref.read(riderHomeProvider.notifier).refreshQuotes();
+                      },
                     ),
                     data: (list) {
                       if (list.isEmpty) {
@@ -324,7 +442,8 @@ class _BookingPanel extends ConsumerWidget {
                                     ? () => ref
                                         .read(riderHomeProvider.notifier)
                                         .setPassengerCount(
-                                            state.passengerCount - 1)
+                                          state.passengerCount - 1,
+                                        )
                                     : null,
                                 icon: const Icon(Icons.remove_circle_outline),
                               ),
@@ -338,13 +457,14 @@ class _BookingPanel extends ConsumerWidget {
                                     ? () => ref
                                         .read(riderHomeProvider.notifier)
                                         .setPassengerCount(
-                                            state.passengerCount + 1)
+                                          state.passengerCount + 1,
+                                        )
                                     : null,
                                 icon: const Icon(Icons.add_circle_outline),
                               ),
                               const Spacer(),
                               Text(
-                                'Maximum ' + maxPassengers.toString(),
+                                'Maximum $maxPassengers',
                                 style: text.bodySmall,
                               ),
                             ],
@@ -356,6 +476,15 @@ class _BookingPanel extends ConsumerWidget {
                             ),
                           if (state.quoteError != null) ...[
                             InlineError(state.quoteError!),
+                            TextButton.icon(
+                              onPressed: state.quoting
+                                  ? null
+                                  : () => ref
+                                      .read(riderHomeProvider.notifier)
+                                      .refreshQuotes(),
+                              icon: const Icon(Icons.refresh),
+                              label: const Text('Refresh fares'),
+                            ),
                             const SizedBox(height: 12),
                           ],
                           for (final service in list)
@@ -377,7 +506,12 @@ class _BookingPanel extends ConsumerWidget {
                                 ? 'Waiting for fare…'
                                 : 'SLIDE · ${Money.format(state.selectedQuote!.totalFare, state.selectedQuote!.currencyCode)}',
                             icon: Icons.arrow_forward,
-                            onPressed: state.selectedQuote == null
+                            onPressed: state.selectedQuote == null ||
+                                    state.quoting ||
+                                    !list.any(
+                                      (service) =>
+                                          service.id == state.selectedServiceId,
+                                    )
                                 ? null
                                 : () => showBookingConfirmSheet(
                                       context,
@@ -496,9 +630,13 @@ class _LocationFields extends ConsumerWidget {
 }
 
 class _DestinationPicker extends ConsumerWidget {
-  const _DestinationPicker({required this.saved});
+  const _DestinationPicker({
+    required this.saved,
+    required this.showBeitbridgeLandmarks,
+  });
 
   final List<SavedPlace> saved;
+  final bool showBeitbridgeLandmarks;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -535,45 +673,47 @@ class _DestinationPicker extends ConsumerWidget {
                 ),
             ],
           ),
-        const SizedBox(height: 18),
-        const SectionLabel('Popular in Beitbridge'),
-        Column(
-          children: [
-            for (final landmark in beitbridgeLandmarks)
-              ListTile(
-                dense: true,
-                contentPadding: EdgeInsets.zero,
-                leading: Container(
-                  width: 34,
-                  height: 34,
-                  decoration: BoxDecoration(
-                    color: AppColors.surfaceRaised,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: AppColors.border),
+        if (showBeitbridgeLandmarks) ...[
+          const SizedBox(height: 18),
+          const SectionLabel('Popular in Beitbridge'),
+          Column(
+            children: [
+              for (final landmark in beitbridgeLandmarks)
+                ListTile(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  leading: Container(
+                    width: 34,
+                    height: 34,
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceRaised,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: Icon(
+                      landmark.kind == 'border'
+                          ? Icons.flag_outlined
+                          : Icons.place_outlined,
+                      size: 17,
+                      color: AppColors.textSecondary,
+                    ),
                   ),
-                  child: Icon(
-                    landmark.kind == 'border'
-                        ? Icons.flag_outlined
-                        : Icons.place_outlined,
-                    size: 17,
-                    color: AppColors.textSecondary,
+                  title: Text(landmark.label, style: text.titleMedium),
+                  trailing: const Icon(
+                    Icons.chevron_right,
+                    size: 18,
+                    color: AppColors.textMuted,
                   ),
+                  onTap: () => ref
+                      .read(riderHomeProvider.notifier)
+                      .setDropoff(landmark.point, label: landmark.label),
                 ),
-                title: Text(landmark.label, style: text.titleMedium),
-                trailing: const Icon(
-                  Icons.chevron_right,
-                  size: 18,
-                  color: AppColors.textMuted,
-                ),
-                onTap: () => ref
-                    .read(riderHomeProvider.notifier)
-                    .setDropoff(landmark.point, label: landmark.label),
-              ),
-          ],
-        ),
+            ],
+          ),
+        ],
         const SizedBox(height: 8),
         Text(
-          'Tip: tap anywhere on the map to drop a pin.',
+          'Tip: tap anywhere on the map to drop a destination pin.',
           style: text.bodySmall,
         ),
       ],

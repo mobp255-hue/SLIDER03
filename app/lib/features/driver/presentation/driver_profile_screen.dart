@@ -182,7 +182,6 @@ class DriverProfileScreen extends ConsumerWidget {
           variant: SlideButtonVariant.secondary,
           icon: Icons.logout,
           onPressed: () async {
-            ref.read(driverLocationPumpProvider).stop();
             await ref.read(authRepositoryProvider).signOut();
             ref.invalidate(sessionProvider);
             if (context.mounted) context.go('/welcome');

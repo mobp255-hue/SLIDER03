@@ -12,9 +12,12 @@ class AuthRepository {
   AuthRepository(
     this._client, {
     PushNotificationService? pushNotifications,
-  }) : _pushNotifications = pushNotifications;
+    void Function()? stopDriverLocation,
+  })  : _pushNotifications = pushNotifications,
+        _stopDriverLocation = stopDriverLocation;
 
   final PushNotificationService? _pushNotifications;
+  final void Function()? _stopDriverLocation;
 
   final SupabaseClient _client;
   static bool _googleSignInInitialized = false;
@@ -175,6 +178,15 @@ class AuthRepository {
 
   Future<void> signOut() async {
     try {
+      _stopDriverLocation?.call();
+      // Best effort: stop advertising this driver before revoking the session.
+      // Riders without a driver profile get a harmless missing-profile error.
+      try {
+        await _client.rpc<void>('set_driver_online',
+            params: {'p_online': false}).timeout(const Duration(seconds: 3));
+      } catch (_) {
+        // Never keep a user signed in just because a presence write failed.
+      }
       await _unregisterPushDevice();
       await _client.auth.signOut();
     } catch (e) {
@@ -245,6 +257,7 @@ class AuthRepository {
     try {
       await _unregisterPushDevice();
       await _client.rpc<void>('request_account_deletion');
+      _stopDriverLocation?.call();
       await _client.auth.signOut();
     } catch (e) {
       throw AppFailure.from(e);

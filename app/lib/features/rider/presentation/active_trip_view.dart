@@ -125,8 +125,10 @@ class _ActiveTripViewState extends ConsumerState<ActiveTripView> {
     ref.read(dismissedBookingProvider.notifier).update(
           (ids) => {...ids, booking.id},
         );
+    ref.read(riderHomeProvider.notifier).reset();
     ref.invalidate(activeBookingProvider);
     ref.invalidate(bookingHistoryProvider);
+    if (!widget.embedded && mounted) context.go('/rider');
   }
 
   Future<void> _call(String? phone) async {

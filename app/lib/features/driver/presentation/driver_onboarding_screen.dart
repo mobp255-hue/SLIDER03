@@ -28,7 +28,8 @@ class DriverGate extends ConsumerWidget {
     switch (status) {
       case DriverOnboardingStatus.loading:
         return const Scaffold(
-            body: LoadingView(message: 'Loading driver profile…'));
+          body: LoadingView(message: 'Loading driver profile…'),
+        );
       case DriverOnboardingStatus.approved:
         return const DriverShell();
       default:
@@ -61,6 +62,7 @@ class _DriverOnboardingScreenState
   final _seats = TextEditingController(text: '4');
   final _year = TextEditingController();
   bool _busy = false;
+  String? _areaId;
   String? _error;
   String? _uploadingType;
 
@@ -109,12 +111,14 @@ class _DriverOnboardingScreenState
       _error = null;
     });
     try {
-      final area = await ref.read(serviceAreaProvider.future);
-      if (area == null) {
-        throw const AppFailure('No active service area is configured.');
-      }
       final existing = ref.read(myDriverProvider).valueOrNull;
       if (existing == null) {
+        final areas = await ref.read(serviceAreasProvider.future);
+        final area = areas.firstWhereOrNull((area) => area.id == _areaId) ??
+            (areas.length == 1 ? areas.single : null);
+        if (area == null) {
+          throw const AppFailure('Choose an active service area to drive in.');
+        }
         await ref.read(driverRepositoryProvider).createProfile(
               fullName: _name.text,
               phone: _phone.text,
@@ -130,14 +134,14 @@ class _DriverOnboardingScreenState
       }
       ref.invalidate(myDriverProvider);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Driver profile saved')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Driver profile saved')));
       }
     } on AppFailure catch (e) {
-      setState(() => _error = e.message);
+      if (mounted) setState(() => _error = e.message);
     } catch (e) {
-      setState(() => _error = AppFailure.from(e).message);
+      if (mounted) setState(() => _error = AppFailure.from(e).message);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -166,7 +170,8 @@ class _DriverOnboardingScreenState
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-              content: Text('Vehicle saved. An admin must verify it.')),
+            content: Text('Vehicle saved. An admin must verify it.'),
+          ),
         );
       }
     } on AppFailure catch (e) {
@@ -217,11 +222,9 @@ class _DriverOnboardingScreenState
         type: type,
         file: file,
       );
-      await ref.read(driverRepositoryProvider).replaceDocument(
-            driverId: driver.id,
-            type: type,
-            storagePath: path,
-          );
+      await ref
+          .read(driverRepositoryProvider)
+          .replaceDocument(driverId: driver.id, type: type, storagePath: path);
       ref.invalidate(driverDocumentsProvider);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -240,6 +243,7 @@ class _DriverOnboardingScreenState
   @override
   Widget build(BuildContext context) {
     final driverAsync = ref.watch(myDriverProvider);
+    final areasAsync = ref.watch(serviceAreasProvider);
     final driver = driverAsync.valueOrNull;
     final vehicle = ref.watch(primaryVehicleProvider);
     final docs = ref.watch(driverDocumentsProvider).valueOrNull ?? const [];
@@ -304,11 +308,40 @@ class _DriverOnboardingScreenState
                     controller: _licence,
                     validator: (v) => Validators.required(v, 'Licence number'),
                   ),
+                  const SizedBox(height: 16),
+                  areasAsync.when(
+                    loading: () => const LinearProgressIndicator(),
+                    error: (error, _) => ErrorView(
+                      message: AppFailure.from(error).message,
+                      onRetry: () => ref.invalidate(serviceAreasProvider),
+                    ),
+                    data: (areas) => DropdownButtonFormField<String>(
+                      initialValue: areas.any((a) => a.id == _areaId)
+                          ? _areaId
+                          : (areas.length == 1 ? areas.single.id : null),
+                      isExpanded: true,
+                      decoration: const InputDecoration(
+                        labelText: 'Service area',
+                      ),
+                      items: [
+                        for (final area in areas)
+                          DropdownMenuItem(
+                            value: area.id,
+                            child: Text(area.name),
+                          ),
+                      ],
+                      onChanged: _busy
+                          ? null
+                          : (value) => setState(() => _areaId = value),
+                      validator: (value) =>
+                          value == null ? 'Select your operating area' : null,
+                    ),
+                  ),
                   const SizedBox(height: 20),
                   SlideButton(
                     label: 'Continue',
                     loading: _busy,
-                    onPressed: _createProfile,
+                    onPressed: areasAsync.hasValue ? _createProfile : null,
                   ),
                 ],
               ),

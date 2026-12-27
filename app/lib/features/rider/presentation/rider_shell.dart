@@ -55,7 +55,7 @@ class _RiderShellState extends ConsumerState<RiderShell> {
           ),
           NavigationDestination(
             icon: Badge(
-              isLabelVisible: active != null,
+              isLabelVisible: active?.booking.status.isActive == true,
               backgroundColor: AppColors.lime,
               child: const Icon(Icons.receipt_long_outlined),
             ),

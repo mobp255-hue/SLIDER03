@@ -9,27 +9,43 @@ import '../../../core/models/misc.dart';
 import '../../../core/utils/failures.dart';
 
 class RiderRepository {
-  RiderRepository(this._client);
+  RiderRepository(this._client, {required String? userId}) : _userId = userId;
 
   final SupabaseClient _client;
+  final String? _userId;
+
+  bool get isCurrentSession =>
+      _userId != null && _client.auth.currentUser?.id == _userId;
 
   String get _uid {
-    final user = _client.auth.currentUser;
-    if (user == null)
+    if (!isCurrentSession) {
       throw const AppFailure('Please sign in.', code: 'AUTH_REQUIRED');
-    return user.id;
+    }
+    return _userId!;
   }
 
-  Future<ServiceArea?> fetchActiveArea() async {
+  Future<List<ServiceArea>> fetchActiveAreas() async {
     try {
-      final row = await _client
+      final rows = await _client
           .from('service_areas')
           .select()
           .eq('is_active', true)
-          .order('created_at')
-          .limit(1)
-          .maybeSingle();
-      return row == null ? null : ServiceArea.fromJson(row);
+          .order('created_at');
+      return rows.map(ServiceArea.fromJson).toList();
+    } catch (e) {
+      throw AppFailure.from(e);
+    }
+  }
+
+  Future<ServiceCoverage> fetchCoverage() async {
+    try {
+      final areas = await fetchActiveAreas();
+      final zones = await _client
+          .from('service_zones')
+          .select('service_area_id, centre_lat, centre_lng, radius_km')
+          .eq('is_active', true)
+          .order('created_at');
+      return ServiceCoverage(areas, zones.map(ServiceZone.fromJson).toList());
     } catch (e) {
       throw AppFailure.from(e);
     }

@@ -193,7 +193,7 @@ jobs:
   android-release:
     name: Android release bundle (manual)
     if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/build/slide-platform')
-    needs: quality
+    needs: [quality, sql-tests]
     runs-on: ubuntu-latest
     environment: SECRETS08
     defaults:
@@ -295,7 +295,10 @@ jobs:
         run: |
           for attempt in 1 2 3; do
             set +e
+            # Both store artifacts from this workflow use the same monotonically
+            # increasing versionCode; retries of the same run keep the code.
             flutter build apk --release \
+              --build-number="$GITHUB_RUN_NUMBER" \
               --dart-define=APP_ENV=production \
               --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} \
               --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }} \
@@ -328,12 +331,25 @@ jobs:
       - name: Build Play Store app bundle
         run: |
           flutter build appbundle --release \
+            --build-number="$GITHUB_RUN_NUMBER" \
             --dart-define=APP_ENV=production \
             --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} \
             --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }} \
             --dart-define=GOOGLE_WEB_CLIENT_ID=${{ vars.GOOGLE_WEB_CLIENT_ID }} \
             --dart-define=GOOGLE_MAPS_API_KEY=${{ secrets.GOOGLE_MAPS_API_KEY }} \
             --dart-define=MAP_PROVIDER=${{ vars.MAP_PROVIDER || 'osm' }}
+      - name: Validate Play Store bundle, version and 16 KB alignment
+        run: |
+          BUNDLE="$PWD/build/app/outputs/bundle/release/app-release.aab"
+          BUNDLETOOL="$RUNNER_TEMP/bundletool-all-1.18.3.jar"
+          curl --fail --location --retry 3 \
+            https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar \
+            --output "$BUNDLETOOL"
+          echo "a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29  $BUNDLETOOL" | sha256sum --check
+          jarsigner -verify "$BUNDLE"
+          python3 ../scripts/check_android_bundle.py \
+            --bundle "$BUNDLE" --bundletool "$BUNDLETOOL" \
+            --expected-version-code "$GITHUB_RUN_NUMBER"
       - name: Upload AAB
         uses: actions/upload-artifact@v4
         with:

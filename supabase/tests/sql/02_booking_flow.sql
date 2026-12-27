@@ -119,6 +119,24 @@ select tests.assert_true(
   (select count(*) from public.driver_latest_locations where driver_id = :'d1') = 1,
   'driver location is recorded');
 
+-- A client may not write a location directly or keep publishing after going
+-- offline. Re-enable presence before continuing the original ride flow.
+select tests.assert_raises(
+  format('insert into public.driver_locations (driver_id, lat, lng) values (%L, -22.2160, 29.9990)', :'d1'),
+  '42501',
+  'driver location writes cannot bypass the presence RPC');
+
+select public.set_driver_online(false);
+select tests.assert_raises(
+  'select public.update_driver_location(-22.2160, 29.9990, 0, 0, 5)',
+  '42501',
+  'an offline driver cannot publish a GPS fix');
+select public.set_driver_online(true);
+select public.update_driver_location(-22.2160, 29.9990, 0, 0, 5);
+select tests.assert_true(
+  (select count(*) from public.driver_latest_locations where driver_id = :'d1') = 1,
+  'approved driver can resume GPS after returning online');
+
 -- ---------------------------------------------------------------------------
 -- Rider quotes a fare
 -- ---------------------------------------------------------------------------

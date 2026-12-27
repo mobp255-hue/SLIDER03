@@ -9,7 +9,7 @@ void main() {
       );
 
       expect(failure.code, 'PICKUP_OUTSIDE_SERVICE_COVERAGE');
-      expect(failure.message, contains('Beitbridge'));
+      expect(failure.message, contains('active service coverage'));
     });
 
     test('explains when drop-off is outside the active service area', () {
@@ -27,6 +27,11 @@ void main() {
 
       expect(expired.message, contains('request a new fare'));
       expect(limited.message, contains('wait a few minutes'));
+    });
+
+    test('preserves a previously mapped actionable failure', () {
+      const failure = AppFailure('Allow precise GPS.', code: 'GPS_REQUIRED');
+      expect(AppFailure.from(failure), same(failure));
     });
 
     test('keeps unknown failures distinguishable', () {

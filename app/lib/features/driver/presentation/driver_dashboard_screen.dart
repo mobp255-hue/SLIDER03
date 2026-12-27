@@ -18,6 +18,7 @@ import '../../../core/widgets/slide_card.dart';
 import '../../../core/widgets/slide_map.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../../auth/state/auth_state.dart';
+import '../../rider/state/rider_home_controller.dart';
 import '../data/driver_repository.dart';
 import '../state/driver_state.dart';
 
@@ -44,47 +45,56 @@ class _DriverDashboardScreenState extends ConsumerState<DriverDashboardScreen> {
   }
 
   Future<void> _resumeOnlineDriver() async {
+    if (!mounted) return;
     try {
       final driver = await ref.read(myDriverProvider.future);
-      if (!mounted || driver?.isOnline != true) return;
-      await _resumeLocationPump();
+      if (!mounted || driver?.isOnline != true || _toggling) return;
+      setState(() => _toggling = true);
+      final repository = ref.read(driverRepositoryProvider);
+      final pump = ref.read(driverLocationPumpProvider);
+      final locationService = ref.read(locationServiceProvider);
+      try {
+        final allowed = await locationService.ensureDriverTrackingPermission();
+        if (!mounted || !repository.isCurrentSession) return;
+        if (!allowed) {
+          throw const AppFailure('Allow precise location before going online.');
+        }
+        final fix = await locationService.current(highAccuracy: true);
+        if (!mounted || !repository.isCurrentSession) return;
+        if (fix.isApproximate) {
+          throw const AppFailure('Precise GPS is unavailable. Try again.');
+        }
+        await repository.updateLocation(fix.point);
+        if (mounted && repository.isCurrentSession) pump.start();
+      } catch (e) {
+        // An online driver without a valid location must not keep tracking.
+        pump.stop();
+        try {
+          if (repository.isCurrentSession) await repository.setOnline(false);
+        } catch (_) {
+          // The server's existing GPS freshness window prevents stale dispatch.
+        }
+        if (mounted && repository.isCurrentSession) {
+          ref.invalidate(myDriverProvider);
+          setState(() => _error = AppFailure.from(e).message);
+        }
+      } finally {
+        if (mounted) setState(() => _toggling = false);
+      }
     } catch (_) {
-      // The dashboard's provider error state remains visible; do not crash startup.
-    }
-  }
-
-  Future<void> _resumeLocationPump() async {
-    final locationService = ref.read(locationServiceProvider);
-    final repository = ref.read(driverRepositoryProvider);
-    if (!await locationService.ensureDriverTrackingPermission()) {
-      await repository.setOnline(false);
-      ref.invalidate(myDriverProvider);
-      return;
-    }
-    final fix = await locationService.current(highAccuracy: true);
-    if (fix.isApproximate) {
-      await repository.setOnline(false);
-      ref.invalidate(myDriverProvider);
-      return;
-    }
-    try {
-      await repository.updateLocation(fix.point);
-      ref.read(driverLocationPumpProvider).start();
-    } catch (_) {
-      // Do not advertise a driver whose location cannot be refreshed.
-      await repository.setOnline(false);
-      ref.invalidate(myDriverProvider);
+      // The dashboard's provider error state remains visible.
     }
   }
 
   Future<void> _toggleOnline(bool online) async {
+    if (_toggling || !mounted) return;
     setState(() {
       _toggling = true;
       _error = null;
     });
+    final repository = ref.read(driverRepositoryProvider);
+    final pump = ref.read(driverLocationPumpProvider);
     try {
-      final repository = ref.read(driverRepositoryProvider);
-      final pump = ref.read(driverLocationPumpProvider);
       if (online) {
         final locationService = ref.read(locationServiceProvider);
         if (!await locationService.ensureDriverTrackingPermission()) {
@@ -93,7 +103,9 @@ class _DriverDashboardScreenState extends ConsumerState<DriverDashboardScreen> {
             code: 'LOCATION_PERMISSION_REQUIRED',
           );
         }
+        if (!mounted || !repository.isCurrentSession) return;
         final fix = await locationService.current(highAccuracy: true);
+        if (!mounted || !repository.isCurrentSession) return;
         if (fix.isApproximate) {
           throw const AppFailure(
             'Precise GPS is unavailable. Turn on device location and try again.',
@@ -103,21 +115,25 @@ class _DriverDashboardScreenState extends ConsumerState<DriverDashboardScreen> {
         await repository.setOnline(true);
         try {
           await repository.updateLocation(fix.point);
+          if (mounted && repository.isCurrentSession) pump.start();
         } catch (_) {
-          await repository.setOnline(false);
+          if (repository.isCurrentSession) await repository.setOnline(false);
           rethrow;
         }
-        pump.start();
       } else {
-        await repository.setOnline(false);
+        // Respect the local privacy choice even if the remote write fails.
         pump.stop();
+        await repository.setOnline(false);
       }
+      if (!mounted || !repository.isCurrentSession) return;
       ref.invalidate(myDriverProvider);
       ref.invalidate(driverOffersProvider);
-    } on AppFailure catch (e) {
-      setState(() => _error = e.message);
     } catch (e) {
-      setState(() => _error = AppFailure.from(e).message);
+      if (mounted) {
+        setState(() => _error = online
+            ? AppFailure.from(e).message
+            : 'Location sharing stopped. Could not confirm offline status on the server. Reconnect and try again.');
+      }
     } finally {
       if (mounted) setState(() => _toggling = false);
     }
@@ -132,7 +148,16 @@ class _DriverDashboardScreenState extends ConsumerState<DriverDashboardScreen> {
     final summary = ref.watch(driverEarningsSummaryProvider);
     final session = ref.watch(sessionProvider).valueOrNull;
     final text = Theme.of(context).textTheme;
-    final location = ref.watch(currentLocationProvider).valueOrNull;
+    final location = driver?.isOnline == true
+        ? ref.watch(currentLocationProvider).valueOrNull
+        : null;
+    final areas = ref.watch(serviceAreasProvider).valueOrNull ?? const [];
+    LatLng centre = const LatLng(-22.2167, 30);
+    for (final area in areas) {
+      if (area.id == driver?.serviceAreaId) {
+        centre = LatLng(area.centreLat, area.centreLng);
+      }
+    }
 
     return RefreshIndicator(
       color: AppColors.lime,
@@ -252,7 +277,8 @@ class _DriverDashboardScreenState extends ConsumerState<DriverDashboardScreen> {
                 return Column(
                   children: [
                     for (final offer in list)
-                      _OfferCard(
+                      DriverOfferCard(
+                        key: ValueKey(offer.detail.booking.id),
                         offer: offer,
                         onAccept: () => _accept(offer.detail.booking.id),
                         onDecline: () => _decline(offer.detail.booking.id),
@@ -288,15 +314,13 @@ class _DriverDashboardScreenState extends ConsumerState<DriverDashboardScreen> {
           const SizedBox(height: 20),
           const SectionLabel('Your area'),
           SlideMap(
-            centre: location?.point ??
-                LatLng(
-                  (driver?.isOnline ?? false) ? -22.2167 : -22.2167,
-                  30.0000,
-                ),
+            centre: location != null && !location.isApproximate
+                ? location.point
+                : centre,
             zoom: 13.5,
             height: 170,
             markers: [
-              if (location != null)
+              if (location != null && !location.isApproximate)
                 MapMarkerSpec(
                   point: location.point,
                   child: const DriverPin(),
@@ -307,7 +331,9 @@ class _DriverDashboardScreenState extends ConsumerState<DriverDashboardScreen> {
           ),
           const SizedBox(height: 10),
           Text(
-            'Your position is shared with riders only while you are online on an active trip.',
+            driver?.isOnline == true
+                ? 'SLIDE uses your location while online for nearby ride matching and trip tracking. Go offline to stop sharing.'
+                : 'You are offline. SLIDE does not publish your GPS location.',
             style: text.bodySmall,
           ),
         ],
@@ -437,8 +463,9 @@ class _Metric extends StatelessWidget {
   }
 }
 
-class _OfferCard extends StatefulWidget {
-  const _OfferCard({
+class DriverOfferCard extends StatefulWidget {
+  const DriverOfferCard({
+    super.key,
     required this.offer,
     required this.onAccept,
     required this.onDecline,
@@ -449,10 +476,10 @@ class _OfferCard extends StatefulWidget {
   final Future<void> Function() onDecline;
 
   @override
-  State<_OfferCard> createState() => _OfferCardState();
+  State<DriverOfferCard> createState() => _OfferCardState();
 }
 
-class _OfferCardState extends State<_OfferCard> {
+class _OfferCardState extends State<DriverOfferCard> {
   Timer? _timer;
   late Duration _remaining;
   bool _busy = false;
@@ -471,6 +498,16 @@ class _OfferCardState extends State<_OfferCard> {
   void dispose() {
     _timer?.cancel();
     super.dispose();
+  }
+
+  Future<void> _respond(Future<void> Function() response) async {
+    if (_busy || _remaining == Duration.zero) return;
+    setState(() => _busy = true);
+    try {
+      await response();
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   @override
@@ -525,8 +562,9 @@ class _OfferCardState extends State<_OfferCard> {
           ),
           const SizedBox(height: 4),
           Text(
-            '${Fmt.distanceKm(widget.offer.distanceKm ?? booking.distanceKm)} trip · '
-            '${booking.passengerCount} passenger${booking.passengerCount == 1 ? '' : 's'}',
+            '${Fmt.distanceKm(booking.distanceKm)} trip · '
+            '${booking.passengerCount} passenger${booking.passengerCount == 1 ? '' : 's'}'
+            '${widget.offer.distanceKm == null ? '' : ' · ${Fmt.distanceKm(widget.offer.distanceKm!)} to pickup'}',
             style: text.bodySmall,
           ),
           if (booking.luggageRequired) ...[
@@ -537,20 +575,14 @@ class _OfferCardState extends State<_OfferCard> {
             ),
           ],
           const SizedBox(height: 12),
-          const SizedBox(height: 12),
           Row(
             children: [
               Expanded(
                 child: SlideButton(
                   label: 'Accept',
                   loading: _busy,
-                  onPressed: expired
-                      ? null
-                      : () async {
-                          setState(() => _busy = true);
-                          await widget.onAccept();
-                          if (mounted) setState(() => _busy = false);
-                        },
+                  onPressed:
+                      expired || _busy ? null : () => _respond(widget.onAccept),
                 ),
               ),
               const SizedBox(width: 10),
@@ -558,11 +590,9 @@ class _OfferCardState extends State<_OfferCard> {
                 child: SlideButton(
                   label: 'Decline',
                   variant: SlideButtonVariant.secondary,
-                  onPressed: expired
+                  onPressed: expired || _busy
                       ? null
-                      : () async {
-                          await widget.onDecline();
-                        },
+                      : () => _respond(widget.onDecline),
                 ),
               ),
             ],

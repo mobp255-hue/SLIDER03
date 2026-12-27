@@ -36,6 +36,25 @@ class DriverEarningsScreen extends ConsumerWidget {
             style: text.bodySmall,
           ),
           const SizedBox(height: 18),
+          // Both supported currencies stay visible as separate totals. Never
+          // add USD and ZAR or silently convert completed trip earnings.
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final currency in const ['USD', 'ZAR'])
+                ChoiceChip(
+                  label: Text(currency),
+                  selected: summary.currencyCode == currency,
+                  onSelected: (selected) {
+                    if (selected) {
+                      ref.read(driverEarningsCurrencyProvider.notifier).state =
+                          currency;
+                    }
+                  },
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
           SlideCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -57,8 +76,10 @@ class DriverEarningsScreen extends ConsumerWidget {
                     Expanded(
                       child: _Figure(
                         label: 'Today',
-                        value:
-                            Money.format(summary.today, summary.currencyCode),
+                        value: Money.format(
+                          summary.today,
+                          summary.currencyCode,
+                        ),
                       ),
                     ),
                     Expanded(
@@ -70,8 +91,10 @@ class DriverEarningsScreen extends ConsumerWidget {
                     Expanded(
                       child: _Figure(
                         label: 'This month',
-                        value:
-                            Money.format(summary.month, summary.currencyCode),
+                        value: Money.format(
+                          summary.month,
+                          summary.currencyCode,
+                        ),
                       ),
                     ),
                   ],
@@ -190,8 +213,11 @@ class _EarningTile extends StatelessWidget {
               color: AppColors.lime.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(11),
             ),
-            child:
-                const Icon(Icons.south_west, size: 18, color: AppColors.lime),
+            child: const Icon(
+              Icons.south_west,
+              size: 18,
+              color: AppColors.lime,
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -201,13 +227,17 @@ class _EarningTile extends StatelessWidget {
                 Text(
                   Money.format(earning.netAmount, earning.currencyCode),
                   style: const TextStyle(
-                      fontSize: 16, fontWeight: FontWeight.w800),
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   '${Fmt.dateTime(earning.earnedAt)} · ${earning.payoutStatus}',
-                  style:
-                      const TextStyle(fontSize: 11, color: AppColors.textMuted),
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: AppColors.textMuted,
+                  ),
                 ),
               ],
             ),
@@ -218,7 +248,9 @@ class _EarningTile extends StatelessWidget {
               Text(
                 'Gross ${Money.format(earning.grossAmount, earning.currencyCode)}',
                 style: const TextStyle(
-                    fontSize: 11, color: AppColors.textSecondary),
+                  fontSize: 11,
+                  color: AppColors.textSecondary,
+                ),
               ),
               const SizedBox(height: 2),
               Text(

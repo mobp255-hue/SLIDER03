@@ -1,3 +1,7 @@
+import 'dart:math' as math;
+
+import 'package:latlong2/latlong.dart';
+
 import 'enums.dart';
 
 class ServiceArea {
@@ -37,6 +41,66 @@ class ServiceArea {
         isActive: (json['is_active'] as bool?) ?? false,
         launchDate: DateTime.tryParse((json['launch_date'] as String?) ?? ''),
       );
+}
+
+/// An enabled circular coverage zone. Matching here is only a presentation
+/// aid; the booking RPC still validates both endpoints and prices each fare.
+class ServiceZone {
+  const ServiceZone({
+    required this.areaId,
+    required this.centre,
+    required this.radiusKm,
+  });
+
+  final String areaId;
+  final LatLng centre;
+  final double radiusKm;
+
+  factory ServiceZone.fromJson(Map<String, dynamic> json) => ServiceZone(
+        areaId: json['service_area_id'] as String,
+        centre: LatLng(
+          (json['centre_lat'] as num).toDouble(),
+          (json['centre_lng'] as num).toDouble(),
+        ),
+        radiusKm: (json['radius_km'] as num).toDouble(),
+      );
+
+  double distanceKm(LatLng point) {
+    double radians(double degrees) => degrees * math.pi / 180;
+    final dLat = radians(centre.latitude - point.latitude);
+    final dLng = radians(centre.longitude - point.longitude);
+    final h = math.pow(math.sin(dLat / 2), 2) +
+        math.cos(radians(point.latitude)) *
+            math.cos(radians(centre.latitude)) *
+            math.pow(math.sin(dLng / 2), 2);
+    // Same spherical radius as is_service_area_point_covered on the server.
+    return 6371 * 2 * math.asin(math.min(1.0, math.sqrt(h)));
+  }
+}
+
+class ServiceCoverage {
+  const ServiceCoverage(this.areas, this.zones);
+
+  final List<ServiceArea> areas;
+  final List<ServiceZone> zones;
+
+  /// Pick the closest matching zone, not the oldest configured city. No area
+  /// is returned outside enabled coverage or when its parent is inactive.
+  ServiceArea? areaFor(LatLng point) {
+    ServiceArea? closest;
+    var bestDistance = double.infinity;
+    for (final area in areas) {
+      if (!area.isActive) continue;
+      for (final zone in zones.where((zone) => zone.areaId == area.id)) {
+        final distance = zone.distanceKm(point);
+        if (distance <= zone.radiusKm && distance < bestDistance) {
+          bestDistance = distance;
+          closest = area;
+        }
+      }
+    }
+    return closest;
+  }
 }
 
 class SlideService {

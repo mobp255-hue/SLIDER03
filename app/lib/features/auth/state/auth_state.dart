@@ -5,11 +5,13 @@ import '../../../core/services/notification_service.dart';
 import '../../../core/models/profile.dart';
 import '../../../core/supabase/supabase_providers.dart';
 import '../data/auth_repository.dart';
+import '../../driver/state/driver_state.dart';
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
   return AuthRepository(
     ref.watch(supabaseProvider),
     pushNotifications: ref.watch(pushNotificationProvider),
+    stopDriverLocation: () => ref.read(driverLocationPumpProvider).stop(),
   );
 });
 

@@ -34,6 +34,7 @@ grant all on all tables in schema public to authenticated, service_role;
 grant all on all sequences in schema public to authenticated, service_role;
 -- Preserve the explicit deny on the private rate-limit counter table.
 revoke all on public.api_rate_limit_events from public, anon, authenticated;
+revoke insert on public.driver_locations from public, anon, authenticated;
 alter default privileges in schema public grant all on tables to authenticated, service_role;
 alter default privileges in schema public grant all on sequences to authenticated, service_role;
 grant usage on schema tests to anon, authenticated, service_role;
