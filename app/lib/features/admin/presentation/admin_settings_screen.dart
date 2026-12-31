@@ -8,6 +8,7 @@ import '../../../core/widgets/feedback.dart';
 import '../../../core/widgets/slide_button.dart';
 import '../../../core/widgets/slide_card.dart';
 import '../state/admin_state.dart';
+import 'coverage_form.dart';
 
 class AdminSettingsScreen extends ConsumerStatefulWidget {
   const AdminSettingsScreen({super.key});
@@ -123,6 +124,8 @@ class _AdminSettingsScreenState extends ConsumerState<AdminSettingsScreen> {
               ),
               const SizedBox(height: 12),
             ],
+            const CoverageForm(),
+            const SizedBox(height: 16),
             const SectionLabel('Dispatch'),
             SlideCard(
               child: Column(
