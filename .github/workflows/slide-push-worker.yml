@@ -22,7 +22,7 @@ jobs:
           ref: build/slide-platform
 
       - name: Authenticate to Google without a service-account key
-        uses: google-github-actions/auth@v2
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
         with:
           workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
