@@ -52,7 +52,8 @@ flutter_launcher_icons:
   android: true
   ios: true
   image_path: assets/branding/slider_icon.png
-  adaptive_icon_background: "#050708"
+  adaptive_icon_background: "#000000"
+  adaptive_icon_foreground_inset: 21
   adaptive_icon_foreground: assets/branding/slider_icon.png
 
 flutter:
