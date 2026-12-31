@@ -57,38 +57,39 @@ class _SRoadPainter extends CustomPainter {
     final h = size.height;
 
     final road = Path()
-      ..moveTo(w * 0.76, h * 0.16)
-      ..cubicTo(w * 0.60, h * 0.05, w * 0.27, h * 0.08, w * 0.24, h * 0.30)
-      ..cubicTo(w * 0.22, h * 0.45, w * 0.40, h * 0.51, w * 0.53, h * 0.57)
-      ..cubicTo(w * 0.69, h * 0.64, w * 0.79, h * 0.71, w * 0.76, h * 0.82)
-      ..cubicTo(w * 0.72, h * 0.96, w * 0.38, h * 0.97, w * 0.24, h * 0.86);
-
+      ..moveTo(w * .76, h * .22)
+      ..lineTo(w * .47, h * .22)
+      ..cubicTo(w * .18, h * .22, w * .10, h * .46, w * .43, h * .49)
+      ..lineTo(w * .55, h * .51)
+      ..cubicTo(w * .92, h * .55, w * .82, h * .80, w * .50, h * .80)
+      ..lineTo(w * .10, h * .80);
     final stroke = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
+      ..strokeCap = StrokeCap.butt
       ..strokeJoin = StrokeJoin.round
-      ..strokeWidth = w * 0.17
-      ..shader = LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [color, color.withValues(alpha: 0.72)],
-      ).createShader(Rect.fromLTWH(0, 0, w, h));
-
+      ..strokeWidth = w * .164
+      ..color = color;
     canvas.drawPath(road, stroke);
+    final arrow = Path()
+      ..moveTo(w * .72, h * .05)
+      ..lineTo(w * .94, h * .22)
+      ..lineTo(w * .68, h * .39)
+      ..close();
+    canvas.drawPath(arrow, Paint()..color = color);
 
     // Dashed centre line.
     final dashed = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
+      ..strokeCap = StrokeCap.butt
       ..strokeWidth = math.max(1, w * 0.022)
-      ..color = AppColors.white.withValues(alpha: 0.9);
+      ..color = AppColors.black;
 
     for (final metric in road.computeMetrics()) {
-      var distance = 0.0;
+      var distance = w * .04;
       while (distance < metric.length) {
-        final end = math.min(distance + metric.length * 0.055, metric.length);
+        final end = math.min(distance + w * .069, metric.length);
         canvas.drawPath(metric.extractPath(distance, end), dashed);
-        distance += metric.length * 0.105;
+        distance += w * .115;
       }
     }
   }
