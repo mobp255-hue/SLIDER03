@@ -128,11 +128,11 @@ class _BookingConfirmSheetState extends ConsumerState<_BookingConfirmSheet> {
           code: 'INVALID_LUGGAGE_DETAILS',
         );
       }
-      await ref.read(riderRepositoryProvider).createBooking(
+      final booking = await ref.read(riderRepositoryProvider).createBooking(
             quoteId: widget.quote.id,
             paymentMethod: PaymentMethod.cash,
             passengerCount: _passengers,
-            driverChoice: true,
+            driverChoice: false,
             luggageRequired: _hasLuggage,
             luggagePieces: pieces ?? 0,
             luggageWeightKg: weight,
@@ -142,7 +142,10 @@ class _BookingConfirmSheetState extends ConsumerState<_BookingConfirmSheet> {
       if (!mounted) return;
       Navigator.of(context).pop();
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('SLIDE requested. Choose your driver…')),
+        SnackBar(
+            content: Text(booking.status == BookingStatus.noDrivers
+                ? 'No eligible drivers nearby. Please try again soon.'
+                : 'Ride requested. Finding an available driver…')),
       );
     } on AppFailure catch (e) {
       setState(() => _error = e.message);
@@ -318,7 +321,7 @@ class _BookingConfirmSheetState extends ConsumerState<_BookingConfirmSheet> {
               ),
             const SizedBox(height: 12),
             SlideButton(
-              label: 'Confirm SLIDE',
+              label: 'Confirm & find a driver',
               loading: _busy,
               onPressed: _remaining > Duration.zero ? _confirm : null,
             ),

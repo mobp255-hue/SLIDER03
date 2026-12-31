@@ -127,7 +127,7 @@ class _RiderHomeScreenState extends ConsumerState<RiderHomeScreen> {
                                 const SizedBox(width: 8),
                                 Expanded(
                                   child: Text(
-                                    'BEITBRIDGE · ${state.pickupLabel.toUpperCase()}',
+                                    '${ref.watch(serviceAreaProvider).valueOrNull?.name.toUpperCase() ?? 'SLIDE'} · ${state.pickupLabel.toUpperCase()}',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
@@ -536,41 +536,44 @@ class _DestinationPicker extends ConsumerWidget {
             ],
           ),
         const SizedBox(height: 18),
-        const SectionLabel('Popular in Beitbridge'),
-        Column(
-          children: [
-            for (final landmark in beitbridgeLandmarks)
-              ListTile(
-                dense: true,
-                contentPadding: EdgeInsets.zero,
-                leading: Container(
-                  width: 34,
-                  height: 34,
-                  decoration: BoxDecoration(
-                    color: AppColors.surfaceRaised,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: AppColors.border),
+        if (ref.watch(serviceAreaProvider).valueOrNull?.code ==
+            'beitbridge') ...[
+          const SectionLabel('Popular in Beitbridge'),
+          Column(
+            children: [
+              for (final landmark in beitbridgeLandmarks)
+                ListTile(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  leading: Container(
+                    width: 34,
+                    height: 34,
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceRaised,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: Icon(
+                      landmark.kind == 'border'
+                          ? Icons.flag_outlined
+                          : Icons.place_outlined,
+                      size: 17,
+                      color: AppColors.textSecondary,
+                    ),
                   ),
-                  child: Icon(
-                    landmark.kind == 'border'
-                        ? Icons.flag_outlined
-                        : Icons.place_outlined,
-                    size: 17,
-                    color: AppColors.textSecondary,
+                  title: Text(landmark.label, style: text.titleMedium),
+                  trailing: const Icon(
+                    Icons.chevron_right,
+                    size: 18,
+                    color: AppColors.textMuted,
                   ),
+                  onTap: () => ref
+                      .read(riderHomeProvider.notifier)
+                      .setDropoff(landmark.point, label: landmark.label),
                 ),
-                title: Text(landmark.label, style: text.titleMedium),
-                trailing: const Icon(
-                  Icons.chevron_right,
-                  size: 18,
-                  color: AppColors.textMuted,
-                ),
-                onTap: () => ref
-                    .read(riderHomeProvider.notifier)
-                    .setDropoff(landmark.point, label: landmark.label),
-              ),
-          ],
-        ),
+            ],
+          ),
+        ],
         const SizedBox(height: 8),
         Text(
           'Tip: tap anywhere on the map to drop a pin.',
