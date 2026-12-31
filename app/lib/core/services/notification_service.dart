@@ -11,6 +11,63 @@ import '../../firebase_options.dart';
 import '../config/app_config.dart';
 import '../supabase/supabase_providers.dart';
 
+const _offers = AndroidNotificationChannel(
+  'slide_driver_offers',
+  'SLIDE driver offers',
+  description: 'Time-sensitive ride requests',
+  importance: Importance.max,
+  playSound: true,
+  enableVibration: true,
+);
+
+class OfferAlertGate {
+  final Map<String, DateTime> _seen = {};
+  bool allow(String id, DateTime deadline, DateTime now) {
+    _seen.removeWhere((_, expiry) => !expiry.isAfter(now));
+    if (id.isEmpty || !deadline.isAfter(now) || _seen.containsKey(id)) {
+      return false;
+    }
+    _seen[id] = deadline;
+    return true;
+  }
+}
+
+final _gate = OfferAlertGate();
+
+Future<void> alertDriver(String id, DateTime deadline) async {
+  if (kIsWeb ||
+      ![TargetPlatform.android, TargetPlatform.iOS]
+          .contains(defaultTargetPlatform)) {
+    return;
+  }
+  final now = DateTime.now();
+  if (!_gate.allow(id, deadline, now)) return;
+  try {
+    await FirebasePushNotificationService._initialiseLocalNotifications();
+    final lifetime = deadline.difference(DateTime.now()).inMilliseconds;
+    if (lifetime <= 0) return;
+    await _localNotifications.show(
+        id: id.hashCode,
+        title: 'New ride request',
+        body: 'Open SLIDE to review the pickup and fare.',
+        notificationDetails: NotificationDetails(
+            android: AndroidNotificationDetails(
+                'slide_driver_offers', 'SLIDE driver offers',
+                importance: Importance.max,
+                priority: Priority.high,
+                playSound: true,
+                enableVibration: true,
+                icon: 'ic_stat_slide',
+                tag: id,
+                timeoutAfter: lifetime),
+            iOS: const DarwinNotificationDetails(
+                presentSound: true, presentAlert: true)),
+        payload: 'driver_offer');
+  } catch (_) {
+    debugPrint('Driver alerts unavailable. Check notification permission.');
+  }
+}
+
 const _channel = AndroidNotificationChannel(
   'slide_ride_updates',
   'SLIDE ride updates',
@@ -21,8 +78,8 @@ const _channel = AndroidNotificationChannel(
 final FlutterLocalNotificationsPlugin _localNotifications =
     FlutterLocalNotificationsPlugin();
 
-final StreamController<void> _notificationTapController =
-    StreamController<void>.broadcast();
+final StreamController<String> _notificationTapController =
+    StreamController<String>.broadcast();
 
 bool _localNotificationsInitialised = false;
 
@@ -73,8 +130,10 @@ class FirebasePushNotificationService implements PushNotificationService {
     _foregroundSubscription =
         FirebaseMessaging.onMessage.listen(_showForegroundNotification);
 
-    _openedSubscription = FirebaseMessaging.onMessageOpenedApp.listen((_) {
-      _notificationTapController.add(null);
+    _openedSubscription =
+        FirebaseMessaging.onMessageOpenedApp.listen((message) {
+      _notificationTapController
+          .add(notificationRoute(message.data['notification_type']));
     });
   }
 
@@ -97,20 +156,20 @@ class FirebasePushNotificationService implements PushNotificationService {
     return null;
   }
 
-  Future<void> _initialiseLocalNotifications() async {
+  static Future<void> _initialiseLocalNotifications() async {
     if (_localNotificationsInitialised) return;
 
     await _localNotifications.initialize(
       settings: const InitializationSettings(
-        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        android: AndroidInitializationSettings('ic_stat_slide'),
         iOS: DarwinInitializationSettings(
           requestAlertPermission: false,
           requestBadgePermission: false,
           requestSoundPermission: false,
         ),
       ),
-      onDidReceiveNotificationResponse: (_) {
-        _notificationTapController.add(null);
+      onDidReceiveNotificationResponse: (response) {
+        _notificationTapController.add(notificationRoute(response.payload));
       },
     );
 
@@ -119,10 +178,23 @@ class FirebasePushNotificationService implements PushNotificationService {
             AndroidFlutterLocalNotificationsPlugin>()
         ?.createNotificationChannel(_channel);
 
+    await _localNotifications
+        .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin>()
+        ?.createNotificationChannel(_offers);
     _localNotificationsInitialised = true;
   }
 
   Future<void> _showForegroundNotification(RemoteMessage message) async {
+    if (message.data['notification_type'] == 'driver_offer') {
+      final id = message.data['assignment_id'];
+      final deadline =
+          DateTime.tryParse(message.data['expires_at']?.toString() ?? '');
+      if (id is String && deadline != null) {
+        await alertDriver(id, deadline);
+        return;
+      }
+    }
     final notification = message.notification;
     if (notification == null) return;
 
@@ -139,7 +211,7 @@ class FirebasePushNotificationService implements PushNotificationService {
           channelDescription: 'Booking, driver and trip updates.',
           importance: Importance.high,
           priority: Priority.high,
-          icon: '@mipmap/ic_launcher',
+          icon: 'ic_stat_slide',
         ),
       ),
       payload: 'notifications',
@@ -189,7 +261,8 @@ class FirebasePushNotificationService implements PushNotificationService {
     final initialMessage = await FirebaseMessaging.instance.getInitialMessage();
 
     if (initialMessage != null) {
-      _notificationTapController.add(null);
+      _notificationTapController
+          .add(notificationRoute(initialMessage.data['notification_type']));
     }
 
     return token;
@@ -263,6 +336,10 @@ final pushNotificationLifecycleProvider = Provider<void>((ref) {
   ref.onDispose(subscription.cancel);
 });
 
-final notificationTapEventsProvider = StreamProvider<void>((ref) {
+// Only fixed internal routes can be opened by a push payload.
+String notificationRoute(Object? type) =>
+    type == 'driver_offer' ? '/driver' : '/notifications';
+
+final notificationTapEventsProvider = StreamProvider<String>((ref) {
   return _notificationTapController.stream;
 });
