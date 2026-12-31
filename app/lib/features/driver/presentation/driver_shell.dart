@@ -1,10 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/services/notification_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/failures.dart';
 import '../../../core/widgets/feedback.dart';
 import '../../../core/widgets/offline_banner.dart';
+import '../data/driver_repository.dart';
 import '../state/driver_state.dart';
 import 'driver_dashboard_screen.dart';
 import 'driver_earnings_screen.dart';
@@ -24,6 +28,22 @@ class _DriverShellState extends ConsumerState<DriverShell> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(notificationTapEventsProvider, (_, next) {
+      if (next.valueOrNull == '/driver') {
+        setState(() => _index = 0);
+        ref.invalidate(driverOffersProvider);
+      }
+    });
+    ref.listen<AsyncValue<List<DriverOffer>>>(driverOffersProvider, (_, next) {
+      if (WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
+        return;
+      }
+      for (final offer in next.valueOrNull ?? const <DriverOffer>[]) {
+        if (offer.assignmentId != null && offer.expiresAt != null) {
+          unawaited(alertDriver(offer.assignmentId!, offer.expiresAt!));
+        }
+      }
+    });
     final offers = ref.watch(driverOffersProvider).valueOrNull ?? const [];
     final active = ref.watch(driverActiveTripsProvider).valueOrNull ?? const [];
     return Scaffold(

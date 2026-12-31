@@ -49,6 +49,7 @@ class DriverOnboardingScreen extends ConsumerStatefulWidget {
 
 class _DriverOnboardingScreenState
     extends ConsumerState<DriverOnboardingScreen> {
+  String? _areaId;
   final _profileForm = GlobalKey<FormState>();
   final _vehicleForm = GlobalKey<FormState>();
   final _name = TextEditingController();
@@ -109,7 +110,10 @@ class _DriverOnboardingScreenState
       _error = null;
     });
     try {
-      final area = await ref.read(serviceAreaProvider.future);
+      final areas = await ref.read(activeAreasProvider.future);
+      final area = areas.length == 1
+          ? areas.single
+          : areas.firstWhereOrNull((a) => a.id == _areaId);
       if (area == null) {
         throw const AppFailure('No active service area is configured.');
       }
@@ -286,6 +290,26 @@ class _DriverOnboardingScreenState
               key: _profileForm,
               child: Column(
                 children: [
+                  ref.watch(activeAreasProvider).when(
+                      loading: () => const LinearProgressIndicator(),
+                      error: (e, _) => TextButton(
+                          onPressed: () => ref.invalidate(activeAreasProvider),
+                          child: const Text('Retry loading areas')),
+                      data: (areas) => DropdownButtonFormField<String>(
+                            initialValue:
+                                areas.length == 1 ? areas.single.id : _areaId,
+                            decoration: const InputDecoration(
+                                labelText: 'Driving area'),
+                            items: [
+                              for (final a in areas)
+                                DropdownMenuItem(
+                                    value: a.id, child: Text(a.name))
+                            ],
+                            onChanged: (id) => setState(() => _areaId = id),
+                            validator: (id) =>
+                                id == null ? 'Choose your driving area' : null,
+                          )),
+                  const SizedBox(height: 16),
                   SlideTextField(
                     label: 'Full name',
                     controller: _name,
