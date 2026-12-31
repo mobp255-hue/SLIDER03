@@ -18,8 +18,29 @@ final riderRepositoryProvider = Provider<RiderRepository>((ref) {
   return RiderRepository(ref.watch(supabaseProvider));
 });
 
-final serviceAreaProvider = FutureProvider<ServiceArea?>((ref) {
-  return ref.watch(riderRepositoryProvider).fetchActiveArea();
+final activeAreasProvider = FutureProvider<List<ServiceArea>>((ref) {
+  return ref.watch(riderRepositoryProvider).fetchActiveAreas();
+});
+
+ServiceArea? nearestMarket(List<ServiceArea> areas, LatLng pickup) {
+  final distance = const Distance();
+  ServiceArea? best;
+  double shortest = double.infinity;
+  for (final area in areas) {
+    if (!area.isActive) continue;
+    final km = distance(pickup, LatLng(area.centreLat, area.centreLng));
+    if (km < shortest) {
+      shortest = km;
+      best = area;
+    }
+  }
+  return best;
+}
+
+// Select the local catalogue. Server geofences still validate both endpoints.
+final serviceAreaProvider = FutureProvider<ServiceArea?>((ref) async {
+  final pickup = ref.watch(riderHomeProvider.select((state) => state.pickup));
+  return nearestMarket(await ref.watch(activeAreasProvider.future), pickup);
 });
 
 final servicesProvider = FutureProvider<List<SlideService>>((ref) async {
@@ -192,10 +213,24 @@ class RiderHomeController extends StateNotifier<HomeState> {
     final dropoff = snapshot.dropoff;
     if (dropoff == null) return;
 
-    final services = ref.read(servicesProvider).valueOrNull ?? const [];
-    if (services.isEmpty) return;
-
     state = state.copyWith(quoting: true, quotes: const {}, clearError: true);
+    List<SlideService> services;
+    try {
+      services = await ref.read(servicesProvider.future);
+    } catch (e) {
+      if (mounted && requestVersion == _quoteRequestVersion) {
+        state = state.copyWith(
+            quoting: false, quoteError: AppFailure.from(e).message);
+      }
+      return;
+    }
+    if (!mounted || requestVersion != _quoteRequestVersion) return;
+    if (services.isEmpty) {
+      state = state.copyWith(
+          quoting: false,
+          quoteError: 'No ride services are available in this area.');
+      return;
+    }
     final repo = ref.read(riderRepositoryProvider);
     final results = <String, FareQuote>{};
     String? firstError;
