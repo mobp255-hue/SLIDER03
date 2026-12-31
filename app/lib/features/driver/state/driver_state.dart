@@ -119,8 +119,13 @@ final driverEarningsSummaryProvider = Provider<EarningsSummary>((ref) {
   if (driver == null) return EarningsSummary.empty;
   // The driver's operating currency is the service area currency. Earnings are
   // never converted; rows in other currencies are excluded.
-  final currency =
-      ref.watch(serviceAreaProvider).valueOrNull?.currencyCode ?? 'ZAR';
+  final currency = ref
+          .watch(activeAreasProvider)
+          .valueOrNull
+          ?.where((a) => a.id == driver.serviceAreaId)
+          .firstOrNull
+          ?.currencyCode ??
+      'ZAR';
   return EarningsSummary.fromRows(rows, currencyCode: currency);
 });
 
@@ -219,20 +224,32 @@ class DriverLocationPump {
 
     Future<void> push() async {
       final fix = await service.current(highAccuracy: true);
-      if (fix.isApproximate) return;
+      if (_timer == null) return;
       try {
-        await repo.updateLocation(fix.point);
+        if (!fix.isApproximate) {
+          await repo.updateLocation(fix.point);
+          return;
+        }
       } on AppFailure {
-        // Transient: the next tick retries.
+        // Check whether the server expired an idle session below.
+      }
+      try {
+        final driver = await repo.fetchMyProfile();
+        if (_timer != null && driver?.isOnline != true) {
+          stop();
+          _ref.invalidate(myDriverProvider);
+        }
+      } on AppFailure {
+        // Recheck on the next tick if the network is unavailable.
       }
     }
 
-    unawaited(push());
     _timer =
         Timer.periodic(const Duration(seconds: 12), (_) => unawaited(push()));
+    unawaited(push());
     _subscription = service.stream().listen((point) {
       unawaited(repo.updateLocation(point).catchError((_) {}));
-    });
+    }, onError: (Object _) {/* The periodic GPS check remains active. */});
   }
 
   void stop() {
