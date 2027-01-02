@@ -10,6 +10,7 @@ import '../../../core/widgets/slide_button.dart';
 import '../../../core/widgets/slide_card.dart';
 import '../../../core/widgets/slide_text_field.dart';
 import '../state/auth_state.dart';
+import 'policy_links.dart';
 
 class AccountScreen extends ConsumerWidget {
   const AccountScreen({super.key, this.embedded = false});
@@ -231,6 +232,7 @@ class AccountScreen extends ConsumerWidget {
             ],
             const SizedBox(height: 24),
             const SectionLabel('Account'),
+            const PolicyLinks(),
             SlideCard(
               onTap: () => context.push('/safety'),
               child: const Row(

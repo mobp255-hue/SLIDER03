@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/utils/failures.dart';
 import '../../../core/utils/validators.dart';
@@ -11,7 +10,7 @@ import '../../../core/widgets/slide_button.dart';
 import '../../../core/widgets/slide_logo.dart';
 import '../../../core/widgets/slide_text_field.dart';
 import '../state/auth_state.dart';
-import 'login_screen.dart';
+import 'policy_links.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
   const RegisterScreen({super.key});
@@ -123,6 +122,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     style: text.bodySmall,
                     textAlign: TextAlign.center,
                   ),
+                  const PolicyLinks(),
                 ],
               ),
             ),
@@ -130,23 +130,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         ),
       ),
     );
-  }
-
-  Future<void> _openPolicy(String page) async {
-    final uri = Uri.parse(
-      'https://mobp255-hue.github.io/SLIDER03/$page',
-    );
-    final opened = await launchUrl(
-      uri,
-      mode: LaunchMode.externalApplication,
-    );
-    if (!opened && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Could not open the policy page. Please try again.'),
-        ),
-      );
-    }
   }
 
   Future<void> _submit() async {
@@ -285,19 +268,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       style: text.bodySmall,
                     ),
                     const SizedBox(height: 6),
-                    Wrap(
-                      alignment: WrapAlignment.center,
-                      children: [
-                        TextButton(
-                          onPressed: () => _openPolicy('terms.html'),
-                          child: const Text('Terms of Service'),
-                        ),
-                        TextButton(
-                          onPressed: () => _openPolicy('privacy.html'),
-                          child: const Text('Privacy Policy'),
-                        ),
-                      ],
-                    ),
+                    const PolicyLinks(),
                     const SizedBox(height: 8),
                     Center(
                       child: TextButton(
