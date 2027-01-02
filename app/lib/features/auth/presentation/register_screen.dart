@@ -10,6 +10,7 @@ import '../../../core/widgets/slide_button.dart';
 import '../../../core/widgets/slide_logo.dart';
 import '../../../core/widgets/slide_text_field.dart';
 import '../state/auth_state.dart';
+import 'login_screen.dart';
 import 'policy_links.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
