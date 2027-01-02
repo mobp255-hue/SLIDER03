@@ -10,6 +10,14 @@
         android:label="SLIDE"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
+        <!-- A real resource reference keeps the dynamically loaded notification
+             icon in release builds when Android resource shrinking is enabled. -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_stat_slide" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="slide_ride_updates" />
         <activity
             android:name=".MainActivity"
             android:exported="true"
