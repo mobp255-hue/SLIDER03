@@ -11,6 +11,27 @@ class AdminRepository {
 
   final SupabaseClient _client;
 
+  Future<void> createMarket(
+      {required String city,
+      required String code,
+      required String currency,
+      required double lat,
+      required double lng,
+      required double radius}) async {
+    try {
+      await _client.rpc('admin_create_service_area', params: {
+        'p_city': city,
+        'p_code': code,
+        'p_currency': currency,
+        'p_lat': lat,
+        'p_lng': lng,
+        'p_radius': radius
+      });
+    } catch (e) {
+      throw AppFailure.from(e);
+    }
+  }
+
   Future<Map<String, dynamic>> overview() async {
     try {
       return await _client.from('v_admin_overview').select().single();

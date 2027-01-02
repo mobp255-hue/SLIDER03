@@ -11,6 +11,7 @@ import '../../../core/widgets/slide_button.dart';
 import '../../../core/widgets/slide_logo.dart';
 import '../../../core/widgets/slide_text_field.dart';
 import '../state/auth_state.dart';
+import 'policy_links.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -116,6 +117,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     style: text.bodySmall,
                     textAlign: TextAlign.center,
                   ),
+                  const PolicyLinks(),
                 ],
               ),
             ),

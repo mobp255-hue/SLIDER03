@@ -9,10 +9,12 @@ import '../../../core/utils/failures.dart';
 class DriverOffer {
   const DriverOffer({
     required this.detail,
+    this.assignmentId,
     this.expiresAt,
     this.distanceKm,
   });
 
+  final String? assignmentId;
   final BookingDetail detail;
   final DateTime? expiresAt;
   final num? distanceKm;
@@ -215,7 +217,7 @@ class DriverRepository {
     try {
       final assignments = await _client
           .from('driver_assignments')
-          .select('booking_id, expires_at, distance_to_pickup_km')
+          .select('id, booking_id, expires_at, distance_to_pickup_km')
           .eq('driver_id', driverId)
           .eq('status', 'offered')
           .gt('expires_at', DateTime.now().toUtc().toIso8601String())
@@ -234,6 +236,7 @@ class DriverRepository {
         for (final assignment in assignments)
           if (byId[assignment['booking_id'] as String] != null)
             DriverOffer(
+              assignmentId: assignment['id'] as String,
               detail: byId[assignment['booking_id'] as String]!,
               expiresAt: DateTime.tryParse(
                 (assignment['expires_at'] as String?) ?? '',

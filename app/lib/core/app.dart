@@ -14,7 +14,7 @@ class SlideApp extends ConsumerWidget {
 
     ref.listen(notificationTapEventsProvider, (_, next) {
       if (next.hasValue) {
-        ref.read(routerProvider).go('/notifications');
+        ref.read(routerProvider).go(next.requireValue);
       }
     });
 

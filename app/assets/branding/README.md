@@ -1,9 +1,3 @@
-# SLIDER app branding
+# SLIDE launcher artwork
 
-The launcher icon PNG is generated at `assets/branding/slider_icon.png` by running:
-
-```bash
-python3 tools/generate_slider_icon.py
-```
-
-The generator requires Pillow (`python3 -m pip install --user Pillow`).
+The 1024px opaque master is slider_icon.png. From app/, run bash tools/export-icons.sh with ImageMagick 7 to export the Android, iOS, web and admin sizes. Keep the road arrow within the maskable safe zone.

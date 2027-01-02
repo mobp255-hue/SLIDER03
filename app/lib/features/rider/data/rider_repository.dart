@@ -20,16 +20,14 @@ class RiderRepository {
     return user.id;
   }
 
-  Future<ServiceArea?> fetchActiveArea() async {
+  Future<List<ServiceArea>> fetchActiveAreas() async {
     try {
-      final row = await _client
+      final rows = await _client
           .from('service_areas')
           .select()
           .eq('is_active', true)
-          .order('created_at')
-          .limit(1)
-          .maybeSingle();
-      return row == null ? null : ServiceArea.fromJson(row);
+          .order('name');
+      return rows.map(ServiceArea.fromJson).toList();
     } catch (e) {
       throw AppFailure.from(e);
     }
