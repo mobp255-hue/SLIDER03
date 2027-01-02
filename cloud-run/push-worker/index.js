@@ -76,13 +76,32 @@ async function dispatch() {
     }
 
     const failures = [];
+    let delivered = 0;
+    let inactive = false;
+    const offer = job.notification_type === "driver_offer";
     for (const token of tokens) {
       let response;
       try {
+        // A decline, timeout or another driver's acceptance can race a queued push.
+        // Revalidate on every device and every retry. Fail closed on RPC errors.
+        let ttl;
+        if (offer) {
+          const { data, error } = await supabase.rpc("slide_offer_deadline", { p_job_id: job.id });
+          if (error) {
+            failures.push("Offer verification unavailable");
+            break;
+          }
+          ttl = Math.floor((Date.parse(data) - Date.now()) / 1000);
+          if (!Number.isFinite(ttl) || ttl < 1) {
+            inactive = true;
+            break;
+          }
+        }
         response = await fetch(
           `https://fcm.googleapis.com/v1/projects/${PROJECT_ID}/messages:send`,
           {
             method: "POST",
+            signal: AbortSignal.timeout(offer ? Math.min(5000, ttl * 1000) : 10000),
             headers: {
               authorization: `Bearer ${accessToken}`,
               "content-type": "application/json",
@@ -95,24 +114,38 @@ async function dispatch() {
                   ...Object.fromEntries(Object.entries(job.data ?? {}).map(([key, value]) => [
                     key, typeof value === "string" ? value : JSON.stringify(value),
                   ])),
+                  ...(offer ? { expires_at: new Date(Date.now() + ttl * 1000).toISOString() } : {}),
                   notification_id: job.notification_id,
                   notification_type: job.notification_type,
                   route: "notifications",
                 },
+                ...(offer ? {
+                  apns: {
+                    headers: { "apns-expiration": String(Math.floor(Date.now() / 1000) + ttl) },
+                    payload: { aps: { sound: "default" } },
+                  },
+                } : {}),
                 android: {
                   priority: "HIGH",
-                  notification: { channel_id: "slide_ride_updates" },
+                  ...(offer ? { ttl: ttl + "s" } : {}),
+                  notification: offer
+                    ? { channel_id: "slide_driver_offers", icon: "ic_stat_slide", sound: "default", default_vibrate_timings: true,
+                        tag: String(job.data.assignment_id) }
+                    : { channel_id: "slide_ride_updates" },
                 },
               },
             }),
           },
         );
       } catch (error) {
-        failures.push(`Network error: ${String(error).slice(0, 160)}`);
+        failures.push("FCM transport or verification error");
         continue;
       }
 
-      if (response.ok) continue;
+      if (response.ok) {
+        delivered++;
+        continue;
+      }
       const errorText = (await response.text()).slice(0, 500);
       let errorCode = "";
       try {
@@ -128,13 +161,18 @@ async function dispatch() {
           .eq("token", token);
         if (deleteError) failures.push(`Token cleanup failed: ${deleteError.message}`);
       } else {
-        failures.push(`HTTP ${response.status}: ${errorText.slice(0, 160)}`);
+        failures.push(`FCM HTTP ${response.status} ${errorCode}`);
       }
     }
 
-    if (failures.length === 0) {
-      await finishJob(job.id, "sent");
+    // A cleaned-up UNREGISTERED token is not a successful send. Avoid replaying
+    // an already accepted message to healthy devices after a partial failure.
+    if (delivered > 0) {
+      await finishJob(job.id, "sent", failures.length ? "Partial device failure" : null);
       sent++;
+    } else if (inactive || failures.length === 0) {
+      await finishJob(job.id, "skipped", inactive ? "Inactive driver offer" : "No valid device tokens");
+      skipped++;
     } else {
       const delay = Math.min(3600, 15 * (2 ** Math.min(Number(job.attempt_count ?? 1), 8)));
       const result = await finishJob(job.id, "failed", failures.join("; ").slice(0, 1000), delay);
